@@ -53,7 +53,7 @@ extension View {
 
 private struct KeepsPlace: ViewModifier {
     private struct Extent: Equatable {
-        var offset: CGFloat, height: CGFloat
+        var offset: CGFloat, height: CGFloat, inset: CGFloat
     }
 
     @Environment(\.pagePlace) private var place
@@ -63,7 +63,8 @@ private struct KeepsPlace: ViewModifier {
         content
             .scrollPosition($position)
             .onScrollGeometryChange(for: Extent.self) {
-                Extent(offset: $0.contentOffset.y + $0.contentInsets.top, height: $0.contentSize.height)
+                Extent(offset: $0.contentOffset.y + $0.contentInsets.top, height: $0.contentSize.height,
+                       inset: $0.contentInsets.top)
             } action: { old, new in
                 moved(from: old, to: new)
             }
@@ -72,7 +73,12 @@ private struct KeepsPlace: ViewModifier {
     }
 
     private func moved(from old: Extent, to new: Extent) {
-        guard let goal = place?.moved(to: new.offset), new.height != old.height else { return }
-        position.scrollTo(y: goal)   // more of the page has come: it may reach by now
+        guard let goal = place?.moved(to: new.offset) else { return }
+        if new.offset > goal, new.inset > 0 {
+            // Too far down: macOS 26 counts from under the bar, macOS 27 from below it.
+            position.scrollTo(y: goal - new.inset)
+        } else if new.height != old.height {
+            position.scrollTo(y: goal)   // more of the page has come: it may reach by now
+        }
     }
 }

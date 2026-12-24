@@ -364,7 +364,8 @@ struct PlayerTests {
 
     /// A song's radio starts with the song. From the one fading out, that played it a second time.
     @Test(arguments: [false, true]) func theRadioOfTheSongFadingOut(skipped: Bool) async throws {
-        let player = try await makePlayer(["a": 4, "b": 8, "c": 7], radio: { _ in
+        // Skipped from, a is long enough not to have ended while a slow Mac was getting both ready.
+        let player = try await makePlayer(["a": skipped ? 20 : 4, "b": 8, "c": 7], radio: { _ in
             Player.RadioSongs(items: ["a", "c"].map(song), more: nil)
         })
         keepingDefaults { player.settings.length = 3 }

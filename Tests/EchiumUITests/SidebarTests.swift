@@ -67,7 +67,7 @@ extension WindowTests {
                 try await echium.ask(["upNext": upNext])
                 let window = echium.window.frame
                 let row = try await echium.elements.control("Liked Songs").frame
-                #expect(row.minX == window.minX + 10, "sidebar \(width), Up Next \(upNext)")
+                #expect(row.minX == window.minX + (WindowChrome.sidebarFloats ? 18 : 10), "sidebar \(width), Up Next \(upNext)")
                 let next = try await echium.elements.control("Next").frame
                 let more = try await echium.elements.control("Volume").frame
                 #expect(next.minX > row.maxX && more.maxX < window.maxX, "sidebar \(width), Up Next \(upNext)")
