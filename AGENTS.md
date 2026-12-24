@@ -9,8 +9,8 @@ points here.
 where SwiftUI can't), **no third-party dependencies**. Deployment target is **macOS 15**; releases ship
 an app for Apple silicon and one for Intel (`package.sh --intel`); it's designed for macOS 26. A macOS 26 API
 goes behind `if #available(macOS 26, *)` with a macOS 15 fallback (Style.swift's `glassCircle()`), or gets one
-path for both (`observeChanges` for `Observations`, `SignInWebView` for `WebView`). `PLAN.md` is the plan
-and roadmap, `DESIGN.md` how the app looks and behaves, `PERFORMANCE.md` how it stays fast; the clickable design is the
+path for both (`observeChanges` for `Observations`, `SignInWebView` for `WebView`). `docs/PLAN.md` is the plan
+and roadmap, `docs/DESIGN.md` how the app looks and behaves, `docs/PERFORMANCE.md` how it stays fast; the clickable design is the
 canvas linked in the first two.
 
 `../ytm-rs` (GPL-3.0) is a **protocol reference only**: reuse facts (endpoints, headers, client
@@ -135,9 +135,9 @@ Only `release.yml` pushes to main. A PR is merged once CI is green and the maint
 |---|---|---|
 | Anything in the app | `swift test`, `./scripts/lint.sh` | That they pass |
 | Anything in the app | `./scripts/e2e.sh` (2.5 minutes; silent, behind other windows) | How many of its tests passed |
-| A page, list, row or card, or the launch | `./scripts/measure-pages.py` on main and on the branch, in turn, twice or more (`PERFORMANCE.md`); for the launch, `app_state`'s `hangs` | Before and after, in numbers |
+| A page, list, row or card, or the launch | `./scripts/measure-pages.py` on main and on the branch, in turn, twice or more (`docs/PERFORMANCE.md`); for the launch, `app_state`'s `hangs` | Before and after, in numbers |
 | A page, a list or the player | `ECHIUM_FUZZ_ROUNDS=200 swift test --filter '[Ff]uzz'` | How many rounds passed |
-| Anything people see | Both builds side by side, through `DESIGN.md`'s checklist | Before and after, in words or pictures; the canvas board it follows |
+| Anything people see | Both builds side by side, through `docs/DESIGN.md`'s checklist | Before and after, in words or pictures; the canvas board it follows |
 
 If a page got slower, or a test fails, fix it before opening the PR. If a step can't be done (not signed in, say), open
 it and say so. Run it all again after a change made in review.
@@ -186,7 +186,7 @@ commit deserves a line there. Then check main's own CI run.
 
 ## Design
 
-Read `DESIGN.md` before changing anything people see, and go through its checklist in the running app before calling the
+Read `docs/DESIGN.md` before changing anything people see, and go through its checklist in the running app before calling the
 change done. Review a PR against it too: build it, and compare each page it changes before and after, at the same window
 size. New UI is drawn on the canvas and approved before it's built.
 
@@ -217,7 +217,7 @@ end: each time its width, and so its height, changes. The app hangs at 100% CPU 
 
 ## Speed
 
-Read `PERFORMANCE.md` before changing a list, a row, a card or anything that runs at launch, and before saying why
+Read `docs/PERFORMANCE.md` before changing a list, a row, a card or anything that runs at launch, and before saying why
 something is slow: what to catch by reading, how to measure against main (`scripts/measure-pages.py`), and what makes
 the numbers wrong. Only launch builds that `package.sh` signed: any other makes macOS ask for the Keychain password.
 

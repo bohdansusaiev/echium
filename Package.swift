@@ -14,7 +14,8 @@ let package = Package(
         .target(name: "YTMKit", resources: [.copy("Resources/ejs")], swiftSettings: strict),
         // What the app and its desktop widgets share: the snapshot it writes for them, their buttons' intents.
         .target(name: "WidgetShared", swiftSettings: strict),
-        // Replacing the app with a new version: what's checked first, and what the app and its updater say to each other.
+        // Replacing the app with a new version: what is checked first, and what the app and its updater
+        // say to each other.
         .target(name: "UpdaterKit", swiftSettings: strict),
         .executableTarget(
             name: "Echium",

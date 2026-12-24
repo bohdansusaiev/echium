@@ -22,9 +22,11 @@ final class SlowYouTube: URLProtocol, @unchecked Sendable {
             delay = 0.05 + Double(data.count) / 610 * 16_000 / 3_000_000
             if ProcessInfo.processInfo.environment["LOG"] != nil { print(String(format: "  %.3f range %@ %.0f ms", Date.now.timeIntervalSince(StartBench.asked), request.value(forHTTPHeaderField: "Range") ?? "", delay * 1000)) }
         }
+        // Settled before they go to another thread: Swift 6.2, which CI has, takes no `var` there.
+        let (code, kind, bytes) = (status, type, data)
         DispatchQueue.global().asyncAfter(deadline: .now() + delay) { [self] in
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": type])!, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: code, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": kind])!, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: bytes)
             client?.urlProtocolDidFinishLoading(self)
         }
     }

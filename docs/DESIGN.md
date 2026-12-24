@@ -42,6 +42,8 @@ right.
 - **Text** is on macOS's own scale: `.largeTitle` (a page's title, bold), `.title` (a shelf's), `.title2`, `.title3`,
   `.headline`, `.body`, `.callout`, `.subheadline`, `.caption`. No half points, and nothing heavier than bold. The
   exceptions are an artist's name over their picture, Now Playing, and a song list's 14 pt. On glass it's `TextOnGlass`.
+- **Sidebar rows** are 34 pt tall with 14 pt names, 4 pt taller than the system's (`SidebarRowMetrics`): decided
+  2026-12-25.
 - **The sidebar's edge** is one pixel of `.separator`, with none of glass's own bright rim (`SidebarSurface`).
 - **Settings** is made of stock controls in four tabs: General, Appearance, Playback, Account. A new setting joins one of
   them; a fifth tab needs a better reason than a new feature. It opens from the account menu and ⌘,.
@@ -103,7 +105,7 @@ pointer (`CardHover`). Every one has a Reduce Motion form: a fade, or nothing. N
 
 ## Parts to use
 
-Look here before writing a new one. They're in `Sources/Echium/Views` unless a path says otherwise.
+Look here before writing a new one. They're in the folders of `Sources/Echium/Views` unless a path says otherwise.
 
 | For | Use |
 |---|---|

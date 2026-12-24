@@ -24,7 +24,7 @@ jobs:
       - name: Generate release notes
         uses: orhun/git-cliff-action@v4
         with:
-          config: cliff.toml
+          config: .github/cliff.toml
           args: --latest --strip header
         env:
           OUTPUT: RELEASE_NOTES.md
@@ -77,7 +77,7 @@ jobs:
       - name: Regenerate CHANGELOG.md
         uses: orhun/git-cliff-action@v4
         with:
-          config: cliff.toml
+          config: .github/cliff.toml
         env:
           OUTPUT: CHANGELOG.md
 

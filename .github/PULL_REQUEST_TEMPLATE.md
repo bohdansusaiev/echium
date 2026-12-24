@@ -23,9 +23,9 @@ Nothing to compare (docs, a refactor)? Say so and delete the table.
 - [ ] `swift test` and `./scripts/lint.sh` pass
 - [ ] `./scripts/e2e.sh`: … of … tests passed (it isn't on CI)
 - [ ] A bug: its test was seen failing without the fix
-- [ ] A page, list, row, card or the launch: measured, no slower than main (`PERFORMANCE.md`)
+- [ ] A page, list, row, card or the launch: measured, no slower than main (`docs/PERFORMANCE.md`)
 - [ ] A page, a list or the player: … fuzz rounds passed
-- [ ] Anything people see: follows the approved design (link), and went through `DESIGN.md`'s checklist
+- [ ] Anything people see: follows the approved design (link), and went through `docs/DESIGN.md`'s checklist
 - [ ] Anything saved: reads what older versions wrote, and an older Echium copes with what this writes
 - [ ] No account, playlist names or pictures of someone's library
 

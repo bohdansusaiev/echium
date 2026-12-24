@@ -32,7 +32,6 @@ Button "Playlist 2"
 Button "Playlist 3"
 Button "Playlist 4"
 Button "Playlist 5"
-Button "Playlist 6"
 Heading "Albums"
 CheckBox "Saved to library" = 1
 CheckBox "Group by date" = 0

@@ -5,6 +5,7 @@ swiftlint_version: 0.65.1
 
 excluded:
   - .build
+  - .claude
   - dist
   - Assets
   - Tests

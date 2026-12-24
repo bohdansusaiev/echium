@@ -1,6 +1,6 @@
 // The key Echium's releases are signed with (Ed25519): its private half says a release is the developer's own, which an
 // ad-hoc signature can't. Whoever has it can put any program on every Echium user's Mac, so it stays off GitHub.
-//   swift scripts/release-key.swift new <key file>           makes a key, and prints the public half for Updater-Info.plist
+//   swift scripts/release-key.swift new <key file>           makes a key, prints its public half for Updater-Info.plist
 //   swift scripts/release-key.swift sign <key file> <file>   signs a .sha256 file, writing <file>.sig
 import CryptoKit
 import Foundation
@@ -21,7 +21,8 @@ case ("new", 2):
     print(key.publicKey.rawRepresentation.base64EncodedString())
 case ("sign", 3):
     let text = try String(contentsOfFile: arguments[1], encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let data = Data(base64Encoded: text), let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: data) else {
+    guard let data = Data(base64Encoded: text),
+          let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: data) else {
         fail("\(arguments[1]) isn't a key")
     }
     let signature = try key.signature(for: Data(contentsOf: URL(filePath: arguments[2])))
