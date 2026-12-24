@@ -1,0 +1,29 @@
+Button "Up Next"
+Button "Lyrics"
+Button "Comments"
+Button "Related"
+Button "AirPlay"
+  Button (no name)
+Button "Switch to Mini Player"
+StaticText = Playing from Podcasts
+MenuButton
+Button "Track Info"
+StaticText = The clock that lied
+Button "The Slow Machine"
+Button "Save to Playlist"
+Button "Like"
+MenuButton
+Unknown "Playback position"
+StaticText = 0:00
+StaticText = −42:00
+MenuButton
+Button "Back 15 Seconds"
+Button "Play"
+Button "Forward 30 Seconds"
+Button "Next Episode"
+Slider "Volume" = 1
+Heading "Up Next"
+Button "Why we sleep badly, Night Shift"
+Button "The smell of rain, Night Shift"
+Button "The longest experiment, Night Shift"
+CheckBox "Autoplay" = 1

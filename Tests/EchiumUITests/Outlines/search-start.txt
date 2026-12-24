@@ -1,0 +1,15 @@
+RadioGroup "Scope"
+  RadioButton "Everywhere" = 1
+  RadioButton "My Library" = 0
+  RadioButton "Downloads" = 0
+  RadioButton "History" = 0
+Heading "Moods & moments"
+Button "Chill"
+Button "Commute"
+Button "Energize"
+Button "Feel good"
+Heading "Genres"
+Button "African"
+Button "Arabic"
+Button "Bengali"
+Button "Bhojpuri"

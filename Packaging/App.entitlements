@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- The sandbox: Echium reaches only what's listed here, whatever goes wrong in it. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <!-- YouTube, and the lyrics. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <!-- OpusServer, which hands songs to macOS's player on this Mac alone (127.0.0.1). -->
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <!-- Downloads: the Music folder, or a folder picked in Settings, remembered between launches (DownloadFolder). -->
+    <key>com.apple.security.assets.music.read-write</key>
+    <true/>
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    <key>com.apple.security.files.bookmarks.app-scope</key>
+    <true/>
+    <!-- Echium's own folder outside its container, where the widgets read what's playing (WidgetSnapshot.folder). -->
+    <key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+    <array>
+        <string>/Library/Application Support/Echium/</string>
+    </array>
+    <!-- The hardened runtime (package.sh) keeps other programs from putting code in Echium or reading its memory, where
+         the Google session is. JavaScriptCore, which solves YouTube's challenges, needs this one exception to be fast. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,13 @@
+StaticText = Podcast
+Heading "Night Shift"
+Button "Field Radio"
+StaticText = Short stories.
+Button "Continue"
+Button "Following"
+Button "Download"
+MenuButton
+Heading "Episodes"
+PopUpButton "Sort" = Newest first
+Button "Why we sleep badly, Dec 23, 30 min left"
+Button "The smell of rain, Dec 16, 1 hr, 4 min, New"
+Button "The longest experiment, Dec 2, Played"

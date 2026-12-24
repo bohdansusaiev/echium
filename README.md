@@ -1,0 +1,151 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="Echium's icon: three violet glass bars of an equaliser">
+
+# Echium
+
+**Experience YouTube Music on the Mac as it should be.**
+
+An extremely fast and reliable player for the Mac, built only with Apple's own tools. No browser tab needed.
+
+![macOS 15 or later](https://img.shields.io/badge/macOS-15%20or%20later-6246d9) ![Swift 6](https://img.shields.io/badge/Swift-6-f58a22) [![MIT License](https://img.shields.io/badge/license-MIT-6246d9)](LICENSE)
+
+[Get Echium](#get-echium) · [First steps](#first-steps) · [Features](#features) · [Compare](#how-it-compares) · [Privacy](#privacy) · [Report a bug](https://github.com/bohdansusaiev/echium/issues)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-album.png">
+  <img src="docs/images/light-album.png" width="900" alt="Echium's window: the sidebar, an album, and Up Next on the right">
+</picture>
+
+</div>
+
+## Why Echium
+
+YouTube Music has no native Mac app, so you have to open a browser every time you want to listen. Echium gives you a
+native experience: a window that looks, feels and behaves like the rest of your Mac, and sometimes even better than
+Apple Music.
+
+- **It feels instant.** Go Back and you're exactly where you left off, with nothing to reload.
+- **It stays out of the way.** A hidden window does no work, so your battery goes to the music.
+- **It belongs on macOS.** The play keys, Control Center, AirPlay and widgets work the way you expect.
+
+## Get Echium
+
+You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
+
+There is no ready-made download yet, so for now you build it yourself. Install
+[Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, open Terminal and paste this:
+
+```sh
+git clone https://github.com/bohdansusaiev/echium.git
+cd echium
+./scripts/package.sh --open
+```
+
+The first two lines download Echium. The last one builds it and opens it, which takes a few minutes the first time. The
+finished app is in the `dist` folder: drag it to Applications to keep it.
+
+## First steps
+
+1. Click **Sign In** and use your Google account, on Google's own page. Your playlists and likes appear in the sidebar.
+   You can also skip this and just search.
+2. Press <kbd>⌘</kbd> <kbd>F</kbd>, type a song or an artist, and click a song to play it.
+3. Close the window whenever you like. The music goes on, and the three bars in the menu bar have the controls.
+4. Press <kbd>⌘</kbd> <kbd>,</kbd> for Settings: light or dark, where the player sits, lyrics and downloads.
+
+## Features
+
+| Listen | Browse | On your Mac |
+| --- | --- | --- |
+| Your playlists, likes, albums and artists | Home, Explore and search as you type | Menu bar player and a floating mini player |
+| Synced lyrics | Back and Forward with a two-finger swipe | Media keys, Control Center and AirPlay |
+| Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
+| Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |
+| Downloads for offline listening | Comments and related songs | A Dock icon that can move with the music |
+| A sleep timer | Light and dark | Kept in macOS's sandbox: it can only reach what it needs |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-artist.png">
+  <img src="docs/images/light-artist.png" width="49%" alt="An artist's page, with top songs and videos">
+</picture>
+<img src="docs/images/dark-now.png" width="49%" alt="Now Playing, with the cover's colours filling the window">
+
+<sub>Screenshots of the app, signed out. Music by Scott Buckley, Broke For Free and Kai Engel.</sub>
+
+## How it compares
+
+| | Echium | [ytms](https://github.com/kasvith/ytms) | [Kaset](https://github.com/sozercan/kaset) | [YouTube Music web app](https://music.youtube.com) |
+| --- | --- | --- | --- | --- |
+| What it is | Mac app | Mac app | Mac app | Browser tab |
+| What plays the music | macOS | macOS | [macOS, or a hidden web page](https://github.com/sozercan/kaset/blob/main/docs/playback.md) when a song can't | The browser |
+| Offline downloads | ✅ | ✅ | – | ✅ with Premium |
+| Floating mini player | ✅ | ✅ | ✅ | – |
+| Menu bar player | ✅ | ✅ | – | – |
+| Desktop widgets | ✅ | ✅ | – | – |
+| Lyrics | Synced | Synced | Synced | Plain |
+| Crossfade | ✅ | ✅ | ✅ | – |
+| Equaliser | Not yet | – | ✅ | – |
+| Podcast library | ✅ | – | ✅ | ✅ |
+| Siri and Shortcuts | Not yet | – | ✅ | – |
+| Languages | English | English | 18 | Many |
+| To get it | Build it yourself, for now | Download | Download | Nothing to install |
+
+<sub>A dash means we found no mention of it. Checked in December 2026 against each project's README and release notes
+(Kaset 0.16.1) and, for the web app, press reports. Something wrong? Tell us in
+[Issues](https://github.com/bohdansusaiev/echium/issues).</sub>
+
+**Pick Echium** for speed, offline music and controls all over your Mac. **Pick Kaset** if you need an equaliser,
+Siri or another language today. **Stay with the web app** if you want YouTube's newest features first.
+
+### Speed
+
+Echium grew out of ytms, so the two were timed side by side on one Mac:
+
+| | ytms 0.0.26 | Echium |
+| --- | --- | --- |
+| Click to sound | 736 ms | **489 ms** |
+| Playlists in the sidebar after opening | 1.05 s | **0.48 s** |
+| Memory after visiting 12 pages | 243 MB | **144 MB** |
+
+<sub>December 2026, before the first release. Click to sound was timed against a simulated YouTube, so your network adds
+to both. Memory is from a small test library: a big one takes more. Kaset and the web app
+haven't been timed.</sub>
+
+## Privacy
+
+- Your Google session is kept in the macOS Keychain and sent only to Google and YouTube.
+- There are no analytics, and Echium has no server of its own.
+- To find lyrics, Echium sends the song's title, artist, album and length to [LRCLIB](https://lrclib.net), and nothing about you.
+- Echium runs in macOS's sandbox. It can use the internet and your Music folder, not your other files.
+- Signing out deletes the session from your Mac.
+
+## Keyboard shortcuts
+
+| Shortcut | What it does |
+| --- | --- |
+| <kbd>Space</kbd> | Play or pause |
+| <kbd>⌘</kbd> <kbd>→</kbd> / <kbd>⌘</kbd> <kbd>←</kbd> | Next / previous song |
+| <kbd>⌘</kbd> <kbd>F</kbd> | Search |
+| <kbd>⌘</kbd> <kbd>[</kbd> / <kbd>⌘</kbd> <kbd>]</kbd> | Back / forward |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>N</kbd> | Now Playing |
+| <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | Mini player |
+
+## Questions
+
+<details>
+<summary><b>Do I need YouTube Premium?</b></summary>
+
+No. Sign in to see your library and history. Songs that only Premium members can play still need Premium.
+</details>
+
+<details>
+<summary><b>Is this an official app?</b></summary>
+
+No. Echium is an independent project. It isn't made, endorsed or supported by YouTube or Google.
+</details>
+
+## Credits
+
+Echium is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
+
+Released under the [MIT License](LICENSE). YouTube Music is a trademark of Google LLC.

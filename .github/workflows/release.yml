@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & publish
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generate release notes
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: RELEASE_NOTES.md
+
+      # One app for each kind of Mac, not a universal one twice the size. The first package.sh builds both
+      # architectures at once, in parallel; the second, --intel, only assembles. Each app gets a zip with a
+      # stable name, so releases/latest/download/<zip> always resolves (the in-app updater), a
+      # checksum it verifies, and a DMG.
+      - name: Package Echium.app for Apple silicon and Intel
+        run: |
+          for kind in apple-silicon intel; do
+            if [ "$kind" = intel ]; then flag=--intel; zip=Echium-intel.zip; else flag=; zip=Echium.zip; fi
+            VERSION="${GITHUB_REF_NAME#v}" ./scripts/package.sh $flag
+            ditto -c -k --keepParent dist/Echium.app "dist/$zip"
+            (cd dist && shasum -a 256 "$zip" > "$zip.sha256")
+            STAGING="$(mktemp -d)"
+            cp -R dist/Echium.app "$STAGING/Echium.app"
+            ln -s /Applications "$STAGING/Applications"   # drag-to-install layout
+            hdiutil create -volname "Echium" -srcfolder "$STAGING" -ov -format UDZO \
+              "dist/echium-${GITHUB_REF_NAME}-$kind.dmg"
+          done
+
+      - name: Ensure release notes are non-empty
+        run: '[ -s RELEASE_NOTES.md ] || echo "Release ${GITHUB_REF_NAME}" > RELEASE_NOTES.md'
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Echium ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: |
+            dist/echium-${{ github.ref_name }}-apple-silicon.dmg
+            dist/echium-${{ github.ref_name }}-intel.dmg
+            dist/Echium.zip
+            dist/Echium.zip.sha256
+            dist/Echium-intel.zip
+            dist/Echium-intel.zip.sha256
+          fail_on_unmatched_files: true
+
+  changelog:
+    name: Update CHANGELOG.md
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Regenerate CHANGELOG.md
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+        env:
+          OUTPUT: CHANGELOG.md
+
+      - name: Commit CHANGELOG.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          if ! git diff --staged --quiet; then
+            git commit -m "docs(changelog): update for ${GITHUB_REF_NAME} [skip ci]"
+            git push origin main
+          fi
