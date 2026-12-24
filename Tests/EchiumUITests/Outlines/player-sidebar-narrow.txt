@@ -16,6 +16,7 @@ Heading "Playlists"
 Button "Hide Playlists"
 Button "All Playlists"
 Button "Playlist 1"
+Button "Playlist 2"
 Button "Open Now Playing"
 StaticText = Song 1
 StaticText = Artist 1

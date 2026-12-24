@@ -33,11 +33,12 @@ struct PlayerTests {
     /// Autoplay's songs came while one song faded into the next, whose deck was taken for what's after it.
     @Test func autoplaysSongsComeMidFade() async throws {
         let fades = OSAllocatedUnfairLock(initialState: false)
-        let player = try await makePlayer(["a": 9, "b": 8, "c": 7], radio: { _ in
+        let player = try await makePlayer(["a": 40, "b": 40, "c": 7], radio: { _ in
             while !fades.withLock(\.self) { try await Task.sleep(for: .milliseconds(5)) }
             return Player.RadioSongs(items: [song("c")], more: nil)
         })
         keepingDefaults { player.autoplay = true }
+        keepingDefaults { player.settings.length = 12 }   // CI's Macs are slow: long enough to come during it
         player.play(["a", "b"].map(song))
         try await ready(player)
         player.next()

@@ -41,7 +41,7 @@ extension WindowTests {
             try await echium.pageElements.control("Song 1").press()
             try await echium.open("albums")
             expectOutline("player-\(style)", try await echium.elements)
-            try await echium.resize(NSSize(width: 980, height: 700))
+            try await echium.resize(NSSize(width: 980, height: 708))
             expectOutline("player-\(style)-narrow", try await echium.elements)
         }
     }

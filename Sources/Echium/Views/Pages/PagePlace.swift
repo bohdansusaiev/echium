@@ -5,22 +5,32 @@ import SwiftUI
     var offset: CGFloat = 0
     /// Where the page was when it was left, until it's back there, scrolled by hand, or two seconds are up.
     private(set) var goal: CGFloat?
+    /// What to ask for to get to `goal`: less than it where macOS goes further than asked.
+    private var target: CGFloat = 0
     private var until = Date.distantPast
 
     /// The page is about to show again.
     func comeBack() {
         goal = offset > 0 ? offset : nil
+        target = offset
         until = .now.addingTimeInterval(2)
     }
 
     func isScrolledByHand() { goal = nil }
 
-    /// The page is at `offset` now; where it should still go, if it isn't back yet.
-    func moved(to offset: CGFloat) -> CGFloat? {
-        if let goal, abs(offset - goal) > 1, Date.now < until { return goal }
-        goal = nil
-        self.offset = offset
-        return nil
+    /// The page is at `offset` now, and may have grown; where to scroll it, if it isn't back yet and that may help.
+    func moved(to offset: CGFloat, grew: Bool) -> CGFloat? {
+        guard let goal, abs(offset - goal) > 1, Date.now < until else {
+            goal = nil
+            self.offset = offset
+            return nil
+        }
+        if offset > goal {
+            // Too far down: macOS 26 counts from under the bar, without saying how high that is. Less by the miss.
+            target -= offset - goal
+            return target
+        }
+        return grew ? target : nil   // more of the page has come: it may reach by now
     }
 }
 
@@ -53,7 +63,7 @@ extension View {
 
 private struct KeepsPlace: ViewModifier {
     private struct Extent: Equatable {
-        var offset: CGFloat, height: CGFloat, inset: CGFloat
+        var offset: CGFloat, height: CGFloat
     }
 
     @Environment(\.pagePlace) private var place
@@ -63,22 +73,11 @@ private struct KeepsPlace: ViewModifier {
         content
             .scrollPosition($position)
             .onScrollGeometryChange(for: Extent.self) {
-                Extent(offset: $0.contentOffset.y + $0.contentInsets.top, height: $0.contentSize.height,
-                       inset: $0.contentInsets.top)
+                Extent(offset: $0.contentOffset.y + $0.contentInsets.top, height: $0.contentSize.height)
             } action: { old, new in
-                moved(from: old, to: new)
+                if let y = place?.moved(to: new.offset, grew: new.height != old.height) { position.scrollTo(y: y) }
             }
             .onScrollPhaseChange { _, phase in if phase == .interacting { place?.isScrolledByHand() } }
             .onAppear { if let goal = place?.goal { position.scrollTo(y: goal) } }
-    }
-
-    private func moved(from old: Extent, to new: Extent) {
-        guard let goal = place?.moved(to: new.offset) else { return }
-        if new.offset > goal, new.inset > 0 {
-            // Too far down: macOS 26 counts from under the bar, macOS 27 from below it.
-            position.scrollTo(y: goal - new.inset)
-        } else if new.height != old.height {
-            position.scrollTo(y: goal)   // more of the page has come: it may reach by now
-        }
     }
 }
