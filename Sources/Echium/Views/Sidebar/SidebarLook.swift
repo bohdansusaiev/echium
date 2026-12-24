@@ -44,16 +44,16 @@ struct TextOnGlass: ShapeStyle {
     }
 }
 
-/// A sidebar row's measures at the size chosen in System Settings › Appearance › Sidebar icon size: each 4 pt taller
+/// A sidebar row's measures at the size chosen in System Settings › Appearance › Sidebar icon size: each 2 pt taller
 /// than the system's own sidebars have it, for an easier row to hit.
 struct SidebarRowMetrics {
     let height: CGFloat, text: CGFloat, icon: CGFloat, iconWidth: CGFloat
 
     init(_ size: SidebarRowSize) {
         (height, text, icon, iconWidth) = switch size {
-        case .small: (26, 12, 14, 18)
-        case .large: (42, 16, 20, 26)
-        default: (34, 14, 17, 22)
+        case .small: (24, 11, 13, 17)
+        case .large: (40, 15, 19, 25)
+        default: (32, 13, 16, 21)
         }
     }
 }
