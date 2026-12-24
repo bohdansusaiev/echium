@@ -1,7 +1,7 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-/// A warning fails the build, here as in CI: fix it where it shows up (AGENTS.md).
+/// A warning fails the build, here as in CI: fix it where it shows up.
 let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 
 let package = Package(

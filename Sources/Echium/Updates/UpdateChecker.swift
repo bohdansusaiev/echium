@@ -24,7 +24,7 @@ final class UpdateChecker {
     /// Why the last check failed, for Settings and Check for Updates…; nil once one gets through.
     private(set) var checkError: String?
 
-    /// The version updates are looked for against. Nil, so the checker is off: Echium has no releases yet (AGENTS.md).
+    /// The version updates are looked for against. Nil, so the checker is off: Echium has no releases yet.
     let currentVersion: String?
 
     private static let lastCheckedKey = "updateLastChecked"

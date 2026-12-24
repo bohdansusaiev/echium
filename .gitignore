@@ -19,3 +19,9 @@ dist/
 .agents/
 .claude/
 skills-lock.json
+
+# Working notes, kept on the developer's Mac
+/AGENTS.md
+/CLAUDE.md
+/docs/*.md
+/.github/PULL_REQUEST_TEMPLATE.md

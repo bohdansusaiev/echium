@@ -53,7 +53,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 slice "$RELEASE_DIR/Echium" "$APP/Contents/MacOS/$APP_NAME"
 cp "Packaging/Info.plist"   "$APP/Contents/Info.plist"
-# The icon (Assets/AppIcon, AGENTS.md). Assets.car has it in layers, for macOS 26 to draw light, dark, clear and
+# The icon (Assets/AppIcon). Assets.car has it in layers, for macOS 26 to draw light, dark, clear and
 # tinted; it takes Xcode's actool, without which macOS shows the plain one, AppIcon.icns, as macOS 15 always does.
 ICONS="Assets/AppIcon"
 cp "$ICONS/AppIcon.icns" "$APP/Contents/Resources/"
@@ -125,7 +125,7 @@ else
     echo "▸ No App Intents metadata (that needs Xcode): the widgets' buttons won't work." >&2
 fi
 
-# The updater, an XPC service outside the sandbox (AGENTS.md, Updates): only with a key that releases are signed with, in
+# The updater, an XPC service outside the sandbox: only with a key that releases are signed with, in
 # Updater-Info.plist or, to try it, ECHIUM_RELEASE_KEY. Until there is one, no app has it.
 UPDATER=""
 RELEASE_KEY="${ECHIUM_RELEASE_KEY:-$(/usr/libexec/PlistBuddy -c "Print :EchiumReleaseKey" Packaging/Updater-Info.plist)}"

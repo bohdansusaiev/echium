@@ -28,7 +28,7 @@ import Testing
         }
     }
 
-    /// As first saved: never edit it to make this pass (AGENTS.md, Saved data).
+    /// As first saved: never edit it to make this pass.
     @Test func readsWhatWasSaved() throws {
         let saved = #"{"version":"1.0","visitorData":"v","fetchedAt":0}"#
         #expect(try JSONDecoder().decode(WebConfig.self, from: Data(saved.utf8)).visitorData == "v")

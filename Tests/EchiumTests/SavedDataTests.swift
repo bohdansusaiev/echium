@@ -6,7 +6,7 @@ import YTMKit
 @testable import Echium
 
 /// What 0.0.25 saved, with only the keys it always wrote. A newer Echium reads all of it: a type that gains a property
-/// these don't have fails here (AGENTS.md, Saved data). Never edit a sample to make it pass; add one for a new format.
+/// these don't have fails here. Never edit a sample to make it pass; add one for a new format.
 @MainActor struct SavedDataTests {
     private nonisolated static let track = #"""
         {"videoID":"v","title":"T","artists":[{"name":"A"}],"thumbnails":[{"url":"https://a.test/1","width":1,"height":1}],
