@@ -50,14 +50,15 @@ finished app is in the `dist` folder: drag it to Applications to keep it.
 1. Click **Sign In** and use your Google account, on Google's own page. Your playlists and likes appear in the sidebar.
    You can also skip this and just search.
 2. Press <kbd>⌘</kbd> <kbd>F</kbd>, type a song or an artist, and click a song to play it.
-3. Close the window whenever you like. The music goes on, and the three bars in the menu bar have the controls.
+3. Close the window whenever you like. The music goes on, and a click on Echium in the Dock brings it back.
+   For controls in the menu bar, turn on **Show Echium in the menu bar** in Settings.
 4. Press <kbd>⌘</kbd> <kbd>,</kbd> for Settings: light or dark, where the player sits, lyrics and downloads.
 
 ## Features
 
 | Listen | Browse | On your Mac |
 | --- | --- | --- |
-| Your playlists, likes, albums and artists | Home, Explore and search as you type | Menu bar player and a floating mini player |
+| Your playlists, likes, albums and artists | Home, Explore and search as you type | A floating mini player, and a menu bar player if you want one |
 | Synced lyrics | Back and Forward with a two-finger swipe | Media keys, Control Center and AirPlay |
 | Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
 | Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |

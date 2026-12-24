@@ -283,18 +283,8 @@ private struct PlayerColumn: View {
             .frame(width: layout.controlsWidth)
             VStack(spacing: 3) {
                 SeekBar(thickness: (6 * scale).rounded(), height: (14 * scale).rounded())
-                HStack {
-                    if player.isLive {
-                        LiveTag(large: true)
-                    } else {
-                        SongTime { $0.position }
-                    }
-                    Spacer()
-                    if !player.isLive {
-                        SongTime(sign: "−") { max(0, $0.duration - $0.position) }
-                    }
-                }
-                .font(.system(size: (12 * scale).rounded()).monospacedDigit())
+                SongTimes(large: true)
+                    .font(.system(size: (12 * scale).rounded()).monospacedDigit())
                 .foregroundStyle(.secondary)
             }
             .frame(width: layout.controlsWidth)
@@ -313,13 +303,4 @@ private struct PlayerColumn: View {
         showsNowPlaying?.wrappedValue = false
         page?.wrappedValue = .by(id)
     }
-}
-
-/// A time that runs with the song, in a view of its own: each tick draws it alone, not the column around it.
-private struct SongTime: View {
-    var sign = ""
-    let time: (Player) -> Double
-    @Environment(Player.self) private var player
-
-    var body: some View { Text(verbatim: sign + timeText(time(player))) }
 }

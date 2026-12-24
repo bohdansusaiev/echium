@@ -12,7 +12,7 @@ struct EchiumApp: App {
     @State private var queueSaver: QueueSaver?
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.openWindow) private var openWindow
-    @AppStorage("menuBarExtra") private var showsMenuBarExtra = true
+    @AppStorage(MenuBarItem.key) private var showsMenuBarExtra = false
     @AppStorage("appearance") private var appearance = AppearanceMode.automatic
     @AppStorage("accent") private var accent = AccentChoice.standard
     @State private var hasLoaded = false
@@ -115,6 +115,7 @@ struct EchiumApp: App {
                 .environment(player)
                 .environment(account)
                 .environment(downloads)
+                .environment(sleepTimer)
                 .tint(accent.tint)
                 // NSApp's appearance reaches every window (Settings, the mini player, the menu bar
                 // item); preferredColorScheme would only reach this one.
@@ -131,7 +132,7 @@ struct EchiumApp: App {
         .windowToolbarStyle(.unified)
         .defaultLaunchBehavior(Self.opensMiniPlayer ? .suppressed : .presented)
         .commands {
-            PlayerCommands(player: player, account: account)
+            PlayerCommands(player: player, account: account, sleepTimer: sleepTimer)
             SaveToPlaylistCommands(player: player, account: account)
             OpenLinkCommands()
             UpdateCommands(updates: updates)

@@ -15,7 +15,7 @@ Button "Like"
 MenuButton
 Unknown "Playback position"
 StaticText = 0:00
-StaticText = −3:01
+StaticText = 3:01
 CheckBox "Shuffle" = 0
 Button "Previous"
 Button "Play"

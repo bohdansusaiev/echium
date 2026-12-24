@@ -15,7 +15,7 @@ Button "Like"
 MenuButton
 Unknown "Playback position"
 StaticText = 0:00
-StaticText = −42:00
+StaticText = 42:00
 MenuButton
 Button "Back 15 Seconds"
 Button "Play"

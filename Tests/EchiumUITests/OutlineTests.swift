@@ -33,15 +33,15 @@ extension WindowTests {
         }
     }
 
-    /// The player in each of its places, with a song in it: its controls, in a wide window and a narrow one.
+    /// The player in each of its places, with a song in it: its controls, in a wide window and a narrow one. At these
+    /// heights as many playlists fit in a sidebar that floats (macOS 26) as in one that reaches the edges (macOS 27).
     @Test(arguments: PlayerStyle.allCases) func outlineOfThePlayer(style: PlayerStyle) async throws {
-        try await TestWindow.with(Self.small, player: style) { echium in
+        try await TestWindow.with(Self.small, size: NSSize(width: 1280, height: 812), player: style) { echium in
             try await echium.open("songs")
             try await echium.pageElements.control("Song 1").press()
             try await echium.open("albums")
             expectOutline("player-\(style)", try await echium.elements)
-            // As many playlists fit in the sidebar whether it floats (macOS 26) or reaches the edges (macOS 27).
-            try await echium.resize(NSSize(width: 980, height: 684))
+            try await echium.resize(NSSize(width: 980, height: 700))
             expectOutline("player-\(style)-narrow", try await echium.elements)
         }
     }

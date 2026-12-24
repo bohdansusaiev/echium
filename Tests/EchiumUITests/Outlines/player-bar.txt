@@ -47,4 +47,4 @@ Button "AirPlay"
 Slider "Volume" = 1
 StaticText = 0:00
 Unknown "Playback position"
-StaticText = −3:01
+StaticText = 3:01

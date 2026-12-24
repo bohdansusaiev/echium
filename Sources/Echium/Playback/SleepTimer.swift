@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// Pauses the music after a while (the menu bar panel's Sleep timer). Not kept across launches.
+/// Pauses the music after a while: Sleep Timer in the player's ⋯, the Controls menu and the menu bar panel. Not kept
+/// across launches.
 @MainActor @Observable
 final class SleepTimer {
     static let choices = [15, 30, 45, 60, 90, 120]

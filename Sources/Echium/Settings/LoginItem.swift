@@ -25,7 +25,7 @@ final class LoginItem {
     var caption: String {
         if let problem { return problem }
         if status == .requiresApproval { return "Allow Echium in System Settings › General › Login Items." }
-        return "Echium starts in the menu bar when you turn on your Mac."
+        return "Echium opens when you turn on your Mac."
     }
 
     func refresh() {

@@ -10,6 +10,7 @@ extension FocusedValues {
 struct PlayerCommands: Commands {
     let player: Player
     let account: Account
+    let sleepTimer: SleepTimer
     @FocusedValue(\.nowPlaying) private var nowPlaying
     @FocusedValue(\.showsSidebar) private var showsSidebar
     @FocusedValue(\.newPlaylist) private var newPlaylist
@@ -25,6 +26,7 @@ struct PlayerCommands: Commands {
             Toggle("Shuffle", isOn: $player.isShuffled)
             RepeatPicker(player: player).labelStyle(.titleOnly)
             SpeedPicker(player: player).labelStyle(.titleOnly)
+            SleepTimerPicker(timer: sleepTimer).labelStyle(.titleOnly).pickerStyle(.menu)
             Divider()
             Button(nowPlaying?.wrappedValue == true ? "Close Now Playing" : "Now Playing") {
                 nowPlaying?.wrappedValue.toggle()

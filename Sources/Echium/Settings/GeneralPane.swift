@@ -3,7 +3,7 @@ import SwiftUI
 struct GeneralPane: View {
     @State private var loginItem = LoginItem()
     @AppStorage(LaunchPage.key) private var openOn = LaunchPage.home
-    @AppStorage("menuBarExtra") private var showsMenuBarExtra = true
+    @AppStorage(MenuBarItem.key) private var showsMenuBarExtra = false
     @AppStorage("menuBarTitle") private var showsMenuBarTitle = false
     @AppStorage(SongNotifications.key) private var notifiesSongChanges = false
     /// The song on the Discord profile (Rich Presence): `DiscordPresence` follows the same default.

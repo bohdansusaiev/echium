@@ -5,17 +5,8 @@ struct SleepTimerMenu: View {
     @Environment(SleepTimer.self) private var timer
 
     var body: some View {
-        @Bindable var timer = timer
         Menu {
-            Picker("Sleep timer", selection: $timer.minutes) {
-                Text("Off").tag(0)
-                ForEach(SleepTimer.choices, id: \.self) { minutes in
-                    Text(Duration.seconds(minutes * 60), format: .units(allowed: [.hours, .minutes], width: .wide))
-                        .tag(minutes)
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
+            SleepTimerPicker(timer: timer).pickerStyle(.inline).labelsHidden()
         } label: {
             MenuRowLabel(title: "Sleep timer") {
                 if let ends = timer.ends {
@@ -31,5 +22,20 @@ struct SleepTimerMenu: View {
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)
+    }
+}
+
+/// The lengths to choose from: the panel's, the player's ⋯ and the Controls menu's.
+struct SleepTimerPicker: View {
+    @Bindable var timer: SleepTimer
+
+    var body: some View {
+        Picker("Sleep Timer", systemImage: "moon.zzz", selection: $timer.minutes) {
+            Text("Off").tag(0)
+            ForEach(SleepTimer.choices, id: \.self) { minutes in
+                Text(Duration.seconds(minutes * 60), format: .units(allowed: [.hours, .minutes], width: .wide))
+                    .tag(minutes)
+            }
+        }
     }
 }

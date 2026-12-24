@@ -1,22 +1,14 @@
 import SwiftUI
-import WidgetShared
 
-/// The progress line between the time played and the time left, small and in tabular digits. A live
-/// stream has LIVE in place of the time played, and no time left.
+/// The progress line between the time played and the song's length, small and in tabular digits.
 struct PlaybackTimeline: View {
     var thickness: CGFloat = 4
-    @Environment(Player.self) private var player
 
     var body: some View {
         HStack(spacing: 8) {
-            if player.isLive {
-                LiveTag()
-                SeekBar(thickness: thickness)
-            } else {
-                Text(timeText(player.position))
-                SeekBar(thickness: thickness)
-                Text("−\(timeText(max(0, player.duration - player.position)))")
-            }
+            TimePlayed()
+            SeekBar(thickness: thickness)
+            SongLength()
         }
         .font(.subheadline.monospacedDigit())
         .foregroundStyle(.secondary)

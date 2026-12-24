@@ -38,6 +38,11 @@ right.
   `AccentChoice.accessibleText(for:)`.
 - **Sidebar headings** sit as in the system's own sidebars: 12 pt over them, 4 pt outside the rows' icons
   (`SidebarHeadingShape`). Playlists' arrow and buttons show under the pointer, with the keyboard, and for VoiceOver.
+- **The times** are the time played at the line's start and the song's length at its end, in every player
+  (`SongTimes.swift`).
+- **The sidebar's player** has Save to Playlist and Like by the song, Shuffle to Repeat on one line, the volume under
+  them; Up Next, AirPlay and Dislike are in ⋯. Drawn and approved 2026-12-25.
+- **The menu bar item** is off until it's turned on in Settings › General, so nothing is only in its panel.
 - **A player's right-click** is its song's menu (`PlayingSongMenu`), wherever the player is.
 - **Text** is on macOS's own scale: `.largeTitle` (a page's title, bold), `.title` (a shelf's), `.title2`, `.title3`,
   `.headline`, `.body`, `.callout`, `.subheadline`, `.caption`. No half points, and nothing heavier than bold. The

@@ -8,6 +8,8 @@ struct TransportButtons: View {
     var prominentPlay = false
     /// Narrow toolbar: Previous, Play/Pause, Next only (Shuffle and Repeat move into More).
     var compact = false
+    /// The filled Play's size; by itself 38, or 32 where it's compact.
+    var playSize: CGFloat?
     @Environment(Player.self) private var player
 
     var body: some View {
@@ -18,7 +20,7 @@ struct TransportButtons: View {
         }
         StepButton(step: player.stepBack)
         if prominentPlay {
-            playButton.buttonStyle(ProminentPlayStyle(size: compact ? 32 : 38))
+            playButton.buttonStyle(ProminentPlayStyle(size: playSize ?? (compact ? 32 : 38)))
         } else {
             playButton.imageScale(.large)
         }

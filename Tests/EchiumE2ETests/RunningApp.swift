@@ -66,7 +66,7 @@ import Testing
         // in the person's menu bar.
         how.arguments = ["-AppleLanguages", "(en)", "-NSWindow Frame main-AppWindow-1", "0 0 1800 1000 0 0 1920 1080 ",
                          "-AppleShowScrollBars", "Always", "-NSAppSleepDisabled", "YES", "-ApplePersistenceIgnoreState", "YES",
-                         "-livingArtwork", "NO", "-menuBarExtra", "NO"]
+                         "-livingArtwork", "NO", "-menuBarItem", "NO"]
         let bundle = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../dist/echium-e2e.app").standardized
         app = try await NSWorkspace.shared.openApplication(at: bundle, configuration: how)
         let pids = folder.appending(path: "pids")

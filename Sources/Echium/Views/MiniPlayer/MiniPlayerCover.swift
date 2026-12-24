@@ -273,7 +273,9 @@ struct MiniPlayerCover: View {
             }
             SeekBar(thickness: 3, height: 13, previewPosition: scrubPreview)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { scrubberFrame = $0 }
-            MiniPlayerTimes(previewPosition: scrubPreview)
+            SongTimes(at: scrubPreview)
+                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                .accessibilityHidden(true)   // the scrubber says it
         }
         .padding(.horizontal, 4)
     }

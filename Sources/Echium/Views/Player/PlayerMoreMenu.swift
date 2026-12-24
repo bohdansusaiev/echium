@@ -1,15 +1,20 @@
 import SwiftUI
+import YTMKit
 
 /// The player's ⋯: what's wanted now and then, by name. In the accent while something folded into it is on.
 struct PlayerMoreMenu: View {
-    /// Shuffle, Repeat and Lyrics are in here too: a narrow toolbar, the sidebar's card.
+    /// Shuffle, Repeat and Lyrics are in here too: a narrow toolbar or floating bar.
     var folded = false
-    /// Save to Playlist… is in here too, for this song: the sidebar's card.
+    /// Save to Playlist… is in here too, for this song: a narrow floating bar.
     var saves: QueueItem?
+    /// Up Next, AirPlay and Lyrics are in here too: the sidebar's card.
+    var upNext: Binding<Bool>?
     var answersShortcut = false
     @Environment(Player.self) private var player
     @Environment(Account.self) private var account
+    @Environment(SleepTimer.self) private var sleepTimer: SleepTimer?
     @State private var saving: QueueItem?
+    @State private var airPlay = AirPlayFromMenu()
 
     var body: some View {
         @Bindable var player = player
@@ -19,6 +24,16 @@ struct PlayerMoreMenu: View {
                 if folded {
                     Toggle("Shuffle", systemImage: "shuffle", isOn: $player.isShuffled)
                     RepeatPicker(player: player)
+                    LyricsButton()
+                    Divider()
+                }
+                if let song = player.current, account.isSignedIn, !player.isOnEpisode {
+                    DislikeButton(videoID: song.videoID)
+                    Divider()
+                }
+                if let upNext {
+                    Toggle("Up Next", systemImage: "list.bullet", isOn: upNext)
+                    Button("AirPlay…", systemImage: "airplay.audio", action: airPlay.open)
                     LyricsButton()
                     Divider()
                 }
@@ -32,6 +47,7 @@ struct PlayerMoreMenu: View {
                 }
                 MiniPlayerButton()
                 SpeedPicker(player: player)
+                if let sleepTimer { SleepTimerPicker(timer: sleepTimer).pickerStyle(.menu) }
             }
             .labelStyle(.titleAndIcon)
             .toggleStyle(.automatic)
@@ -41,9 +57,35 @@ struct PlayerMoreMenu: View {
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)
-        .help(folded ? "Shuffle, Repeat, Lyrics and more" : "Mini Player, Playback Speed")
+        .background { if upNext != nil { AirPlayAnchor(airPlay: airPlay).accessibilityHidden(true) } }
+        .help(summary)
         .modifier(SavePopover(song: saves, arrowEdge: .top, answersShortcut: answersShortcut, saving: $saving))
     }
+
+    private var summary: LocalizedStringKey {
+        if upNext != nil { return "Up Next, AirPlay, Lyrics and more" }
+        return folded ? "Shuffle, Repeat, Lyrics and more" : "Mini Player, Playback Speed, Sleep Timer"
+    }
+}
+
+/// Dislike, for a menu: the song playing is skipped at once, as YouTube Music does.
+private struct DislikeButton: View {
+    let videoID: String
+    @Environment(Player.self) private var player
+    @Environment(Account.self) private var account
+
+    var body: some View {
+        if account.dislikedIDs.contains(videoID) {
+            Button("Remove Dislike", systemImage: "hand.thumbsdown.slash") { rate(.indifferent) }
+        } else {
+            Button("Dislike", systemImage: "hand.thumbsdown") {
+                if player.current?.videoID == videoID { player.next() }
+                rate(.dislike)
+            }
+        }
+    }
+
+    private func rate(_ rating: Rating) { Task { await account.rate(videoID, rating) } }
 }
 
 /// How fast songs play, or a podcast while one does, their pitch kept: the player's ⋯ and the Controls menu.
