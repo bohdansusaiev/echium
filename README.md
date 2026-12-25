@@ -37,8 +37,6 @@ You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 brew install --cask bohdansusaiev/tap/fonola
 ```
 
-The current download, 0.2.0, is from before the app got its name, so it still opens as Echium. The next version fixes that.
-
 **Or download it** from the [latest release](https://github.com/bohdansusaiev/fonola/releases/latest): `apple-silicon`
 for a Mac with an M chip, `intel` for an older one. Open the file and drag the app to Applications.
 
