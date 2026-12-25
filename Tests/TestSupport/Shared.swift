@@ -18,9 +18,11 @@ struct Shared: SuiteTrait, TestTrait, TestScoping {
         let file = open("\(folder)/\(name)", O_CREAT | O_EXCL | O_WRONLY, 0o600)
         if file < 0, errno == EEXIST { return }
         try #require(file >= 0, "can't share \(name): \(String(cString: strerror(errno)))")
-        defer { close(file) }
+        defer {
+            _ = write(file, "done", 4)   // for scripts/test.sh: none was given up halfway
+            close(file)
+        }
         try await body()
-        _ = write(file, "done", 4)
     }
 
     private actor Cases {

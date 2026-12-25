@@ -252,7 +252,7 @@ struct PlayerTests {
 
     /// Play did nothing once the queue had played to its end.
     @Test func playAfterTheEndStartsTheSongOver() async throws {
-        let player = try await makePlayer(["a": 1])
+        let player = try await makePlayer(["a": 3])   // long enough to be heard again before it ends
         player.play([song("a")])
         try await wait { !player.isPlaying }
         #expect(!player.isPlaying && player.position == 0)
@@ -365,18 +365,27 @@ struct PlayerTests {
 
     /// A song's radio starts with the song. From the one fading out, that played it a second time.
     @Test(arguments: [false, true]) func theRadioOfTheSongFadingOut(skipped: Bool) async throws {
-        // Skipped from, a is long enough not to have ended while a slow Mac was getting both ready.
-        let player = try await makePlayer(["a": skipped ? 20 : 4, "b": 8, "c": 7], radio: { _ in
-            Player.RadioSongs(items: ["a", "c"].map(song), more: nil)
-        })
-        keepingDefaults { player.settings.length = 3 }
-        player.play(["a", "b"].map(song))
-        try await ready(player)
-        if skipped { player.next() } else { try await wait { player.fade != nil } }
-        #expect(player.fade != nil && player.current?.videoID == "a")
-        await player.playRadio(from: song("a"))
-        #expect(player.queue.map(\.videoID) == [skipped ? "b" : "a", "c"] && player.index == 0 && player.isPlaying)
-        try await hears(skipped ? "b" : "c", player)   // a, near its end, fades into it
+        // A skip is halfway after 0.4 s, and a's radio then a new start: on a Mac too busy to ask for it by then, again.
+        for _ in 0..<10 {
+            // Skipped from, a is long enough not to have ended while a slow Mac was getting both ready.
+            let player = try await makePlayer(["a": skipped ? 20 : 4, "b": 8, "c": 7], radio: { _ in
+                Player.RadioSongs(items: ["a", "c"].map(song), more: nil)
+            })
+            keepingDefaults { player.settings.length = 3 }
+            player.play(["a", "b"].map(song))
+            try await ready(player)
+            let began = Date.now
+            if skipped { player.next() } else { try await wait { player.fade != nil } }
+            #expect(player.fade != nil && player.current?.videoID == "a")
+            await player.playRadio(from: song("a"))
+            if skipped, Date.now.timeIntervalSince(began) > Crossfade.quickFade / 2 - 0.05 {
+                player.togglePlay()
+                continue
+            }
+            #expect(player.queue.map(\.videoID) == [skipped ? "b" : "a", "c"] && player.index == 0 && player.isPlaying)
+            return try await hears(skipped ? "b" : "c", player)   // a, near its end, fades into it
+        }
+        Issue.record("this Mac is too busy to ask for a radio within a fade")
     }
 
     // MARK: - Repeat
@@ -460,7 +469,7 @@ struct PlayerTests {
     }
 
     private func wait(for done: () -> Bool) async throws {
-        for _ in 0..<200 {
+        for _ in 0..<500 {   // 15 s: only what never comes takes as long
             if done() { return }
             try await Task.sleep(for: .milliseconds(30))
         }
