@@ -6,7 +6,7 @@
 
 **Experience YouTube Music on the Mac as it should be.**
 
-An extremely fast and reliable player for the Mac, built only with Apple's own tools. No browser tab needed.
+A fast, reliable player written in Swift. You can close that browser tab now.
 
 ![macOS 15 or later](https://img.shields.io/badge/macOS-15%20or%20later-6246d9) ![Swift 6](https://img.shields.io/badge/Swift-6-f58a22) [![MIT License](https://img.shields.io/badge/license-MIT-6246d9)](LICENSE)
 
@@ -14,20 +14,18 @@ An extremely fast and reliable player for the Mac, built only with Apple's own t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-album.png">
-  <img src="docs/images/light-album.png" width="900" alt="Fonola's window: the sidebar, an album, and Up Next on the right">
+  <img src="docs/images/light-album.png" width="900" alt="Fonola's window: the sidebar, an album with the playing song in violet, and Up Next on the right">
 </picture>
 
 </div>
 
 ## Why Fonola
 
-YouTube Music has no native Mac app, so you have to open a browser every time you want to listen. Fonola gives you a
-native experience: a window that looks, feels and behaves like the rest of your Mac, and sometimes even better than
-Apple Music.
+YouTube Music doesn't have a Mac app, so listening means keeping a browser tab open somewhere. Fonola is a normal Mac
+window instead, and in places we like it better than Apple Music.
 
-- **It feels instant.** Go Back and you're exactly where you left off, with nothing to reload.
-- **It stays out of the way.** A hidden window does no work, so your battery goes to the music.
-- **It belongs on macOS.** The play keys, Control Center, AirPlay and widgets work the way you expect.
+Pages open quickly, and Back takes you to the spot you scrolled to without loading everything again. Hide the window and
+it stops drawing, which saves battery. Media keys, Control Center, AirPlay and widgets all work.
 
 ## Get Fonola
 
@@ -39,15 +37,15 @@ You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 brew install --cask bohdansusaiev/tap/echium
 ```
 
-Fonola was called Echium until now, so version 0.2.0, the newest download, still has the old name. The next version
-is Fonola, and your sign-in, settings and downloads stay.
+The app used to be called Echium, and 0.2.0, the current download, still says so. The next version will say Fonola. You
+won't have to sign in again, and your settings and downloads stay where they are.
 
 **Or download it** from the [latest release](https://github.com/bohdansusaiev/fonola/releases/latest): `apple-silicon`
 for a Mac with an M chip, `intel` for an older one. Open the file and drag the app to Applications.
 
-Apple hasn't checked Fonola, because that takes a paid developer account. So the first time you open the downloaded
-app, macOS stops it. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You do this
-once. The Homebrew version skips this step by removing macOS's download mark from Fonola.
+macOS will refuse to open the downloaded app the first time. Apple only checks apps from paid developer accounts, and
+Fonola doesn't have one yet. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You
+only do this once. Homebrew users don't see this, because the install removes macOS's download mark from the app.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -60,17 +58,18 @@ cd fonola
 ./scripts/package.sh --open
 ```
 
-The finished app is in the `dist` folder.
+The app ends up in `dist`.
 </details>
 
 ## First steps
 
-1. Click **Sign In** and use your Google account, on Google's own page. Your playlists and likes appear in the sidebar.
-   You can also skip this and just search.
-2. Press <kbd>⌘</kbd> <kbd>F</kbd>, type a song or an artist, and click a song to play it.
-3. Close the window whenever you like. The music goes on, and a click on Fonola in the Dock brings it back.
-   For controls in the menu bar, turn on **Show Fonola in the menu bar** in Settings.
-4. Press <kbd>⌘</kbd> <kbd>,</kbd> for Settings: light or dark, where the player sits, lyrics and downloads.
+1. Click **Sign In**. Google's own sign-in page opens, and after that your playlists and likes are in the sidebar. You
+   can skip this if you only want to search.
+2. Press <kbd>⌘</kbd> <kbd>F</kbd>, type a song or an artist, and click what you want to hear.
+3. Closing the window doesn't stop the music. Click Fonola in the Dock to get the window back. There's also a menu bar
+   player, off by default: **Show Fonola in the menu bar** in Settings.
+4. <kbd>⌘</kbd> <kbd>,</kbd> opens Settings, where you can change the theme, move the player and choose what the sidebar
+   shows.
 
 ## Features
 
@@ -81,15 +80,12 @@ The finished app is in the `dist` folder.
 | Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
 | Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |
 | Downloads for offline listening | Comments and related songs | A Dock icon that can move with the music |
-| A sleep timer | Light and dark, with the player at the bottom, top or side | Kept in macOS's sandbox: it can only reach what it needs |
+| A sleep timer | Light and dark, with the player at the bottom, top or side | Runs in macOS's sandbox |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-artist.png">
-  <img src="docs/images/light-artist.png" width="49%" alt="An artist's page, with top songs and videos">
-</picture>
+<img src="docs/images/dark-artist.png" width="49%" alt="An artist's page, with their top songs, latest video and videos">
 <img src="docs/images/dark-now.png" width="49%" alt="Now Playing, with the cover's colours filling the window">
 
-<sub>Screenshots of the app, signed out. Music by Scott Buckley, Broke For Free and Kai Engel.</sub>
+<sub>Screenshots from a signed-in account. Covers and photos belong to their artists and labels.</sub>
 
 ## How it compares
 
@@ -109,16 +105,16 @@ The finished app is in the `dist` folder.
 | Languages | English | English | 18 | Many |
 | To get it | Download or Homebrew | Download | Download or Homebrew | Nothing to install |
 
-<sub>A dash means we found no mention of it. Checked in December 2026 against each project's README and release notes
-(Kaset 0.16.1) and, for the web app, press reports. Something wrong? Tell us in
-[Issues](https://github.com/bohdansusaiev/fonola/issues).</sub>
+<sub>A dash means we couldn't find it mentioned. Based on each project's README and release notes in December 2026 (Kaset
+0.16.1), and on press reports for the web app. If we got something wrong, please
+[open an issue](https://github.com/bohdansusaiev/fonola/issues).</sub>
 
-**Pick Fonola** for speed, offline music and controls all over your Mac. **Pick Kaset** if you need an equaliser,
-Siri or another language today. **Stay with the web app** if you want YouTube's newest features first.
+Kaset is the better choice right now if you need an equaliser, Siri or a language other than English. YouTube's own new
+features reach the web app first.
 
 ### Speed
 
-Fonola grew out of ytms, so the two were timed side by side on one Mac:
+Fonola started from ytms, so that's what we compared it with, on the same Mac:
 
 | | ytms 0.0.26 | Fonola |
 | --- | --- | --- |
@@ -126,17 +122,18 @@ Fonola grew out of ytms, so the two were timed side by side on one Mac:
 | Playlists in the sidebar after opening | 1.05 s | **0.48 s** |
 | Memory after visiting 12 pages | 243 MB | **144 MB** |
 
-<sub>December 2026, before the first release. Click to sound was timed against a simulated YouTube, so your network adds
-to both. Memory is from a small test library: a big one takes more. Kaset and the web app
-haven't been timed.</sub>
+<sub>Measured in December 2026, before the first release. Click to sound used a simulated YouTube, so expect both to be slower
+on a real connection. The test library was small, and a big one needs more memory. We haven't timed Kaset or the web app.</sub>
 
 ## Privacy
 
-- Your Google session is kept in the macOS Keychain and sent only to Google and YouTube.
-- There are no analytics, and Fonola has no server of its own.
-- To find lyrics, Fonola sends the song's title, artist, album and length to [LRCLIB](https://lrclib.net), and nothing about you.
-- Fonola runs in macOS's sandbox. It can use the internet and your Music folder, not your other files.
-- Signing out deletes the session from your Mac.
+Your Google session is stored in the macOS Keychain and goes to Google and YouTube, nowhere else. Signing out deletes it
+from your Mac. Fonola has no analytics and no server.
+
+Lyrics come from [LRCLIB](https://lrclib.net). To find them, Fonola sends it the song's title, artist, album and length,
+and nothing about you.
+
+The app runs in macOS's sandbox, so it can reach the internet and your Music folder but not the rest of your files.
 
 ## Keyboard shortcuts
 
@@ -154,17 +151,17 @@ haven't been timed.</sub>
 <details>
 <summary><b>Do I need YouTube Premium?</b></summary>
 
-No. Sign in to see your library and history. Songs that only Premium members can play still need Premium.
+No, except for songs that YouTube only plays for Premium members.
 </details>
 
 <details>
 <summary><b>Is this an official app?</b></summary>
 
-No. Fonola is an independent project. It isn't made, endorsed or supported by YouTube or Google.
+No. YouTube and Google have nothing to do with it.
 </details>
 
 ## Credits
 
-Fonola is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
+Fonola is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thank you, Kasun!
 
 Released under the [MIT License](LICENSE). YouTube Music is a trademark of Google LLC.
