@@ -10,6 +10,7 @@ struct ArtistHero: View {
     let browseID: String
     @Environment(Player.self) private var player
     @Environment(\.playOrigin) private var origin
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showsAbout = false
 
     var body: some View {
@@ -68,7 +69,10 @@ struct ArtistHero: View {
                 .scaleEffect(1.4)
                 .blur(radius: 30)
                 .saturation(1.3)
-                .brightness(-0.3)
+                .brightness(colorScheme == .dark ? -0.3 : 0)
+                // The text on it is dark in the light theme, and a banner is often nearly black.
+                .overlay { if colorScheme == .light { Color.white.opacity(0.72) } }
+                .compositingGroup()   // so that the two fade as one
                 .mask {
                     LinearGradient(stops: [.init(color: .black, location: 0.3), .init(color: .clear, location: 1)],
                                    startPoint: .top, endPoint: .bottom)
