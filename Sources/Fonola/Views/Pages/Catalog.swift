@@ -364,10 +364,10 @@ struct ShelfView: View {
     private var hasMore: Bool { shelf.discography != nil && !isComplete }
     private var perRow: Int { wide ? Self.wideColumns(of: columns) : columns }
 
-    /// Cards across a page `width` wide: one per 160 pt, but no more than the 10 a shelf mostly holds,
+    /// Cards across a page `width` wide: one per 168 pt, but no more than the 10 a shelf mostly holds,
     /// so on a wide screen they grow instead of leaving the row's end empty.
     nonisolated static func columns(across width: CGFloat) -> Int {
-        min(10, max(3, Int((width + 18) / 160)))
+        min(10, max(3, Int((width + 18) / 168)))
     }
 
     /// 16:9 cards across, where there'd be `columns` square ones.

@@ -104,16 +104,11 @@ extension AnyTransition {
 // MARK: macOS 26 only
 
 extension View {
-    /// A bar over the top of this view that its scroll view runs on under, the content starting below it:
-    /// a safe-area bar, so macOS draws its scroll edge blur under the bar, soft (on its own, a window's is
-    /// hard: a line under the bar). macOS 15 has no such bar: an inset, with `TopBarBackdrop` for the blur.
-    @ViewBuilder func topBar(spacing: CGFloat, @ViewBuilder _ bar: () -> some View) -> some View {
-        if #available(macOS 26, *) {
-            safeAreaBar(edge: .top, spacing: spacing, content: bar)
-                .scrollEdgeEffectStyle(.soft, for: .top)
-        } else {
-            safeAreaInset(edge: .top, spacing: spacing, content: bar)
-        }
+    /// A bar over the top of this view that its scroll view runs on under, the content starting below it. Without
+    /// macOS's scroll edge effect, which ends in a line across the page. `fades`: what's scrolled up fades out behind
+    /// the bar; else it's seen up to the window's top.
+    func topBar(spacing: CGFloat, fades: Bool = false, @ViewBuilder _ bar: () -> some View) -> some View {
+        modifier(TopBarOverPage(spacing: spacing, fades: fades, bar: bar()))
     }
 
     /// Now Playing's round buttons: interactive Liquid Glass; on macOS 15, a material circle.
@@ -143,6 +138,46 @@ extension ToolbarContent {
             sharedBackgroundVisibility(.hidden)
         } else {
             self
+        }
+    }
+}
+
+private struct TopBarOverPage<Bar: View>: ViewModifier {
+    let spacing: CGFloat
+    let fades: Bool
+    let bar: Bar
+    /// The bar's lower edge, from the window's top.
+    @State private var edge: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        Group {
+            if fades {
+                content.mask {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: max(0, edge - spacing))
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 2 * spacing)
+                        Color.black
+                    }
+                    .ignoresSafeArea()
+                }
+            } else {
+                content
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: spacing) {
+            bar.onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { edge = $0 }
+        }
+        .modifier(NoScrollEdgeEffect())
+    }
+}
+
+private struct NoScrollEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            content
         }
     }
 }

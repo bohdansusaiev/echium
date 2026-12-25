@@ -13,7 +13,7 @@ struct EpisodeRow: View {
     @Environment(Player.self) private var player
     @Environment(\.playOrigin) private var origin
 
-    static let height: CGFloat = 60
+    static let height: CGFloat = 62
 
     var body: some View {
         let isCurrent = player.current?.videoID == episode.videoID

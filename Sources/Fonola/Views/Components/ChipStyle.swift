@@ -8,7 +8,7 @@ struct ChipStyle: ToggleStyle {
             configuration.label
                 .fontWeight(.medium)
                 .padding(.horizontal, 13)
-                .frame(height: 28)
+                .frame(height: 30)
                 .foregroundStyle(configuration.isOn ? AnyShapeStyle(Color.canvas) : AnyShapeStyle(TextOnGlass()))
                 .background(configuration.isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(.fill.tertiary), in: .capsule)
                 .contentShape(.capsule)

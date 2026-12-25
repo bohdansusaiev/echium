@@ -13,7 +13,6 @@ Button "Hide Playlists"
 Button "All Playlists"
 Button "Playlist 1"
 Button "Playlist 2"
-Button "Playlist 3"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
 StaticText = 0:00

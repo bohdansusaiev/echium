@@ -10,6 +10,7 @@ struct LibrarySortPicker<Sort: Hashable>: View {
     var body: some View {
         HStack(spacing: 10) {
             Text("Sort by")
+                .fixedSize()
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)   // the picker's own label says it
             PopUpMenu(label: String(localized: "Sort by"), choices: sorts.map { $0[keyPath: title] },

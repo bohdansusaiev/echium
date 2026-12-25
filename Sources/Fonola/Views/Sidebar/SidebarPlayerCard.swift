@@ -38,8 +38,8 @@ struct SidebarPlayerCard: View {
             }
             if isDetailed { HStack(spacing: 0) { extras.frame(maxWidth: .infinity) } }
         }
-        .font(.system(size: 15))
-        .buttonStyle(GlyphButtonStyle(size: 32))
+        .font(.system(size: 16))
+        .buttonStyle(GlyphButtonStyle(size: 34))
         .toggleStyle(GlyphToggleStyle())
         .labelStyle(.iconOnly)
         .padding(.horizontal, 8)

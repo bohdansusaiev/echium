@@ -99,6 +99,7 @@ struct DownloadsView: View {
             HStack(spacing: 12) {
                 HStack(spacing: 8) {
                     Text("Sort by")
+                        .fixedSize()
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                     PopUpMenu(label: String(localized: "Sort by"), choices: DownloadSort.allCases.map(\.label),

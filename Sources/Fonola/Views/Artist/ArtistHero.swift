@@ -36,24 +36,10 @@ struct ArtistHero: View {
                         .fontWeight(.semibold)
                         .popover(isPresented: $showsAbout) { ArtistAbout(artist: artist, bio: bio) }
                 }
-                HStack(spacing: 8) {
-                    Button("Play", systemImage: "play.fill", action: playAll)
-                        .buttonStyle(.prominent)
-                    Group {
-                        Button("Shuffle", systemImage: "shuffle", action: shuffleAll)
-                        if artist.radio != nil {
-                            Button("Radio", systemImage: "dot.radiowaves.left.and.right", action: startRadio)
-                        }
-                        if let channelID = artist.channelID {
-                            SubscribeButton(artist: artist.card(browseID), channelID: channelID,
-                                            isSubscribed: artist.isSubscribed)
-                                .id(channelID)   // a fresh one for each artist, as the page is reused
-                        }
-                        ArtistLinkMenu(browseID: browseID)
-                    }
-                    .buttonStyle(.bordered)
-                    .pointingHand()
-                    .tint(.primary)   // plain pills, as in the design; the accent is Play's
+                // Beside Up Next in a small window there's no room for every word: Shuffle and Radio are icons then.
+                ViewThatFits(in: .horizontal) {
+                    buttons(wordy: true)
+                    buttons(wordy: false)
                 }
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
@@ -79,6 +65,30 @@ struct ArtistHero: View {
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .drawingGroup()
+        }
+    }
+
+    private func buttons(wordy: Bool) -> some View {
+        HStack(spacing: 8) {
+            Button("Play", systemImage: "play.fill", action: playAll)
+                .buttonStyle(.prominent)
+            Group {
+                Button("Shuffle", systemImage: "shuffle", action: shuffleAll)
+                    .labelStyle(OptionalWords(shows: wordy))
+                if artist.radio != nil {
+                    Button("Radio", systemImage: "dot.radiowaves.left.and.right", action: startRadio)
+                        .labelStyle(OptionalWords(shows: wordy))
+                }
+                if let channelID = artist.channelID {
+                    SubscribeButton(artist: artist.card(browseID), channelID: channelID,
+                                    isSubscribed: artist.isSubscribed)
+                        .id(channelID)   // a fresh one for each artist, as the page is reused
+                }
+                ArtistLinkMenu(browseID: browseID)
+            }
+            .buttonStyle(.bordered)
+            .pointingHand()
+            .tint(.primary)   // plain pills, as in the design; the accent is Play's
         }
     }
 
@@ -123,5 +133,17 @@ struct ArtistHero: View {
         if shuffled { player.isShuffled = true }
         player.play(tracks.map(QueueItem.init), startingAt: shuffled ? Int.random(in: tracks.indices) : 0,
                     from: artist.name, recording: origin)
+    }
+}
+
+private struct OptionalWords: LabelStyle {
+    let shows: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if shows {
+            Label(configuration).labelStyle(.titleAndIcon)
+        } else {
+            Label(configuration).labelStyle(.iconOnly)   // VoiceOver still says the title
+        }
     }
 }

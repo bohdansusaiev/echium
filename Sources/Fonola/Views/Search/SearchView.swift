@@ -47,7 +47,7 @@ struct SearchView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .topBar(spacing: 12) {
+        .topBar(spacing: 12, fades: true) {
             controls
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 4)

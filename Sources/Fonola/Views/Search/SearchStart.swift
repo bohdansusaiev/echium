@@ -71,7 +71,7 @@ private struct RecentSearchesRow: View {
                             .frame(maxWidth: 220)
                             .fixedSize()
                             .padding(.horizontal, 12)
-                            .frame(height: 28)
+                            .frame(height: 30)
                     }
                     .buttonStyle(ChipButtonStyle(cornerRadius: 14))
                 }

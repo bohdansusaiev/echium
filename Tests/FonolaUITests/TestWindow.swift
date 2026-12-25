@@ -71,13 +71,13 @@ import Testing
                           backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         downloads = Downloads(indexURL: downloadsFile)
-        let host = NSHostingView(rootView: RootView().environment(player).environment(account)
+        let host = NSHostingView(rootView: AnyView(RootView().environment(player).environment(account)
             .environment(downloads)
             .environment(Self.updates)
             .tint(AccentChoice.standard.tint)
             .transaction {
                 if !animates { ($0.animation, $0.disablesAnimations) = (nil, true) }
-            })
+            }))
         host.sizingOptions = []   // the window's size is ours
         window.contentView = host
         window.setContentSize(size)
@@ -98,6 +98,32 @@ import Testing
     /// Goes to a page by the dev harness's name for it ("albums", or a playlist's `VL…`), and waits for it.
     func open(_ page: String) async throws {
         try await ask(["page": page])
+    }
+
+    /// The window's own title bar and toolbar over the content, as in the app: they're over it for clicks too.
+    func looksLikeTheApp() {
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.toolbarStyle = .unified
+        (window.contentView as? NSHostingView<AnyView>)?.sceneBridgingOptions = .all
+    }
+
+    /// The Search page's field.
+    var searchField: NSTextField? {
+        func field(in view: NSView) -> NSTextField? {
+            if let field = view as? NSTextField, field.isEditable { return field }
+            return view.subviews.lazy.compactMap(field).first
+        }
+        return window.contentView.flatMap(field)
+    }
+
+    /// A click, at a place in the window, on SwiftUI's own controls: an AppKit one follows the pointer in a loop of its own.
+    func click(_ place: NSPoint) {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            window.sendEvent(NSEvent.mouseEvent(
+                with: type, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+        }
     }
 
     /// ⌘[ or ⌘], as the Go menu has them: the window has a button only on a page opened from another.

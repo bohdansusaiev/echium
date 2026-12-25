@@ -142,7 +142,7 @@ struct FullScreenToolbarHook: NSViewRepresentable {
     }
 }
 
-/// For macOS 15, which draws no blur under the bar: a smooth top-to-bottom gradient behind its controls, centered
+/// A smooth top-to-bottom gradient behind the controls over a page, where the sidebar's hidden, centered
 /// vertically on y = 26 so they sit in the middle of the strip, and fading seamlessly into the page below.
 struct TopBarBackdrop: View {
     let reveal: FullScreenReveal

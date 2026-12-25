@@ -16,7 +16,6 @@ Button "Playlist 2"
 Button "Playlist 3"
 Button "Playlist 4"
 Button "Playlist 5"
-Button "Playlist 6"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
 StaticText = 0:00

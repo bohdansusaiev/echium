@@ -5,7 +5,7 @@ import YTMKit
 /// place among them, or out onto a sidebar playlist. (A List's rows wouldn't lift off with a drag of their own.)
 struct UpcomingList: View {
     /// A QueueRow's: its 34 pt cover and padding. One height, so the pointer's height says which gap it's over.
-    private static let rowHeight: CGFloat = 46
+    private static let rowHeight: CGFloat = 48
     @Environment(Player.self) private var player
     /// The gap a dragged row is over.
     @State private var gap: Int?

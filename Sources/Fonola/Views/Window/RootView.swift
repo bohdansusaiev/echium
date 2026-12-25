@@ -207,8 +207,7 @@ struct RootView: View {
             }
             .padding(.leading, contentLeading)
             .padding(.trailing, WindowChrome.sideInset)
-            // The strip over the page: the page scrolls on under it and macOS's soft blur, its content starting below.
-            // On the whole window, the sidebar laid over it: macOS draws the blur only as wide as the bar's view.
+            // The strip over the page: the page scrolls on under it, its content starting below.
             .topBar(spacing: WindowChrome.panelGap) {
                 TopBar(goBack: showsBack ? { travel(from: &back, to: &forward) } : nil,
                        showsSidebar: showsSidebar, showSidebar: { showsSidebar = true },
@@ -225,9 +224,8 @@ struct RootView: View {
                     .followsMenuBar(reveal)
                     .padding(.leading, contentLeading)
                     .padding(.trailing, WindowChrome.sideInset)
-                    .background(alignment: .top) {
-                        if #unavailable(macOS 26) { TopBarBackdrop(reveal: reveal) }
-                    }
+                    // The window's buttons are over the page then.
+                    .background(alignment: .top) { if !showsSidebar { TopBarBackdrop(reveal: reveal) } }
             }
             if showsSidebar {
                 Sidebar(selection: $selection, openSearch: startSearch, cover: cover, showsUpNext: $showsUpNext,

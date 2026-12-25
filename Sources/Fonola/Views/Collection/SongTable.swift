@@ -43,10 +43,10 @@ struct SongTable: View {
     }
 
     /// Room for a cover of `coverSize`; an album's rows have none.
-    static func rowHeight(numbered: Bool) -> CGFloat { numbered ? 44 : 54 }
+    static func rowHeight(numbered: Bool) -> CGFloat { numbered ? 46 : 56 }
     static let coverSize: CGFloat = 40
     /// A point over the Mac's 13, for reading a long list from further off.
-    static let textSize: CGFloat = 14
+    static let textSize: CGFloat = 15
 
     private var rowHeight: CGFloat { Self.rowHeight(numbered: numbered) }
 
