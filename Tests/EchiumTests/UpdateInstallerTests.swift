@@ -41,7 +41,20 @@ struct UpdateInstallerTests {
         await #expect(throws: (any Error).self) { try await installer.install(version: "0.2.0") }
     }
 
-    @Test @MainActor func updatesAreOff() {
+    @Test @MainActor func updatesAreOffInACopyOfOnesOwn() {
         #expect(UpdateChecker().currentVersion == nil)
+    }
+
+    /// On in a release with the updater in it, and only there: not without one, nor in echium-dev.
+    @Test(arguments: [("echium", true, "0.3.0"), ("echium", false, nil), ("echium.dev", true, nil)])
+    func updatesAreOnWithTheUpdater(id: String, hasUpdater: Bool, version: String?) throws {
+        let app = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).app")
+        defer { try? FileManager.default.removeItem(at: app) }
+        let updater = app.appending(path: "Contents/XPCServices/EchiumUpdater.xpc")
+        try FileManager.default.createDirectory(at: hasUpdater ? updater : app.appending(path: "Contents"),
+                                                withIntermediateDirectories: true)
+        let info = ["CFBundleIdentifier": "io.github.bohdansusaiev." + id, "CFBundleShortVersionString": "0.3.0"]
+        try PropertyListEncoder().encode(info).write(to: app.appending(path: "Contents/Info.plist"))
+        #expect(UpdateChecker.version(of: try #require(Bundle(url: app))) == version)
     }
 }

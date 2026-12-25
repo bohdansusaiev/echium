@@ -23,6 +23,7 @@ cask "echium" do
   desc "Native YouTube Music client"
   homepage "https://github.com/bohdansusaiev/echium"
 
+  auto_updates true
   depends_on macos: :sequoia
 
   app "Echium.app"

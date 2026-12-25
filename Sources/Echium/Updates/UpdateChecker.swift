@@ -24,8 +24,16 @@ final class UpdateChecker {
     /// Why the last check failed, for Settings and Check for Updates…; nil once one gets through.
     private(set) var checkError: String?
 
-    /// The version updates are looked for against. Nil, so the checker is off: Echium has no releases yet.
+    /// The version updates are looked for against. Nil, so the checker is off, in a copy that can't install them.
     let currentVersion: String?
+
+    /// This app's version, if it's a release with the updater in it, which needs a release key (package.sh).
+    nonisolated static func version(of app: Bundle) -> String? {
+        let updater = app.bundleURL.appending(path: "Contents/XPCServices/EchiumUpdater.xpc")
+        guard app.bundleIdentifier == "io.github.bohdansusaiev.echium",
+              FileManager.default.fileExists(atPath: updater.path) else { return nil }
+        return app.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+    }
 
     private static let lastCheckedKey = "updateLastChecked"
     private static let notifiedVersionKey = "updateNotifiedVersion"
@@ -40,7 +48,7 @@ final class UpdateChecker {
 
     /// The parameters are for tests; the app uses GitHub, real notifications, and really restarts.
     init(
-        currentVersion: String? = nil,
+        currentVersion: String? = UpdateChecker.version(of: .main),
         defaults: UserDefaults = .standard,
         fetch: @escaping @Sendable () async throws -> AppRelease? = AppRelease.fetchLatest,
         notify: @escaping @MainActor (AppRelease, String) async -> Void = UpdateNotifications.post,
