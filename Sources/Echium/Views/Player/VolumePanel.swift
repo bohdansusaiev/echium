@@ -160,9 +160,10 @@ private struct VolumeCapsule: View {
     }
 }
 
-/// The volume as a line that stands, loud at the top: press or drag anywhere on it. Thicker while it's held.
+/// The volume as a line that stands, loud at the top: press or drag anywhere on it. A round handle marks where it is.
 private struct VolumeLine: View {
     private static let margin: CGFloat = 14
+    private static let handle: CGFloat = 16
     @Environment(Player.self) private var player
     @Environment(\.colorScheme) private var scheme
     @State private var held = false
@@ -178,6 +179,16 @@ private struct VolumeLine: View {
             }
             .frame(width: held ? 10 : hovering ? 8 : 6, height: length)
             .clipShape(.capsule)
+            .overlay(alignment: .bottom) {
+                // The handle, always there: at full volume the line alone was a plain bar, with nothing to hold.
+                // White in light mode too, as macOS's own.
+                Circle().fill(.white)
+                    .overlay { Circle().strokeBorder(.black.opacity(0.12), lineWidth: 0.5) }
+                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                    .frame(width: Self.handle, height: Self.handle)
+                    .scaleEffect(held ? 1.15 : 1)
+                    .offset(y: Self.handle / 2 - length * CGFloat(player.volume))
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0)

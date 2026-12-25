@@ -109,6 +109,7 @@ extension WindowTests {
             try await film("2-close") { tell(["nowPlaying": false]) }
             try await film("3-next") { tell(["upNext": true]) }
             try await film("4-nextclose") { tell(["upNext": false]) }
+            echium.player.volume = [PlayerStyle.bar: 1, .toolbar: 0.5][style] ?? 0   // the handle at either end, and between
             try await film("5-volume") { try await echium.elements.control("Volume").press() }
             try await film("6-volumeclose") { try await echium.elements.control("Close Volume").press() }
         }
