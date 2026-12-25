@@ -97,6 +97,7 @@ extension YTMClient {
     /// googlevideo refuses these files past ~1 MiB (no PO token), which `isCutOff` at the file's
     /// end catches.
     func webStream(videoID: String) async throws -> ResolvedStream {
+        Task { [solver] in await solver.getReady() }   // while YouTube answers
         let player = try await webPlayer(videoID)
         // Live: its itag 140 is the live edge, not a file, and googlevideo refuses (403) this client's
         // HLS without the web player's token. The app clients' HLS plays: on to them.

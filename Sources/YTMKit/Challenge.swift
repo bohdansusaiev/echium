@@ -17,6 +17,7 @@ actor ChallengeSolver {
     static let variant = "tv-player-ias.vflset/tv-player-ias.js"
 
     /// The solvers go this long after their last answer: 30 MB, back in under a tenth of a second from the cache file.
+    /// Every song signed in asks for the timestamp, and few for an answer: it alone doesn't load them.
     static let idleTime: Duration = .seconds(60)
 
     private let session: URLSession
@@ -26,7 +27,7 @@ actor ChallengeSolver {
     private var solvers: JSContext?
     private var checkedAt: Date?
     private var failedAt: Date?
-    private var preparing: Task<Bool, Error>?
+    private var preparing: Task<Void, Error>?
     private let idleTime: Duration
     private var lettingGo: Task<Void, Never>?
     var isLoaded: Bool { solvers != nil }
@@ -45,26 +46,37 @@ actor ChallengeSolver {
     /// The current player's signature timestamp, which the `/player` request must carry for
     /// its URLs to match these solvers.
     func signatureTimestamp() async throws -> Int {
-        try await prepare()
+        try await prepare(solving: false)
         letGoWhenIdle()
         return sts
     }
 
+    /// Loads the solvers for a challenge on its way, so that it needn't wait for them.
+    func getReady() async {
+        guard (try? await prepare(solving: true)) != nil else { return }
+        letGoWhenIdle()
+    }
+
     /// Answers to `n` and `sig` challenges, by challenge.
     func solve(n: [String], sig: [String]) async throws -> [String: String] {
-        try await prepare()
+        try await prepare(solving: true)
         letGoWhenIdle()
-        guard let result = solvers?.objectForKeyedSubscript("_result") else { throw Self.failure("no solvers") }
+        guard let solvers else { throw Self.failure("no solvers") }
+        return try autoreleasepool { try Self.answers(from: solvers, n: n, sig: sig) }
+    }
+
+    private static func answers(from solvers: JSContext, n: [String], sig: [String]) throws -> [String: String] {
+        guard let result = solvers.objectForKeyedSubscript("_result") else { throw failure("no solvers") }
         var answers: [String: String] = [:]
         for (name, challenges) in [("n", n), ("sig", sig)] {
             for challenge in challenges {
                 let answer = result.objectForKeyedSubscript(name).call(withArguments: [challenge])
-                if let error = solvers?.exception {
-                    solvers?.exception = nil
-                    throw Self.failure("\(name): \(error)")
+                if let error = solvers.exception {
+                    solvers.exception = nil
+                    throw failure("\(name): \(error)")
                 }
                 guard let answer, answer.isString, let text = answer.toString() else {
-                    throw Self.failure("\(name) gave no answer")
+                    throw failure("\(name) gave no answer")
                 }
                 answers[challenge] = text
             }
@@ -83,50 +95,64 @@ actor ChallengeSolver {
 
     // MARK: Preparing a player version
 
-    /// Ready solvers for the current player version, sharing one preparation between callers.
-    private func prepare() async throws {
-        if let checkedAt, Date().timeIntervalSince(checkedAt) < Self.playerTTL, solvers != nil { return }
-        if let failedAt, Date().timeIntervalSince(failedAt) < Self.failureBackoff {
-            throw Self.failure("waiting after a failed player preparation")
-        }
-        if let preparing { return _ = try await preparing.value }
-        let task = Task { try await load() }
-        preparing = task
-        defer { preparing = nil }
-        do {
-            if try await task.value { checkedAt = Date() }
-            failedAt = nil
-        } catch {
-            failedAt = Date()
-            throw error
+    /// The current player version's timestamp, and `solving`, its solvers, sharing one preparation between callers.
+    private func prepare(solving: Bool) async throws {
+        while true {
+            if isCurrent, !solving || solvers != nil { return }
+            if let failedAt, Date().timeIntervalSince(failedAt) < Self.failureBackoff {
+                throw Self.failure("waiting after a failed player preparation")
+            }
+            // Another caller's may be for the timestamp alone: looked at again after it.
+            if let preparing { try await preparing.value; continue }
+            let task = Task {
+                defer { preparing = nil }
+                do {
+                    try await load(solving: solving)
+                    failedAt = nil
+                } catch {
+                    failedAt = Date()
+                    throw error
+                }
+            }
+            preparing = task
+            return try await task.value
         }
     }
 
-    /// Whether YouTube was asked for the version.
-    private func load() async throws -> Bool {
+    /// Whether YouTube was asked for the version lately.
+    private var isCurrent: Bool { checkedAt.map { Date().timeIntervalSince($0) < Self.playerTTL } == true }
+
+    private func load(solving: Bool) async throws {
         // Let go meanwhile, the solvers come back for the version known, without asking YouTube again.
-        let isCurrent = checkedAt.map { Date().timeIntervalSince($0) < Self.playerTTL } == true
-        let id = if isCurrent, let playerID { playerID } else { try await currentPlayerID() }
-        if id == playerID, solvers != nil { return true }
-        let file = cacheDirectory.appending(path: "\(id).js")
-        let code: String
-        let sts: Int
-        if let cached = try? String(contentsOf: file, encoding: .utf8), let (s, c) = Self.splitCache(cached) {
-            (sts, code) = (s, c)
-        } else {
-            let url = URL(string: "https://www.youtube.com/s/player/\(id)/\(Self.variant)")!
-            let script = String(bytes: try await fetch(url), encoding: .utf8) ?? ""
-            guard let found = Self.signatureTimestamp(in: script) else { throw Self.failure("no STS in player \(id)") }
-            (sts, code) = (found, try Self.preprocess(script))
-            // Only the current version is worth keeping.
-            try? FileManager.default.removeItem(at: cacheDirectory)
-            try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
-            try? "\(sts)\n\(code)".write(to: file, atomically: true, encoding: .utf8)
+        let wasCurrent = isCurrent
+        let id = if wasCurrent, let playerID { playerID } else { try await currentPlayerID() }
+        if id != playerID || solvers == nil {
+            let file = cacheDirectory.appending(path: "\(id).js")
+            if !solving, let known = Self.cachedTimestamp(in: file) {
+                (sts, solvers) = (known, nil)
+            } else if let cached = try? String(contentsOf: file, encoding: .utf8),
+                      let (known, code) = Self.splitCache(cached) {
+                (sts, solvers) = (known, try Self.solvers(code))
+            } else {
+                (sts, solvers) = try await makeSolvers(id, keptIn: file)
+            }
+            playerID = id
         }
-        solvers = try Self.solvers(code)
-        playerID = id
-        self.sts = sts
-        return !isCurrent
+        if !wasCurrent { checkedAt = Date() }
+    }
+
+    /// A new player version's, kept in `file` once they load.
+    private func makeSolvers(_ id: String, keptIn file: URL) async throws -> (Int, JSContext) {
+        let url = URL(string: "https://www.youtube.com/s/player/\(id)/\(Self.variant)")!
+        let script = String(bytes: try await fetch(url), encoding: .utf8) ?? ""
+        guard let sts = Self.signatureTimestamp(in: script) else { throw Self.failure("no STS in player \(id)") }
+        let code = try Self.preprocess(script)
+        let solvers = try Self.solvers(code)
+        // Only the current version is worth keeping.
+        try? FileManager.default.removeItem(at: cacheDirectory)
+        try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        try? "\(sts)\n\(code)".write(to: file, atomically: true, encoding: .utf8)
+        return (sts, solvers)
     }
 
     /// The player version every page loads now, from the iframe API script.
@@ -163,23 +189,49 @@ actor ChallengeSolver {
         return (sts, String(text[text.index(after: newline)...]))
     }
 
-    /// Run EJS on the player script; its output is the preprocessed player.
+    /// The STS of a cache file, without reading the 4 MB after it.
+    static func cachedTimestamp(in file: URL) -> Int? {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+        guard let start = try? handle.read(upToCount: 16), let newline = start.firstIndex(of: UInt8(ascii: "\n"))
+        else { return nil }
+        return Int(String(decoding: start[..<newline], as: UTF8.self))
+    }
+
+    /// Run EJS on the player script; its output is the preprocessed player. In a pool of its own: what JavaScriptCore
+    /// hands over holds on to the context, 100 MB and more by the end, until the pool is emptied.
     /// Blocks a pool thread for as long as this takes, once per player version: about 3 s when JavaScriptCore can't
     /// compile (Packaging/App.entitlements).
     static func preprocess(_ player: String) throws -> String {
+        try autoreleasepool { try runEJS(on: player) }
+    }
+
+    private static func runEJS(on player: String) throws -> String {
         guard let lib = resource("yt.solver.lib.min"), let core = resource("yt.solver.core.min") else {
             throw failure("solver scripts missing from the bundle")
         }
         let context = JSContext()!
         context.evaluateScript(lib)
         // EJS's core asks for meriyah and astring with `require`, and lib uses structuredClone;
-        // JavaScriptCore has neither.
+        // JavaScriptCore has neither. Two things keep the peak down, 60 MB of it: astring writes the player out in
+        // pieces joined as it goes, where it would add each word to one long string, a small object for each; and the
+        // player isn't run here as well (EJS runs it with `Function`), as `solvers` runs it once this context is gone.
         context.evaluateScript("""
             function require(name) {
                 const found = (lib?.lib ?? lib)[name];
                 if (!found) { throw `Missing library: ${name}`; }
-                return found;
+                return name === "astring" ? { generate: (node) => generateInPieces(found, node) } : found;
             }
+            function generateInPieces(astring, node) {
+                if (node.type !== "Program") { return astring.generate(node); }
+                const joined = [];
+                let words = [];
+                const join = () => { joined.push(words.join("")); words = []; };
+                astring.generate(node, { output: { write(word) { if (words.push(word) >= 4096) { join(); } } } });
+                join();
+                return joined.join("");
+            }
+            globalThis.Function = () => () => {};
             if (typeof structuredClone !== "function") {
                 globalThis.structuredClone = (value) => JSON.parse(JSON.stringify(value));
             }
@@ -196,6 +248,10 @@ actor ChallengeSolver {
 
     /// A context holding `_result = {n, sig}`, filled by the preprocessed player as EJS does.
     static func solvers(_ code: String) throws -> JSContext {
+        try autoreleasepool { try load(code) }
+    }
+
+    private static func load(_ code: String) throws -> JSContext {
         let context = JSContext()!
         context.setObject(code, forKeyedSubscript: "_code" as NSString)
         context.evaluateScript("var _result = {n: null, sig: null}; Function('_result', _code)(_result); _code = null;")
