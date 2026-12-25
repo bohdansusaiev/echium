@@ -5,12 +5,9 @@ Button "Play"
 Button "Forward 30 Seconds"
 Button "Open Now Playing"
 Button "The clock that lied, The Slow Machine"
-Button "Save to Playlist"
-Button "Like"
+Unknown "Playback position"
 MenuButton
 CheckBox "Up Next" = 0
-Button "AirPlay"
-  Button (no name)
 Button "Volume"
 MenuButton
 Button "Account" = Test Listener

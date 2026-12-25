@@ -7,6 +7,8 @@ struct PlayingSongButton: View {
     var spacing: CGFloat = 2
     /// Takes the room there is, not just the words'.
     var fills = false
+    /// On the floating bar's color: the artist a little darker, to be read there too.
+    var onColor = false
     @Environment(Player.self) private var player
     @Environment(\.showsNowPlaying) private var showsNowPlaying
 
@@ -16,7 +18,8 @@ struct PlayingSongButton: View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: spacing) {
                 Text(title).font(titleFont)
-                Text(detail).font(artistFont).foregroundStyle(.secondary)
+                Text(detail).font(artistFont)
+                    .foregroundStyle(onColor ? AnyShapeStyle(QuietOnGlass()) : AnyShapeStyle(.secondary))
             }
             .lineLimit(1)
             .frame(maxWidth: fills ? .infinity : nil, alignment: .leading)

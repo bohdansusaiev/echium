@@ -8,10 +8,10 @@ Button "Repeat" = Off
 Button "Open Now Playing"
 Button "Echium, Nothing playing"
 Button "Like"
+Button "Dislike"
+Unknown "Playback position"
 Button "Lyrics"
 CheckBox "Up Next" = 0
-Button "AirPlay"
-  Button (no name)
 Button "Volume"
 MenuButton
 Button "Sign In"

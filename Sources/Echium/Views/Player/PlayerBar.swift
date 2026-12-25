@@ -1,91 +1,75 @@
 import SwiftUI
 
-/// Style B, as in the design: a floating bar along the bottom of the content. The song (with its
-/// like) on the left, the transport over the progress line in the middle, Lyrics, Up Next, AirPlay
-/// and the volume on the right. In a narrow window Shuffle, Repeat, Lyrics and Save to Playlist fold into ⋯, so that
-/// the song's name keeps its room.
+/// Style B, as drawn: a floating bar along the bottom of the content, filling with the cover's colors as the song goes
+/// on. The song on the left, what plays it in the middle, and on the right Lyrics, Up Next, Like, Dislike, the volume
+/// and ⋯; under all of it the progress line. The color only shows the way: a click on it does nothing, the line is
+/// what seeks. In a narrow window Shuffle, Repeat and Lyrics fold into ⋯, so that the song's name keeps its room.
 struct PlayerBar: View {
     @Binding var showsUpNext: Bool
     let cover: Namespace.ID
     @Environment(Player.self) private var player
     @Environment(\.showsNowPlaying) private var showsNowPlaying
     @State private var barWidth: CGFloat = 0
-    private var isCompact: Bool { barWidth > 0 && barWidth < 800 }
-
-    /// Scales the center progress strip proportionally with the bar's width, from 280 pt up to 800 pt.
-    nonisolated static func timelineMaxWidth(for barWidth: CGFloat) -> CGFloat {
-        min(800, max(280, (barWidth * 0.42).rounded()))
-    }
+    @State private var scrub = BarScrub()
+    private var isCompact: Bool { barWidth > 0 && barWidth < 770 }
 
     var body: some View {
-        HStack(spacing: 16) {
-            HStack(spacing: 12) {
-                Button(action: openNowPlaying) {
-                    FlyingCover(cover: cover, cornerRadius: 9)
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                HStack(spacing: 10) {
+                    Button(action: openNowPlaying) {
+                        FlyingCover(cover: cover, cornerRadius: 4)
+                    }
+                    .frame(width: 44, height: 44)
+                    .buttonStyle(.plain)
+                    .pointingHand()
+                    .accessibilityLabel("Open Now Playing")
+                    PlayingSongButton(spacing: 1, onColor: true)
                 }
-                .frame(width: 50, height: 50)
-                .buttonStyle(.plain)
-                .pointingHand()
-                .accessibilityLabel("Open Now Playing")
-                PlayingSongButton()
-                if !isCompact {
-                    SaveToPlaylistButton(song: player.current, arrowEdge: .top,
-                                         answersShortcut: showsNowPlaying?.wrappedValue != true)
-                }
-                LikeButton(videoID: player.current?.videoID)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            VStack(spacing: 2) {
-                HStack(spacing: 8) { TransportButtons(prominentPlay: true, compact: isCompact) }
-                PlaybackTimeline(thickness: 4)
-            }
-            .frame(minWidth: isCompact ? 180 : 280, maxWidth: isCompact ? 240 : Self.timelineMaxWidth(for: barWidth))
-
-            if isCompact {
-                HStack(spacing: 2) {
-                    UpNextToggle(showsUpNext: $showsUpNext)
-                    AirPlayButton()
-                    VolumeButton()
-                    if player.isOnEpisode { SpeedButton() }
-                    PlayerMoreMenu(folded: true, saves: player.current,
-                                   answersShortcut: showsNowPlaying?.wrappedValue != true)
-                }
-            } else {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) { TransportButtons(playSize: 23, compact: isCompact) }
+                    .fixedSize()
                 extras
+                    .fixedSize()
+                    .frame(maxWidth: isCompact ? nil : .infinity, alignment: .trailing)
             }
+            .frame(height: 54)
+            BarTimeline(scrub: scrub).frame(height: 16)
         }
-        .buttonStyle(GlyphButtonStyle())
+        .font(.system(size: 17))   // big enough to hit without aiming
+        .buttonStyle(GlyphButtonStyle(size: 36))
         .toggleStyle(GlyphToggleStyle())
         .labelStyle(.iconOnly)
-        .padding(.horizontal, 14)
-        .frame(height: 76)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 6)
         .frame(minWidth: 0, maxWidth: .infinity)   // the room there is, not what's in it
+        .background { BarFill(scrub: scrub).clipShape(.rect(cornerRadius: 20)) }
+        .coordinateSpace(.named(BarScrub.space))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
-        .modifier(PlayerSurface(cornerRadius: 28))
+        .modifier(PlayerSurface(cornerRadius: 20))
         .contextMenu { PlayingSongMenu() }
         .padding(12)
     }
 
-    /// With the slider while there's room for it, or the speaker and its popover.
+    /// In pairs: to read, to rate, and the sound with the rest.
     private var extras: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 2) {
-                if player.isOnEpisode { SpeedButton() } else { LyricsButton() }
+        HStack(spacing: barWidth < 1000 ? 6 : 14) {
+            HStack(spacing: 0) {
+                if player.isOnEpisode { SpeedButton() } else if !isCompact { LyricsButton() }
                 UpNextToggle(showsUpNext: $showsUpNext)
-                MiniPlayerButton()
-                AirPlayButton()
-                InlineVolume().padding(.horizontal, 4)
             }
-            HStack(spacing: 2) {
-                if player.isOnEpisode { SpeedButton() } else { LyricsButton() }
-                UpNextToggle(showsUpNext: $showsUpNext)
-                MiniPlayerButton()
-                AirPlayButton()
-                VolumeButton()
+            if !player.isOnEpisode {
+                HStack(spacing: 0) {
+                    LikeButton(videoID: player.current?.videoID, onColor: true)
+                    DislikeToggle(videoID: player.current?.videoID)
+                }
+            }
+            HStack(spacing: 0) {
+                VolumeButton(arrowEdge: .top)
+                PlayerMoreMenu(folded: isCompact, saves: player.current,
+                               answersShortcut: showsNowPlaying?.wrappedValue != true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func openNowPlaying() { showsNowPlaying?.wrappedValue = true }

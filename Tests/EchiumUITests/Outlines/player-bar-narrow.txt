@@ -31,13 +31,12 @@ Button "Album 3, 2003"
 Button "Album 4, 2004"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
-Button "Like"
 Button "Previous"
 Button "Play"
 Button "Next"
 CheckBox "Up Next" = 0
-Button "AirPlay"
-  Button (no name)
+Button "Like"
+Button "Dislike"
 Button "Volume"
 MenuButton
 StaticText = 0:00

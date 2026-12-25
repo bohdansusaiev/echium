@@ -5,11 +5,10 @@ Button "Play"
 Button "Next"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
-Button "Save to Playlist"
 Button "Like"
+Button "Dislike"
+Unknown "Playback position"
 CheckBox "Up Next" = 0
-Button "AirPlay"
-  Button (no name)
 Button "Volume"
 MenuButton
 Button "Account" = Test Listener

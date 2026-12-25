@@ -25,16 +25,18 @@ struct ArtworkRGB: Sendable, Equatable {
     func accessible(for scheme: ColorScheme, increasedContrast: Bool = false) -> ArtworkRGB {
         let minContrast = increasedContrast ? 4.5 : 3.5
         let surfaceLuminance = scheme == .light ? 1.0 : 0.10
-        if contrastRatio(against: surfaceLuminance) >= minContrast { return self }
+        return limited(toward: scheme == .light ? 0 : 1) { $0.contrastRatio(against: surfaceLuminance) >= minContrast }
+    }
 
-        // Binary-search a blend toward black (light mode) or white (dark mode) to preserve hue.
-        let target: Double = scheme == .light ? 0 : 1
+    /// The least blend toward black (0) or white (1) that passes, found by halving; the hue stays.
+    func limited(toward target: Double, until passes: (ArtworkRGB) -> Bool) -> ArtworkRGB {
+        if passes(self) { return self }
         var low = 0.0
         var high = 1.0
         for _ in 0..<12 {
             let mid = (low + high) / 2
             let candidate = blended(toward: target, amount: mid)
-            if candidate.contrastRatio(against: surfaceLuminance) >= minContrast {
+            if passes(candidate) {
                 high = mid
             } else {
                 low = mid
@@ -69,7 +71,10 @@ enum ArtworkColor {
         return .white.opacity(increasedContrast ? 0.98 : 0.92)
     }
 
-    static func dominant(in image: CGImage) -> ArtworkRGB? {
+    static func dominant(in image: CGImage) -> ArtworkRGB? { main(in: image).first }
+
+    /// The color a cover has most of, and the next one if there's enough of it to see.
+    static func main(in image: CGImage) -> [ArtworkRGB] {
         let size = 16
         var pixels = [UInt8](repeating: 0, count: size * size * 4)
         let colorSpace = CGColorSpaceCreateDeviceRGB()
@@ -88,7 +93,7 @@ enum ArtworkColor {
             ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
             return true
         }
-        guard drew else { return nil }
+        guard drew else { return [] }
 
         // 12 hue buckets (30° each) + 1 neutral bucket for monochrome artwork.
         struct Bucket {
@@ -129,15 +134,15 @@ enum ArtworkColor {
         }
 
         // Prefer the strongest chromatic bucket; fall back to neutral only for monochrome covers.
-        let chromaticBest = buckets[0..<12].max { $0.weight < $1.weight }
-        let winner = (chromaticBest?.weight ?? 0) > 0.5 ? chromaticBest : buckets[12]
-        guard let winner, winner.weight > 0 else { return nil }
-
-        return ArtworkRGB(
-            red: min(1, max(0, winner.rSum / winner.weight)),
-            green: min(1, max(0, winner.gSum / winner.weight)),
-            blue: min(1, max(0, winner.bSum / winner.weight))
-        )
+        let chromatic = buckets[0..<12].sorted { $0.weight > $1.weight }
+        let best = chromatic[0].weight > 0.5 ? chromatic[0] : buckets[12]
+        guard best.weight > 0 else { return [] }
+        let next = chromatic[1].weight > max(0.5, best.weight / 4) ? [chromatic[1]] : []
+        return ([best] + next).map { bucket in
+            ArtworkRGB(red: min(1, max(0, bucket.rSum / bucket.weight)),
+                       green: min(1, max(0, bucket.gSum / bucket.weight)),
+                       blue: min(1, max(0, bucket.bSum / bucket.weight)))
+        }
     }
 
     private static func hueDegrees(r: Double, g: Double, b: Double, maxC: Double, delta: Double) -> Double {

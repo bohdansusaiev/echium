@@ -5,10 +5,10 @@ import YTMKit
 struct PlayerMoreMenu: View {
     /// Shuffle, Repeat and Lyrics are in here too: a narrow toolbar or floating bar.
     var folded = false
-    /// Save to Playlist… is in here too, for this song: a narrow floating bar.
+    /// Save to Playlist… is for this song.
     var saves: QueueItem?
-    /// Up Next, AirPlay and Lyrics are in here too: the sidebar's card.
-    var upNext: Binding<Bool>?
+    /// The edge Save to Playlist's popover opens over.
+    var savesFrom = Edge.top
     var answersShortcut = false
     @Environment(Player.self) private var player
     @Environment(Account.self) private var account
@@ -27,22 +27,18 @@ struct PlayerMoreMenu: View {
                     LyricsButton()
                     Divider()
                 }
-                if let song = player.current, account.isSignedIn, !player.isOnEpisode {
-                    DislikeButton(videoID: song.videoID)
-                    Divider()
-                }
-                if let upNext {
-                    Toggle("Up Next", systemImage: "list.bullet", isOn: upNext)
-                    Button("AirPlay…", systemImage: "airplay.audio", action: airPlay.open)
-                    LyricsButton()
-                    Divider()
-                }
+                Button("AirPlay…", systemImage: "airplay.audio", action: airPlay.open)
                 if let saves, account.isSignedIn {
                     Button("Save to Playlist…", systemImage: "text.badge.plus") { saving = saves }
                 }
                 if player.isOnEpisode {   // the buttons beside Play move within it
                     Button("Previous", systemImage: "backward.fill", action: player.previous)
                     Button("Next", systemImage: "forward.fill", action: player.next)
+                    Divider()
+                }
+                if let song = player.current {
+                    Divider()
+                    SongPageItems(track: Track(song))
                     Divider()
                 }
                 MiniPlayerButton()
@@ -57,35 +53,14 @@ struct PlayerMoreMenu: View {
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)
-        .background { if upNext != nil { AirPlayAnchor(airPlay: airPlay).accessibilityHidden(true) } }
+        .background { AirPlayAnchor(airPlay: airPlay).accessibilityHidden(true) }
         .help(summary)
-        .modifier(SavePopover(song: saves, arrowEdge: .top, answersShortcut: answersShortcut, saving: $saving))
+        .modifier(SavePopover(song: saves, arrowEdge: savesFrom, answersShortcut: answersShortcut, saving: $saving))
     }
 
     private var summary: LocalizedStringKey {
-        if upNext != nil { return "Up Next, AirPlay, Lyrics and more" }
-        return folded ? "Shuffle, Repeat, Lyrics and more" : "Mini Player, Playback Speed, Sleep Timer"
+        folded ? "Shuffle, Repeat, Lyrics and more" : "AirPlay, Save to Playlist, Mini Player and more"
     }
-}
-
-/// Dislike, for a menu: the song playing is skipped at once, as YouTube Music does.
-private struct DislikeButton: View {
-    let videoID: String
-    @Environment(Player.self) private var player
-    @Environment(Account.self) private var account
-
-    var body: some View {
-        if account.dislikedIDs.contains(videoID) {
-            Button("Remove Dislike", systemImage: "hand.thumbsdown.slash") { rate(.indifferent) }
-        } else {
-            Button("Dislike", systemImage: "hand.thumbsdown") {
-                if player.current?.videoID == videoID { player.next() }
-                rate(.dislike)
-            }
-        }
-    }
-
-    private func rate(_ rating: Rating) { Task { await account.rate(videoID, rating) } }
 }
 
 /// How fast songs play, or a podcast while one does, their pitch kept: the player's ⋯ and the Controls menu.

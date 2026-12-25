@@ -1,23 +1,5 @@
 import SwiftUI
 
-/// Play and Pause as a filled accent circle, a white or dark glyph: the floating bar's and the sidebar card's.
-struct ProminentPlayStyle: ButtonStyle {
-    var size: CGFloat = 38
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(.iconOnly)
-            .font(.system(size: size * 0.42))
-            .foregroundStyle(OnAccent())
-            .frame(width: size, height: size)
-            .background(.tint, in: .circle)
-            .contentShape(.circle)
-            .pointingHand()
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .animation(.snappy(duration: 0.25), value: configuration.isPressed)
-    }
-}
-
 extension PrimitiveButtonStyle where Self == ProminentButtonStyle {
     /// The main action's button, in the accent, its words in `OnAccent`: macOS's own are white, whatever the accent.
     static var prominent: ProminentButtonStyle { ProminentButtonStyle() }

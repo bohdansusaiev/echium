@@ -12,8 +12,6 @@ struct SongMenu: View {
     @Environment(Player.self) private var player
     @Environment(Account.self) private var account
     @Environment(Downloads.self) private var downloads
-    @Environment(\.page) private var page
-    @Environment(\.showsNowPlaying) private var showsNowPlaying
     @Environment(\.playlistRowShaping) private var shaping
 
     var body: some View {
@@ -56,15 +54,7 @@ struct SongMenu: View {
         Button(downloaded ? "Remove Download" : "Download",
                systemImage: downloaded ? "trash" : "arrow.down.circle", action: toggleDownload)
         Divider()
-        // Not in the Mini Player: it has no page to go to.
-        if page != nil, artistID != nil {
-            let isShow = artistID?.hasPrefix("MPSP") == true
-            Button(isShow ? "Go to Podcast" : "Go to Artist",
-                   systemImage: isShow ? "mic" : "music.microphone", action: goToArtist)
-        }
-        if page != nil, track.album?.browseID != nil {
-            Button("Go to Album", systemImage: "square.stack", action: goToAlbum)
-        }
+        SongPageItems(track: track)
         Divider()
         Button("Copy Link", systemImage: "link", action: copyLink)
         ShareMenuItem(item: link)
@@ -75,7 +65,6 @@ struct SongMenu: View {
     }
 
     private var link: URL { URL(string: "https://music.youtube.com/watch?v=\(track.videoID)")! }
-    private var artistID: String? { track.artists.lazy.compactMap(\.browseID).first }
 
     private func playNext() { player.playNext([QueueItem(track)]) }
     private func addToQueue() { player.addToQueue([QueueItem(track)]) }
@@ -104,22 +93,32 @@ struct SongMenu: View {
         }
     }
 
-    private func goToArtist() {
-        if let artistID { open(.by(artistID)) }
-    }
-
-    private func goToAlbum() {
-        if let album = track.album?.browseID { open(.collection(album)) }
-    }
-
-    /// A page, with Now Playing (its Related tab) stepping aside for it.
-    private func open(_ target: SidebarItem) {
-        showsNowPlaying?.wrappedValue = false
-        page?.wrappedValue = target
-    }
-
     private func copyLink() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(link.absoluteString, forType: .string)
+    }
+}
+
+/// A menu's Go to Artist (or Podcast) and Go to Album. Not in the Mini Player: it has no page to go to.
+struct SongPageItems: View {
+    let track: Track
+    @Environment(\.page) private var page
+    @Environment(\.showsNowPlaying) private var showsNowPlaying
+
+    var body: some View {
+        if page != nil, let artist = track.artists.lazy.compactMap(\.browseID).first {
+            let isShow = artist.hasPrefix("MPSP")
+            Button(isShow ? "Go to Podcast" : "Go to Artist",
+                   systemImage: isShow ? "mic" : "music.microphone") { open(.by(artist)) }
+        }
+        if page != nil, let album = track.album?.browseID {
+            Button("Go to Album", systemImage: "square.stack") { open(.collection(album)) }
+        }
+    }
+
+    /// Now Playing (its Related tab) steps aside for the page.
+    private func open(_ target: SidebarItem) {
+        showsNowPlaying?.wrappedValue = false
+        page?.wrappedValue = target
     }
 }

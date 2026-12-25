@@ -31,8 +31,6 @@ Button "Album 3, 2003"
 Button "Album 4, 2004"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
-Button "Save to Playlist"
-Button "Like"
 CheckBox "Shuffle" = 0
 Button "Previous"
 Button "Play"
@@ -40,10 +38,10 @@ Button "Next"
 Button "Repeat" = Off
 Button "Lyrics"
 CheckBox "Up Next" = 0
-Button "Switch to Mini Player"
-Button "AirPlay"
-  Button (no name)
-Slider "Volume" = 1
+Button "Like"
+Button "Dislike"
+Button "Volume"
+MenuButton
 StaticText = 0:00
 Unknown "Playback position"
 StaticText = 3:01

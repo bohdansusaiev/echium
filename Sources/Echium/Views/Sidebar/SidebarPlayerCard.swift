@@ -1,56 +1,57 @@
 import SwiftUI
 
-/// Style C: a card docked at the bottom of the sidebar, small enough to leave the playlists their room. The song with
-/// Save to Playlist and Like, the progress line between its times, Shuffle to Repeat, and the volume; the rest is in ⋯,
-/// by name, Up Next and AirPlay too.
+/// Style C, as drawn: a card docked at the bottom of the sidebar, the floating bar's little sister. The song has the
+/// whole width, then the progress line between its times, Shuffle to Repeat, and Lyrics, Up Next, Like, Dislike, the
+/// volume and ⋯. It fills with the cover's colors as the song goes on.
 struct SidebarPlayerCard: View {
     let cover: Namespace.ID
     @Binding var showsUpNext: Bool
     @Environment(Player.self) private var player
     @Environment(\.showsNowPlaying) private var showsNowPlaying
+    @State private var scrub = BarScrub()
 
     var body: some View {
         VStack(spacing: 4) {
-            HStack(spacing: 8) {
+            HStack(spacing: 9) {
                 Button(action: openNowPlaying) {
-                    FlyingCover(cover: cover, cornerRadius: 7)
+                    FlyingCover(cover: cover, cornerRadius: 4)
                 }
-                .frame(width: 38, height: 38)
+                .frame(width: 44, height: 44)
                 .buttonStyle(.plain)
                 .pointingHand()
                 .accessibilityLabel("Open Now Playing")
-                PlayingSongButton(artistFont: .subheadline, spacing: 1, fills: true)
+                PlayingSongButton(spacing: 1, fills: true, onColor: true)
                     .help(songHelp)   // a long title is cut short here
-                HStack(spacing: 0) {
-                    if player.isOnEpisode {
-                        SpeedButton(size: 11)
-                    } else {
-                        SaveToPlaylistButton(song: player.current, arrowEdge: .top,
-                                             answersShortcut: showsNowPlaying?.wrappedValue != true)
-                        LikeButton(videoID: player.current?.videoID)
-                    }
-                    PlayerMoreMenu(upNext: $showsUpNext)
-                }
-                .buttonStyle(GlyphButtonStyle(size: 26))
             }
-            PlaybackTimeline(thickness: 3)
+            BarTimeline(scrub: scrub).frame(height: 16)
             HStack(spacing: 0) {
-                TransportButtons(prominentPlay: true, playSize: 32).frame(maxWidth: .infinity)
+                TransportButtons().frame(maxWidth: .infinity)
             }
-            InlineVolume(width: nil)
-                .padding(.horizontal, 6)
-                .frame(height: 24)
+            HStack(spacing: 0) { extras.frame(maxWidth: .infinity) }
         }
-        .buttonStyle(GlyphButtonStyle(size: 28))
+        .font(.system(size: 15))
+        .buttonStyle(GlyphButtonStyle(size: 32))
         .toggleStyle(GlyphToggleStyle())
         .labelStyle(.iconOnly)
-        .padding(10)
-        .background {   // ⌥⌘U: a menu's own shortcuts work only while it's open
-            UpNextToggle(showsUpNext: $showsUpNext).opacity(0).allowsHitTesting(false).accessibilityHidden(true)
-        }
+        .padding(.horizontal, 8)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background { BarFill(scrub: scrub).clipShape(.rect(cornerRadius: 16)) }
+        .coordinateSpace(.named(BarScrub.space))
         .modifier(PlayerSurface(cornerRadius: 16))
         .contextMenu { PlayingSongMenu() }
         .padding(.top, 8)
+    }
+
+    @ViewBuilder private var extras: some View {
+        if player.isOnEpisode { SpeedButton() } else { LyricsButton() }
+        UpNextToggle(showsUpNext: $showsUpNext)
+        if !player.isOnEpisode {
+            LikeButton(videoID: player.current?.videoID, onColor: true)
+            DislikeToggle(videoID: player.current?.videoID)
+        }
+        VolumeButton(arrowEdge: .top)
+        PlayerMoreMenu(saves: player.current, answersShortcut: showsNowPlaying?.wrappedValue != true)
     }
 
     private var songHelp: String {

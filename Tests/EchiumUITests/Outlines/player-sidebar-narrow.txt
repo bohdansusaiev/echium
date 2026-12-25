@@ -19,9 +19,6 @@ Button "Playlist 1"
 Button "Playlist 2"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
-Button "Save to Playlist"
-Button "Like"
-MenuButton
 StaticText = 0:00
 Unknown "Playback position"
 StaticText = 3:01
@@ -30,7 +27,12 @@ Button "Previous"
 Button "Play"
 Button "Next"
 Button "Repeat" = Off
-Slider "Volume" = 1
+Button "Lyrics"
+CheckBox "Up Next" = 0
+Button "Like"
+Button "Dislike"
+Button "Volume"
+MenuButton
 Heading "Albums"
 CheckBox "Saved to library" = 1
 CheckBox "Group by date" = 0

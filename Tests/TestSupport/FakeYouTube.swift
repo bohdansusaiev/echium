@@ -80,7 +80,7 @@ final class FakeYouTube: URLProtocol, @unchecked Sendable {
 
     /// Status, content type and body for a request, whoever asks: this protocol, or a server of the E2E tests'.
     static func answer(_ url: URL, body sent: Data) -> (status: Int, type: String, body: Data) {
-        if ["googleusercontent.com", "ytimg.com", "ggpht.com"].contains(where: { url.host?.hasSuffix($0) == true }) { return (200, "image/png", cover) }
+        if ["googleusercontent.com", "ytimg.com", "ggpht.com"].contains(where: { url.host?.hasSuffix($0) == true }) { return (200, "image/png", covers.withLock { $0[url.lastPathComponent] } ?? cover) }
         if url.path.isEmpty || url.path == "/" {
             return (200, "text/html", Data(#"{"VISITOR_DATA":"tests","INNERTUBE_CLIENT_VERSION":"1.0"}"#.utf8))
         }
@@ -110,7 +110,10 @@ final class FakeYouTube: URLProtocol, @unchecked Sendable {
     /// A minute of silence for every song, as YouTube has them: Opus in WebM, ten seconds to a cluster.
     private static let audio = fixture("opus_silence.webm") ?? Data()
 
-    /// One grey square for every cover.
+    /// Covers that aren't grey, by the last part of their address: for pictures of the app.
+    static let covers = OSAllocatedUnfairLock(initialState: [String: Data]())
+
+    /// One grey square for every other cover.
     private static let cover: Data = {
         let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 8, pixelsHigh: 8, bitsPerSample: 8,
                                        samplesPerPixel: 3, hasAlpha: false, isPlanar: false,

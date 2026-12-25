@@ -290,7 +290,7 @@ struct TopBar: View {
                 // The sidebar style's player card hides with the sidebar: the bar has the player meanwhile.
                 if style == .toolbar || (style == .sidebar && !showsSidebar) {
                     HStack(spacing: 10) {
-                        GlassGroup { TransportButtons(compact: compact) }
+                        GlassGroup { TransportButtons(playSize: 18, compact: compact) }
                         NowPlayingLCD(cover: cover)
                             .layoutPriority(1)
                         GlassGroup { PlayerExtras(showsUpNext: $showsUpNext, compact: compact) }

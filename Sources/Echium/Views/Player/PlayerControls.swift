@@ -1,15 +1,12 @@
 import SwiftUI
 import YTMKit
 
-/// Shuffle, Previous, Play/Pause, Next, Repeat; in a podcast 15 seconds back, Play/Pause and 30 on. Each place
-/// sets how its toggles look.
+/// Shuffle, Previous, Play/Pause, Next, Repeat; in a podcast 15 seconds back, Play/Pause and 30 on. Play is a
+/// little bigger than the others. Each place sets how its toggles look.
 struct TransportButtons: View {
-    /// Play as a filled accent circle, as the floating bar and the sidebar card have it.
-    var prominentPlay = false
+    var playSize: CGFloat = 20
     /// Narrow toolbar: Previous, Play/Pause, Next only (Shuffle and Repeat move into More).
     var compact = false
-    /// The filled Play's size; by itself 38, or 32 where it's compact.
-    var playSize: CGFloat?
     @Environment(Player.self) private var player
 
     var body: some View {
@@ -19,125 +16,16 @@ struct TransportButtons: View {
             Toggle("Shuffle", systemImage: "shuffle", isOn: $player.isShuffled).help("Shuffle")
         }
         StepButton(step: player.stepBack)
-        if prominentPlay {
-            playButton.buttonStyle(ProminentPlayStyle(size: playSize ?? (compact ? 32 : 38)))
-        } else {
-            playButton.imageScale(.large)
-        }
+        Button(player.isPlaying ? "Pause" : "Play",
+               systemImage: player.isPlaying ? "pause.fill" : "play.fill",
+               action: player.togglePlay)
+            .font(.system(size: playSize))
+            .contentTransition(.symbolEffect(.replace))
+            .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
         StepButton(step: player.stepForward)
         if !compact, isMusic {
             RepeatButton()
         }
-    }
-
-    private var playButton: some View {
-        Button(player.isPlaying ? "Pause" : "Play",
-               systemImage: player.isPlaying ? "pause.fill" : "play.fill",
-               action: player.togglePlay)
-            .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-    }
-}
-
-/// The song now playing, as in Music: cover, title and artist, Save to Playlist and Like, and a thin progress line
-/// along the bottom. Under the pointer the artist line turns into the scrubber, with the times either
-/// side (SongScrubber); with VoiceOver or Switch Control on, it stays. A live stream has no scrubber: a red
-/// dot before the artist, and the line sits full. Clicking the song opens Now Playing.
-struct NowPlayingLCD: View {
-    /// Where the cover flies to and from Now Playing's.
-    let cover: Namespace.ID
-    @Environment(Player.self) private var player
-    @Environment(Account.self) private var account
-    @Environment(\.showsNowPlaying) private var showsNowPlaying
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
-    @State private var hovering = false
-    @State private var scrubbing = false
-
-    var body: some View {
-        let showsScrubber = player.current != nil && player.duration > 0 && !player.isLive
-            && (hovering || scrubbing || voiceOver || switchControl)
-        let showsLive = player.isLive && player.fade == nil && player.lastError == nil
-        HStack(spacing: 8) {
-            Button(action: open) {
-                FlyingCover(cover: cover, cornerRadius: 9)   // concentric with the surface: 14 − the 5 pt inset
-                    .frame(width: 34, height: 34)
-                    .contentShape(.rect(cornerRadius: 9))
-            }
-            .buttonStyle(.plain)
-            .pointingHand()
-            .accessibilityLabel("Open Now Playing")
-            Button(action: open) {
-                VStack(spacing: 1) {
-                    Text(title)
-                        .font(.headline)
-                    HStack(spacing: 5) {
-                        if showsLive { LiveDot() }
-                        Text(subtitle)
-                            .font(.callout)
-                            .foregroundStyle(player.fade == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                    }
-                    .opacity(showsScrubber ? 0 : 1)
-                }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .pointingHand()
-            .accessibilityLabel(showsLive ? "\(title), \(subtitle), Live" : "\(title), \(subtitle)")
-            .accessibilityHint("Opens Now Playing")
-            .overlay(alignment: .bottom) {   // over the artist line, and outside the button, so it takes the clicks
-                if showsScrubber {
-                    SongScrubber(isDragging: $scrubbing)
-                        .frame(height: 14)
-                        .transition(.opacity)
-                }
-            }
-            if account.isSignedIn {
-                SaveToPlaylistButton(song: player.current, answersShortcut: showsNowPlaying?.wrappedValue != true)
-                    .buttonStyle(.borderless)
-                    .pointingHand()
-                    .frame(width: 28, height: 28)
-            }
-            LikeButton(videoID: player.current?.videoID)
-                .buttonStyle(.borderless)
-                .pointingHand()
-                .frame(width: 28, height: 28)
-        }
-        .padding(.horizontal, 5)
-        .frame(minWidth: 220, maxWidth: 400)
-        .frame(height: 44)
-        .overlay(alignment: .bottom) {
-            SeekBar(thickness: 2, height: 9)
-                .padding(.leading, 47)
-                .padding(.trailing, account.isSignedIn ? 77 : 41)   // up to the + (signed in) or Like
-                .allowsHitTesting(false)   // the scrubber is the handle; this only shows the way
-                .accessibilityHidden(true)
-                .opacity(showsScrubber ? 0 : 1)
-        }
-        .modifier(PlayerSurface(cornerRadius: 14))
-        .contextMenu { PlayingSongMenu() }
-        .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: showsScrubber)
-        .help(player.lastError ?? "")
-    }
-
-    private func open() {
-        showsNowPlaying?.wrappedValue = true
-    }
-
-    private var title: String {
-        guard let current = player.current else { return MainWindow.title }
-        if let fade = player.fade, player.queue.indices.contains(fade.to), player.index != fade.to {
-            return "\(current.title)  →  \(player.queue[fade.to].title)"
-        }
-        return current.title
-    }
-
-    private var subtitle: String {
-        if let error = player.lastError { return error }
-        if let fade = player.fade { return fade.length < 1 ? "Quick fade" : "Crossfading" }
-        return player.current?.artist ?? "Nothing playing"
     }
 }
 
@@ -152,19 +40,20 @@ struct PlayingSongMenu: View {
     }
 }
 
-/// The group after the song (the toolbar's, the floating bar's): Lyrics, Up Next, AirPlay, Volume, More.
+/// The toolbar's group after the song: Lyrics, Up Next, Volume and ⋯, as in the floating bar.
 struct PlayerExtras: View {
     @Binding var showsUpNext: Bool
     /// Narrow toolbar: Lyrics moves into More, with Shuffle and Repeat.
     var compact = false
     @Environment(Player.self) private var player
+    @Environment(\.showsNowPlaying) private var showsNowPlaying
 
     var body: some View {
         if player.isOnEpisode { SpeedButton() } else if !compact { LyricsButton() }
         UpNextToggle(showsUpNext: $showsUpNext)
-        AirPlayButton()
         VolumeButton()
-        PlayerMoreMenu(folded: compact)
+        PlayerMoreMenu(folded: compact, saves: player.current, savesFrom: .bottom,
+                       answersShortcut: showsNowPlaying?.wrappedValue != true)
     }
 }
 
@@ -198,6 +87,8 @@ struct UpNextToggle: View {
 
 /// The speaker, filling with the volume; click it for the slider.
 struct VolumeButton: View {
+    /// The edge the slider opens over: the top in the floating bar, the bottom in the toolbar.
+    var arrowEdge = Edge.bottom
     @Environment(Player.self) private var player
     @State private var showsVolume = false
 
@@ -210,9 +101,7 @@ struct VolumeButton: View {
             }
         }
         .help("Volume")
-        .popover(isPresented: $showsVolume, arrowEdge: .bottom) {
-            VolumeSlider().padding(14).frame(width: 220)
-        }
+        .popover(isPresented: $showsVolume, arrowEdge: arrowEdge) { VerticalVolume() }
     }
 
     private func toggle() { showsVolume.toggle() }
@@ -237,6 +126,8 @@ struct VolumeSlider: View {
 /// Thumbs up: likes the song on YouTube Music, or takes the like back. Off while signed out.
 struct LikeButton: View {
     let videoID: String?
+    /// On the floating bar's color, where the accent would be lost: a filled thumb says it.
+    var onColor = false
     @Environment(Account.self) private var account
 
     var body: some View {
@@ -247,7 +138,7 @@ struct LikeButton: View {
             Task { await account.setLiked(!liked, videoID: videoID) }
         }
         .labelStyle(.iconOnly)
-        .foregroundStyle(liked ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .foregroundStyle(onColor ? AnyShapeStyle(.primary) : liked ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
         .contentTransition(.symbolEffect(.replace))
         .disabled(videoID == nil || !account.isSignedIn)
     }

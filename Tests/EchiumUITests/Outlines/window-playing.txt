@@ -7,12 +7,11 @@ Button "Next"
 Button "Repeat" = Off
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
-Button "Save to Playlist"
 Button "Like"
+Button "Dislike"
+Unknown "Playback position"
 Button "Lyrics"
 CheckBox "Up Next" = 1
-Button "AirPlay"
-  Button (no name)
 Button "Volume"
 MenuButton
 Button "Account" = Test Listener
