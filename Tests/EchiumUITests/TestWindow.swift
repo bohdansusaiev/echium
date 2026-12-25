@@ -7,7 +7,7 @@ import Testing
 @testable import Echium
 
 /// Every test with a window, one after another: they share the process's settings and `FakeYouTube`.
-@MainActor @Suite(.serialized) struct WindowTests {
+@MainActor @Suite(.serialized, .shared) struct WindowTests {
     /// And one run after another on one Mac, whichever folder it's from: they'd share the settings and the account's files.
     /// Runs with homes of their own share neither, and go side by side: `CFFIXED_USER_HOME`, and for the settings, which
     /// macOS otherwise keeps in one process for all, `__CFPREFERENCES_AVOID_DAEMON=1`.
@@ -27,6 +27,7 @@ import Testing
     let downloads: Downloads
     private let downloadsFile = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
     private let savedSettings: [String: Any]
+    private let animates: Bool
     private static let settings = ProcessInfo.processInfo.processName
 
     /// Runs `body` with a window on `library`, then puts the settings back and deletes what the app kept on disk.
@@ -49,6 +50,7 @@ import Testing
         URLProtocol.registerClass(FakeYouTube.self)
         YouTubeConnection.pretend = [FakeYouTube.self]
         FakeYouTube.library = library
+        self.animates = animates
         let defaults = UserDefaults.standard
         savedSettings = defaults.persistentDomain(forName: Self.settings) ?? [:]
         defaults.removePersistentDomain(forName: Self.settings)
@@ -122,17 +124,45 @@ import Testing
     /// Lays the window out until the app has nothing left to do or to ask for. What freezes Echium on screen (a page that gains and
     /// loses its scroll bar without end, a list that keeps guessing its height) never gets there, and throws.
     /// A song that's playing is paused first: the bars beside it never stop moving.
+    ///
+    /// Done is no work on the main thread, no new request and every other thread asleep, for longer than a frame lasts.
+    /// Where some other thread never sleeps, the main thread alone tells, over a longer time.
     func settle() async throws {
         if player.isPlaying { player.togglePlay() }
-        let limit = Date.now.addingTimeInterval(10)
-        var quiet = 0
-        while quiet < 8, Date.now < limit {
+        let limit = Date.now.addingTimeInterval(10), frame = animates ? 8 : 5
+        var quiet = 0, asleep = 0
+        while quiet < 16, asleep < frame, Date.now < limit {
             let before = Self.cpuSeconds(), asked = FakeYouTube.asked.count
             window.layoutIfNeeded()
-            try? await Task.sleep(for: .milliseconds(10))
-            quiet = Self.cpuSeconds() - before < 0.002 && FakeYouTube.asked.count == asked ? quiet + 1 : 0
+            try? await Task.sleep(for: .milliseconds(5))
+            quiet = Self.cpuSeconds() - before < 0.001 && FakeYouTube.asked.count == asked ? quiet + 1 : 0
+            asleep = quiet > 0 && Self.othersAreAsleep ? asleep + 1 : 0
         }
-        if quiet < 8 { throw NeverSettles(window: window.frame.size, page: page?.documentView?.frame.size ?? .zero) }
+        if quiet < 16, asleep < frame {
+            throw NeverSettles(window: window.frame.size, page: page?.documentView?.frame.size ?? .zero)
+        }
+    }
+
+    /// Whether every thread but this one waits for something: nothing is being read, decoded or answered.
+    private static var othersAreAsleep: Bool {
+        var list: thread_act_array_t?, count: mach_msg_type_number_t = 0
+        guard task_threads(mach_task_self_, &list, &count) == KERN_SUCCESS, let list else { return false }
+        let threads = UnsafeBufferPointer(start: list, count: Int(count)), this = pthread_mach_thread_np(pthread_self())
+        defer {
+            threads.forEach { mach_port_deallocate(mach_task_self_, $0) }
+            vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: list)),
+                          vm_size_t(threads.count * MemoryLayout<thread_t>.stride))
+        }
+        return threads.allSatisfy { thread in
+            var info = thread_basic_info()
+            var size = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<natural_t>.size)
+            let answer = withUnsafeMutablePointer(to: &info) {
+                $0.withMemoryRebound(to: integer_t.self, capacity: Int(size)) {
+                    thread_info(thread, thread_flavor_t(THREAD_BASIC_INFO), $0, &size)
+                }
+            }
+            return thread == this || answer != KERN_SUCCESS || info.run_state == TH_STATE_WAITING
+        }
     }
 
     struct NeverSettles: Error { let window: NSSize, page: NSSize }
