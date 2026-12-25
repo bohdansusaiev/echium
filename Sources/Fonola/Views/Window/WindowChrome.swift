@@ -15,7 +15,7 @@ struct Sidebar: View {
     @Environment(\.sidebarRowSize) private var rowSize
     @Environment(\.appearsActive) private var appearsActive
     @Environment(Account.self) private var account
-    @AppStorage("playerStyle") private var style = PlayerStyle.toolbar
+    @AppStorage("playerStyle") private var style = PlayerStyle.standard
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
     @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
     @Environment(Downloads.self) private var downloads
@@ -231,12 +231,9 @@ enum WindowChrome {
     static let sidebarCornerRadius: CGFloat = if #available(macOS 26, *) { 22 } else { 10 }
 }
 
-/// The bar across the top of the content: Back and Forward, the player's groups in the middle,
-/// the account at the end. Its empty parts act as a title bar: drag, double-click to zoom.
+/// The bar across the top of the content: Back and Forward, and the account at the end. The rest of it acts as a
+/// title bar: drag, double-click to zoom.
 struct TopBar: View {
-    /// Available bar width below which Shuffle, Repeat, Lyrics and Mini Player fold into More so the
-    /// song display keeps enough room without clipping the window.
-    static let compactThreshold: CGFloat = 790
     /// Room for the traffic lights, the 36 pt sidebar button, and its 10 pt trailing gap. In full screen too:
     /// the traffic lights come down with the menu bar, onto the bar.
     static let hiddenSidebarLeadingInset: CGFloat = 134
@@ -247,63 +244,36 @@ struct TopBar: View {
     let goForward: () -> Void
     let showsSidebar: Bool
     let showSidebar: () -> Void
-    @Binding var showsUpNext: Bool
-    /// Where the cover flies between the bar and Now Playing.
-    let cover: Namespace.ID
-    @AppStorage("playerStyle") private var style = PlayerStyle.toolbar
     @Environment(\.showsNowPlaying) private var showsNowPlaying
 
     var body: some View {
         HStack(spacing: 0) {
-            if !showsSidebar {
-                let inset = Self.hiddenSidebarLeadingInset
-                if showsNowPlaying?.wrappedValue == true {
-                    Color.clear.frame(width: inset)
-                } else {
-                    SidebarToggle(action: showSidebar)
-                        .padding(.leading, inset - SidebarToggle.size - 10)
-                        .padding(.trailing, 10)
-                        .layoutPriority(1)
-                }
+            if !showsSidebar { sidebarToggle }
+            GlassGroup {
+                Button("Back", systemImage: "chevron.left", action: goBack)
+                    .disabled(!canGoBack)
+                    .keyboardShortcut("[")
+                Button("Forward", systemImage: "chevron.right", action: goForward)
+                    .disabled(!canGoForward)
+                    .keyboardShortcut("]")
             }
-            controls
+            Color.clear.titleBarArea()
+            AccountButton()
+                .buttonStyle(GlyphButtonStyle(size: 36, onGlass: true))
         }
         .labelStyle(.iconOnly)
         .frame(height: WindowChrome.toolbarHeight)
     }
 
-    private var controls: some View {
-        GeometryReader { geo in
-            let compact = geo.size.width < Self.compactThreshold
-            HStack(spacing: 0) {
-                GlassGroup {
-                    Button("Back", systemImage: "chevron.left", action: goBack)
-                        .disabled(!canGoBack)
-                        .keyboardShortcut("[")
-                    Button("Forward", systemImage: "chevron.right", action: goForward)
-                        .disabled(!canGoForward)
-                        .keyboardShortcut("]")
-                }
-                Spacer(minLength: 10)
-                    .frame(maxHeight: .infinity)
-                    .overlay { Color.clear.titleBarArea() }
-                // The sidebar style's player card hides with the sidebar: the bar has the player meanwhile.
-                if style == .toolbar || (style == .sidebar && !showsSidebar) {
-                    HStack(spacing: 10) {
-                        GlassGroup { TransportButtons(playSize: 18, compact: compact) }
-                        NowPlayingLCD(cover: cover)
-                            .layoutPriority(1)
-                        GlassGroup { PlayerExtras(showsUpNext: $showsUpNext, compact: compact) }
-                    }
-                    .layoutPriority(1)   // full song display before the spacers either side
-                    Spacer(minLength: 10)
-                        .frame(maxHeight: .infinity)
-                        .overlay { Color.clear.titleBarArea() }
-                }
-                AccountButton()
-                    .buttonStyle(GlyphButtonStyle(size: 36, onGlass: true))
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
+    /// After the window's buttons; its room stays while Now Playing covers it.
+    @ViewBuilder private var sidebarToggle: some View {
+        let inset = Self.hiddenSidebarLeadingInset
+        if showsNowPlaying?.wrappedValue == true {
+            Color.clear.frame(width: inset)
+        } else {
+            SidebarToggle(action: showSidebar)
+                .padding(.leading, inset - SidebarToggle.size - 10)
+                .padding(.trailing, 10)
         }
     }
 }
@@ -322,7 +292,7 @@ struct SidebarToggle: View {
     }
 }
 
-/// Buttons sharing one glass capsule, as in the toolbar.
+/// Buttons sharing one glass capsule, as in a toolbar.
 struct GlassGroup<Content: View>: View {
     @ViewBuilder let content: Content
 

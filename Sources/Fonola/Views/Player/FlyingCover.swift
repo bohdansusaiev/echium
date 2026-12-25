@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The playing song's cover where the player shows it (the toolbar, the floating bar or the
-/// sidebar card): Now Playing's big cover flies out of it and back. Gone while Now Playing shows,
-/// so there's one cover to fly.
+/// The playing song's cover where the player shows it (the floating bar or the sidebar card): Now
+/// Playing's big cover flies out of it and back. Gone while Now Playing shows, so there's one cover to fly.
 struct FlyingCover: View {
     let cover: Namespace.ID
     let cornerRadius: CGFloat

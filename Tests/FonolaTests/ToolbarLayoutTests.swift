@@ -5,34 +5,10 @@ import Testing
 
 @MainActor
 struct ToolbarLayoutTests {
-    @Test func compactToolbarAtMinimumWindowWidth() {
-        let windowWidth: CGFloat = 980
-        let barWidth = windowWidth - 260 - 24
-        let compactFixedWidth: CGFloat = 434
-
-        #expect(barWidth < TopBar.compactThreshold)
-        #expect(barWidth - compactFixedWidth >= 240)
-    }
-
-    @Test func fullToolbarAtCompactThreshold() {
-        let fullFixedWidth: CGFloat = 530
-
-        #expect(TopBar.compactThreshold - fullFixedWidth >= 240)
-    }
-
-    @Test func hiddenSidebarExpandsToolbarToFullMode() {
-        let windowWidth: CGFloat = 980
-        let barWidth = windowWidth - 16 - 16 - TopBar.hiddenSidebarLeadingInset
-
-        #expect(16 + TopBar.hiddenSidebarLeadingInset == 150)
-        #expect(barWidth >= TopBar.compactThreshold)
-    }
-
-    /// The narrowest window has no sidebar, and as much room for the bar as the narrowest with one.
-    @Test func theNarrowestWindowHasRoomForItsBar() {
+    /// The page and the floating bar in the narrowest window, which has no sidebar, and in the narrowest with one.
+    @Test func theNarrowestWindowHasRoomForThePage() {
         let withSidebar = SidebarFitsWindow.roomForSidebar - 260 - 24
-        let without = SidebarFitsWindow.minWindowWidth - 16 - 16 - TopBar.hiddenSidebarLeadingInset
-        #expect(without >= withSidebar)
+        #expect(SidebarFitsWindow.minWindowWidth - 16 - 16 >= withSidebar)
     }
 
     @Test func topBarBackdropCentersOnTrafficLights() {

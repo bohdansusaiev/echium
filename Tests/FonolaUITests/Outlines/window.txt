@@ -1,19 +1,5 @@
 Button "Back"
 Button "Forward"
-CheckBox "Shuffle" = 0
-Button "Previous"
-Button "Play"
-Button "Next"
-Button "Repeat" = Off
-Button "Open Now Playing"
-Button "Fonola, Nothing playing"
-Button "Like"
-Button "Dislike"
-Unknown "Playback position"
-Button "Lyrics"
-CheckBox "Up Next" = 0
-Button "Volume"
-MenuButton
 Button "Account" = Test Listener
 Button "Search"
 Button "Home"
@@ -43,3 +29,19 @@ Button "Album 1, 2001"
 Button "Album 2, 2002"
 Button "Album 3, 2003"
 Button "Album 4, 2004"
+Button "Open Now Playing"
+Button "Nothing playing"
+CheckBox "Shuffle" = 0
+Button "Previous"
+Button "Play"
+Button "Next"
+Button "Repeat" = Off
+Button "Lyrics"
+CheckBox "Up Next" = 0
+Button "Like"
+Button "Dislike"
+Button "Volume"
+MenuButton
+StaticText = 0:00
+Unknown "Playback position"
+StaticText = 0:00

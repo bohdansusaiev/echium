@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Takes the mouse for a scrubber, laid over its line, so a drag on it scrubs and never moves the window.
-/// The window server drags a window by its title bar (where the toolbar's song display sits) or by its
+/// The window server drags a window by its title bar or by its
 /// background (the mini player) on its own, from the moment the button goes down, whatever view is under
 /// the pointer. What it does heed is NSWindow.isMovable, so while the pointer is over the line the window
 /// is held still. It reports where along the line the pointer is, 0...1: while the button is down, and

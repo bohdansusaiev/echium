@@ -2,11 +2,13 @@ import SwiftUI
 
 /// Where the player sits in the main window (Settings › Appearance › Style).
 enum PlayerStyle: String, CaseIterable, Identifiable {
-    case toolbar, bar, sidebar
+    /// "toolbar" was one too, the default until 0.3.0: saved, it's no style now, and so reads as the standard one.
+    case bar, sidebar
+    /// Until the person picks one.
+    static let standard = PlayerStyle.bar
     var id: Self { self }
     var title: LocalizedStringResource {
         switch self {
-        case .toolbar: "Toolbar"
         case .bar: "Floating bar"
         case .sidebar: "Sidebar"
         }

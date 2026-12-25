@@ -1,19 +1,5 @@
 Button "Back"
 Button "Forward"
-CheckBox "Shuffle" = 0
-Button "Previous"
-Button "Play"
-Button "Next"
-Button "Repeat" = Off
-Button "Open Now Playing"
-Button "Song 1, Artist 1"
-Button "Like"
-Button "Dislike"
-Unknown "Playback position"
-Button "Lyrics"
-CheckBox "Up Next" = 1
-Button "Volume"
-MenuButton
 Button "Account" = Test Listener
 Button "Search"
 Button "Home"
@@ -73,3 +59,19 @@ Button "Song 3, Artist 1"
 Button "Song 4, Artist 0"
 Button "Song 5, Artist 1"
 CheckBox "Autoplay" = 1
+Button "Open Now Playing"
+Button "Song 1, Artist 1"
+CheckBox "Shuffle" = 0
+Button "Previous"
+Button "Play"
+Button "Next"
+Button "Repeat" = Off
+Button "Lyrics"
+CheckBox "Up Next" = 1
+Button "Like"
+Button "Dislike"
+Button "Volume"
+MenuButton
+StaticText = 0:00
+Unknown "Playback position"
+StaticText = 3:01

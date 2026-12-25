@@ -25,6 +25,7 @@ struct PlayerBar: View {
                     .pointingHand()
                     .accessibilityLabel("Open Now Playing")
                     PlayingSongButton(spacing: 1, onColor: true)
+                        .help(player.lastError ?? "")   // cut short in a narrow window
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) { TransportButtons(playSize: 23, compact: isCompact) }
@@ -67,7 +68,7 @@ struct PlayerBar: View {
                 }
             }
             HStack(spacing: 0) {
-                VolumeButton(arrowEdge: .top)
+                VolumeButton()
                 PlayerMoreMenu(folded: isCompact, saves: player.current,
                                answersShortcut: showsNowPlaying?.wrappedValue != true)
             }

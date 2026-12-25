@@ -1,15 +1,5 @@
 Button "Back"
 Button "Forward"
-Button "Back 15 Seconds"
-Button "Play"
-Button "Forward 30 Seconds"
-Button "Open Now Playing"
-Button "The clock that lied, The Slow Machine"
-Unknown "Playback position"
-MenuButton
-CheckBox "Up Next" = 0
-Button "Volume"
-MenuButton
 Button "Account" = Test Listener
 Button "Search"
 Button "Home"
@@ -40,3 +30,15 @@ Button "The longest experiment, Night Shift · Dec 2, Played"
 Heading "Your shows"
 Button "Night Shift, Field Radio"
 Button "The Slow Machine, Ada Brandt"
+Button "Open Now Playing"
+Button "The clock that lied, The Slow Machine"
+Button "Back 15 Seconds"
+Button "Play"
+Button "Forward 30 Seconds"
+MenuButton
+CheckBox "Up Next" = 0
+Button "Volume"
+MenuButton
+StaticText = 0:00
+Unknown "Playback position"
+StaticText = 42:00

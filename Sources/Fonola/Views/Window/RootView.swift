@@ -117,7 +117,7 @@ struct RootView: View {
     @State private var submittedQuery = ""
     @State private var searchContext = SearchContext()
     @State private var searchFocusRequest = 0
-    @AppStorage("playerStyle") private var style = PlayerStyle.toolbar
+    @AppStorage("playerStyle") private var style = PlayerStyle.standard
     @AppStorage("sidebarWidth") private var savedSidebarWidth = Double(RootView.minSidebarWidth)
     @AppStorage("upNextPanelWidth") private var savedUpNextWidth = 0.0
     @State private var measuredWidth: CGFloat = 1280
@@ -195,7 +195,8 @@ struct RootView: View {
             }
             // As in the design, the floating bar runs the whole width, under Up Next too.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if style == .bar { PlayerBar(showsUpNext: $showsUpNext, cover: cover) }
+                // The sidebar's player card hides with the sidebar: the floating bar has the player meanwhile.
+                if style == .bar || !showsSidebar { PlayerBar(showsUpNext: $showsUpNext, cover: cover) }
             }
             .padding(.leading, contentLeading)
             .padding(.trailing, WindowChrome.sideInset)
@@ -207,8 +208,7 @@ struct RootView: View {
                 TopBar(canGoBack: !back.isEmpty, canGoForward: !forward.isEmpty,
                        goBack: { travel(from: &back, to: &forward) },
                        goForward: { travel(from: &forward, to: &back) },
-                       showsSidebar: showsSidebar, showSidebar: { showsSidebar = true },
-                       showsUpNext: $showsUpNext, cover: cover)
+                       showsSidebar: showsSidebar, showSidebar: { showsSidebar = true })
                     .padding(.top, WindowChrome.topInset)
                     // Full screen: below the menu bar, on a sheet of blur over the page.
                     .background(alignment: .bottom) {
@@ -308,7 +308,7 @@ struct RootView: View {
         .modifier(HoldsVolumePanel())
         .overlay {
             if showsNowPlaying {
-                // A quick fade, while the cover flies between the bar and its place here.
+                // A quick fade, while the cover flies between the player and its place here.
                 ZStack(alignment: .bottom) {
                     NowPlayingView(cover: cover).ignoresSafeArea()
                     PlaylistChangeBanner().padding(.bottom, 22).modifier(FadesAroundCover())

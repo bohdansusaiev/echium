@@ -5,7 +5,7 @@ import YTMKit
 /// little bigger than the others. Each place sets how its toggles look.
 struct TransportButtons: View {
     var playSize: CGFloat = 20
-    /// Narrow toolbar: Previous, Play/Pause, Next only (Shuffle and Repeat move into More).
+    /// Narrow floating bar: Previous, Play/Pause, Next only (Shuffle and Repeat move into More).
     var compact = false
     @Environment(Player.self) private var player
 
@@ -37,23 +37,6 @@ struct PlayingSongMenu: View {
         if let song = player.current {
             SongMenu(track: Track(song), showsPlayNext: false, showsAddToQueue: false)
         }
-    }
-}
-
-/// The toolbar's group after the song: Lyrics, Up Next, Volume and ⋯, as in the floating bar.
-struct PlayerExtras: View {
-    @Binding var showsUpNext: Bool
-    /// Narrow toolbar: Lyrics moves into More, with Shuffle and Repeat.
-    var compact = false
-    @Environment(Player.self) private var player
-    @Environment(\.showsNowPlaying) private var showsNowPlaying
-
-    var body: some View {
-        if player.isOnEpisode { SpeedButton() } else if !compact { LyricsButton() }
-        UpNextToggle(showsUpNext: $showsUpNext)
-        VolumeButton()
-        PlayerMoreMenu(folded: compact, saves: player.current, savesFrom: .bottom,
-                       answersShortcut: showsNowPlaying?.wrappedValue != true)
     }
 }
 

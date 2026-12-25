@@ -33,7 +33,7 @@ struct BarTimeline: View {
 }
 
 /// The line itself, thicker under the pointer and with a playhead, for a bar whose color fills with it (`BarFill`): the
-/// floating one, the toolbar's and the sidebar card's.
+/// floating one and the sidebar card's.
 struct ScrubLine: View {
     let scrub: BarScrub
     @Environment(Player.self) private var player

@@ -3,12 +3,10 @@ import YTMKit
 
 /// The player's ⋯: what's wanted now and then, by name. In the accent while something folded into it is on.
 struct PlayerMoreMenu: View {
-    /// Shuffle, Repeat and Lyrics are in here too: a narrow toolbar or floating bar.
+    /// Shuffle, Repeat and Lyrics are in here too: a narrow floating bar.
     var folded = false
     /// Save to Playlist… is for this song.
     var saves: QueueItem?
-    /// The edge Save to Playlist's popover opens over.
-    var savesFrom = Edge.top
     var answersShortcut = false
     @Environment(Player.self) private var player
     @Environment(Account.self) private var account
@@ -55,7 +53,7 @@ struct PlayerMoreMenu: View {
         .menuIndicator(.hidden)
         .background { AirPlayAnchor(airPlay: airPlay).accessibilityHidden(true) }
         .help(summary)
-        .modifier(SavePopover(song: saves, arrowEdge: savesFrom, answersShortcut: answersShortcut, saving: $saving))
+        .modifier(SavePopover(song: saves, arrowEdge: .top, answersShortcut: answersShortcut, saving: $saving))
     }
 
     private var summary: LocalizedStringKey {

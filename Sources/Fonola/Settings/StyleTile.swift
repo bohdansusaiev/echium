@@ -22,7 +22,6 @@ struct StyleTile: View {
 
     private var marker: CGRect {
         switch style {
-        case .toolbar: CGRect(x: 31, y: 2, width: 24, height: 6)
         case .bar: CGRect(x: 21, y: 34, width: 42, height: 7)
         case .sidebar: CGRect(x: 2, y: 29, width: 13, height: 13)
         }

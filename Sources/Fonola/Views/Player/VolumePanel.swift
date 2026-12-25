@@ -6,31 +6,32 @@ import SwiftUI
     nonisolated static let space = "volume"
     var isOpen = false
     var button = CGRect.zero
-    /// Whether it grows up out of the button (the floating bar, the sidebar's card) or down (the toolbar).
-    var growsUp = true
 }
 
-/// The volume: its button grows into a slider that stands, the speaker staying where it was, and shrinks back into it.
+/// The volume: its button grows up into a slider that stands, the speaker staying where it was, and shrinks back into
+/// it.
 struct VolumeButton: View {
-    /// The edge the slider opens over: the top in the floating bar, the bottom in the toolbar.
-    var arrowEdge = Edge.bottom
     @Environment(Player.self) private var player
     @Environment(VolumePanel.self) private var panel: VolumePanel?
+    /// Its own place, the panel's once it's pressed: as the sidebar hides, its card's button is still there for a
+    /// moment beside the floating bar's, and the last to move had the slider open over it.
+    @State private var frame = CGRect.zero
 
     var body: some View {
-        Button(action: toggle) {
+        Button {
+            panel?.button = frame
+            panel?.isOpen.toggle()
+        } label: {
             Label { Text("Volume") } icon: { VolumeGlyph(volume: player.volume) }
         }
         .help("Volume")
         .opacity(panel?.isOpen == true ? 0 : 1)   // the slider's own speaker is over it
         .animation(nil, value: panel?.isOpen)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(VolumePanel.space)) } action: { panel?.button = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(VolumePanel.space)) } action: {
+            frame = $0
+            if panel?.isOpen == true { panel?.button = $0 }
+        }
         .onDisappear { panel?.isOpen = false }
-    }
-
-    private func toggle() {
-        panel?.growsUp = arrowEdge == .top
-        panel?.isOpen.toggle()
     }
 }
 
@@ -54,19 +55,17 @@ struct HoldsVolumePanel: ViewModifier {
             .environment(panel)
             .coordinateSpace(.named(VolumePanel.space))
             .overlay(alignment: .topLeading) {
-                let width = max(36, panel.button.width), growsUp = panel.growsUp
-                ZStack(alignment: growsUp ? .bottom : .top) {
+                let width = max(36, panel.button.width)
+                ZStack(alignment: .bottom) {
                     if panel.isOpen {
-                        VolumeCapsule(growsUp: growsUp, width: width) { panel.isOpen = false }
+                        VolumeCapsule(width: width) { panel.isOpen = false }
                             .transition(reduceMotion ? .opacity : .modifier(
-                                active: VolumeCapsule.Grown(by: 0, width: width, growsUp: growsUp),
-                                identity: VolumeCapsule.Grown(by: 1, width: width, growsUp: growsUp)))
+                                active: VolumeCapsule.Grown(by: 0, width: width),
+                                identity: VolumeCapsule.Grown(by: 1, width: width)))
                     }
                 }
-                .frame(width: width, height: width + VolumeCapsule.length, alignment: growsUp ? .bottom : .top)
-                .offset(x: panel.button.midX - width / 2,
-                        y: growsUp ? panel.button.midY + width / 2 - width - VolumeCapsule.length
-                                   : panel.button.midY - width / 2)
+                .frame(width: width, height: width + VolumeCapsule.length, alignment: .bottom)
+                .offset(x: panel.button.midX - width / 2, y: panel.button.midY - width / 2 - VolumeCapsule.length)
                 .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.38, bounce: 0.24),
                            value: panel.isOpen)
             }
@@ -98,24 +97,23 @@ private extension VolumePanel {
     func contains(_ click: CGPoint, height: CGFloat) -> Bool {
         let at = CGPoint(x: click.x, y: height - click.y)
         let width = max(36, button.width)
-        let top = growsUp ? button.midY + width / 2 - width - VolumeCapsule.length : button.midY - width / 2
+        let top = button.midY - width / 2 - VolumeCapsule.length
         return CGRect(x: button.midX - width / 2, y: top, width: width, height: width + VolumeCapsule.length)
             .contains(at)
     }
 }
 
-/// The slider itself: a glass capsule with the speaker at the button's end and the line in the rest of it.
+/// The slider itself: a glass capsule with the speaker at the bottom, over the button, and the line above it.
 private struct VolumeCapsule: View {
     /// What it's longer than the button by.
     static let length: CGFloat = 128
-    let growsUp: Bool
     let width: CGFloat
     let close: () -> Void
     @Environment(Player.self) private var player
 
     var body: some View {
         VStack(spacing: 0) {
-            if growsUp { line }
+            VolumeLine().padding(.top, 10).frame(width: width, height: Self.length)
             Button(action: close) {
                 VolumeGlyph(volume: player.volume)
                     .font(.system(size: 17))
@@ -125,37 +123,31 @@ private struct VolumeCapsule: View {
             .buttonStyle(.plain)
             .pointingHand()
             .accessibilityLabel("Close Volume")
-            if !growsUp { line }
         }
-        .modifier(Grown(by: 1, width: width, growsUp: growsUp))
-    }
-
-    private var line: some View {
-        VolumeLine().padding(growsUp ? .top : .bottom, 10).frame(width: width, height: Self.length)
+        .modifier(Grown(by: 1, width: width))
     }
 
     /// The capsule on its way from the button (0) to its full length (1).
     struct Grown: ViewModifier, Animatable {
         var by: CGFloat
         let width: CGFloat
-        let growsUp: Bool
         nonisolated var animatableData: CGFloat {
             get { by }
             set { by = newValue }
         }
 
-        init(by: CGFloat, width: CGFloat, growsUp: Bool) {
-            (self.by, self.width, self.growsUp) = (by, width, growsUp)
+        init(by: CGFloat, width: CGFloat) {
+            (self.by, self.width) = (by, width)
         }
 
         func body(content: Content) -> some View {
             content
-                .frame(height: max(width, width + VolumeCapsule.length * by), alignment: growsUp ? .bottom : .top)
+                .frame(height: max(width, width + VolumeCapsule.length * by), alignment: .bottom)
                 .clipShape(.capsule)
                 .modifier(PlayerSurface(cornerRadius: width / 2))
                 .opacity(min(1, max(0, by * 5)))
                 // Full length all the way: what's leaving keeps its place, and shrank away from the button.
-                .frame(height: width + VolumeCapsule.length, alignment: growsUp ? .bottom : .top)
+                .frame(height: width + VolumeCapsule.length, alignment: .bottom)
         }
     }
 }

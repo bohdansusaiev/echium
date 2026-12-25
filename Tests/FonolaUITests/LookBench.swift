@@ -29,7 +29,7 @@ extension WindowTests {
             }
             if ProcessInfo.processInfo.environment["VIOLET"] != nil {
                 UserDefaults.standard.set("system", forKey: "accent")   // ACCENT
-                UserDefaults.standard.set(ProcessInfo.processInfo.environment["STYLE"] ?? "toolbar", forKey: "playerStyle")
+                UserDefaults.standard.set(ProcessInfo.processInfo.environment["STYLE"] ?? "bar", forKey: "playerStyle")
                 for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasActiveAppearance"] {
                     if let m = class_getInstanceMethod(NSWindow.self, NSSelectorFromString(name)) {
                         let yes: @convention(block) (AnyObject) -> Bool = { _ in true }

@@ -34,16 +34,23 @@ extension WindowTests {
                 window.ignoresMouseEvents = true
                 window.orderBack(nil)
                 NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
-                for width in style == .bar && n == 0 ? [1200, 640] : [1200] {
-                    window.setFrame(NSRect(x: 100, y: 100, width: width, height: 700), display: true)
+                @MainActor func shoot(_ name: String) async throws {
                     for dark in [false, true] {
                         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                         try await fonola.settle()
                         try await Task.sleep(for: .milliseconds(700))
                         let image = try #require(capture(.null, 8, UInt32(window.windowNumber), 1)?.takeRetainedValue())
                         try png(image).write(to: URL(
-                            filePath: "\(folder)/\(style)-\(song.name)-\(width)-\(dark ? "dark" : "light").png"))
+                            filePath: "\(folder)/\(style)-\(song.name)-\(name)-\(dark ? "dark" : "light").png"))
                     }
+                }
+                for width in style == .bar && n == 0 ? [1200, 640] : [1200] {
+                    window.setFrame(NSRect(x: 100, y: 100, width: width, height: 700), display: true)
+                    try await shoot("\(width)")
+                }
+                if n == 0 {
+                    try await fonola.ask(["sidebar": false])
+                    try await shoot("no-sidebar")
                 }
             }
         }
@@ -115,7 +122,9 @@ extension WindowTests {
             try await film("2-close") { tell(["nowPlaying": false]) }
             try await film("3-next") { tell(["upNext": true]) }
             try await film("4-nextclose") { tell(["upNext": false]) }
-            fonola.player.volume = [PlayerStyle.bar: 1, .toolbar: 0.5][style] ?? 0   // the handle at either end, and between
+            try await film("7-hidesidebar") { tell(["sidebar": false]) }
+            try await film("8-showsidebar") { tell(["sidebar": true]) }
+            fonola.player.volume = style == .bar ? 1 : 0   // the handle at either end
             try await film("5-volume") { try await fonola.elements.control("Volume").press() }
             try await film("6-volumeclose") { try await fonola.elements.control("Close Volume").press() }
         }

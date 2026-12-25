@@ -77,7 +77,7 @@ The app ends up in `dist`.
 | Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
 | Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |
 | Downloads for offline listening | Comments and related songs | A Dock icon that can move with the music |
-| A sleep timer | Light and dark, with the player at the bottom, top or side | Runs in macOS's sandbox |
+| A sleep timer | Light and dark, with the player at the bottom or the side | Runs in macOS's sandbox |
 
 <img src="docs/images/dark-artist.png" width="49%" alt="An artist's page, with their top songs, latest video and videos">
 <img src="docs/images/dark-now.png" width="49%" alt="Now Playing, with the cover's colours filling the window">

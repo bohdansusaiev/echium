@@ -50,12 +50,13 @@ struct SidebarPlayerCard: View {
             LikeButton(videoID: player.current?.videoID, onColor: true)
             DislikeToggle(videoID: player.current?.videoID)
         }
-        VolumeButton(arrowEdge: .top)
+        VolumeButton()
         PlayerMoreMenu(saves: player.current, answersShortcut: showsNowPlaying?.wrappedValue != true)
     }
 
     private var songHelp: String {
-        player.current.map { [$0.title, $0.artist].filter { !$0.isEmpty }.joined(separator: " — ") } ?? ""
+        if let problem = player.lastError { return problem }
+        return player.current.map { [$0.title, $0.artist].filter { !$0.isEmpty }.joined(separator: " — ") } ?? ""
     }
 
     private func openNowPlaying() { showsNowPlaying?.wrappedValue = true }

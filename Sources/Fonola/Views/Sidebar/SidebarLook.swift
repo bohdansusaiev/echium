@@ -80,7 +80,8 @@ struct SidebarIcon: View {
 /// The sidebar goes as the window gets too narrow for it and the page, and is back once there's room, as Mail's
 /// does. Asked for while it's narrow, it widens the window.
 struct SidebarFitsWindow: ViewModifier {
-    /// The narrowest window with room for the sidebar, and without it: the top bar has as much either way.
+    /// The narrowest window with room for the sidebar, and without it: the page has about as much either
+    /// way.
     static let roomForSidebar: CGFloat = 980
     static let minWindowWidth: CGFloat = 880
 

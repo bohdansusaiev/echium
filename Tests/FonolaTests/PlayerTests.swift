@@ -388,6 +388,20 @@ struct PlayerTests {
         Issue.record("this Mac is too busy to ask for a radio within a fade")
     }
 
+    /// While one song fades into the next, the player names both, as the one at the top of the window did.
+    @Test func thePlayerNamesBothSongsOfAFade() async throws {
+        let player = try await makePlayer(["a": 4, "b": 8])
+        keepingDefaults { player.settings.length = 3 }
+        #expect(PlayingSongButton.words(for: player) == ("Nothing playing", ""))
+        player.play(["a", "b"].map(song))
+        try await ready(player)
+        #expect(PlayingSongButton.words(for: player) == (song("a").title, song("a").artist))
+        try await wait { player.fade != nil }
+        #expect(PlayingSongButton.words(for: player) == ("\(song("a").title)  →  \(song("b").title)", "Crossfading"))
+        try await wait { player.fade == nil }
+        #expect(PlayingSongButton.words(for: player) == (song("b").title, song("b").artist))
+    }
+
     // MARK: - Repeat
 
     /// It plays again each time it ends, a play of its own in History each time. Next still goes on, and that one repeats.
