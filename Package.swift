@@ -23,7 +23,7 @@ let package = Package(
         // Replacing the app with a new version: what is checked first, and what the app and its updater
         // say to each other.
         .target(name: "UpdaterKit", swiftSettings: strict),
-        // The whole app. A library, as an executable's code is compiled twice where tests use it: once to run, once for them.
+        // The whole app. A library, as an executable's code is compiled twice where tests use it: to run, and for them.
         .target(name: "Fonola", dependencies: ["YTMKit", "WidgetShared", "UpdaterKit"], swiftSettings: strict),
         // Only starts it: the product named Fonola.
         .executableTarget(name: "FonolaMain", dependencies: ["Fonola"], swiftSettings: strict),

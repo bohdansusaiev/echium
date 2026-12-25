@@ -1,6 +1,6 @@
 // The key Fonola's releases are signed with (Ed25519): its private half says a release is the developer's own, which an
-// ad-hoc signature can't. Whoever has it can put any program on every Fonola user's Mac: it's never in the repo, only with
-// its owner and in the GitHub secret that sign-release.sh reads.
+// ad-hoc signature can't. Whoever has it can put any program on every Fonola user's Mac: it's never in the repo, only
+// with its owner and in the GitHub secret that sign-release.sh reads.
 //   swift scripts/release-key.swift new <key file>           makes a key, prints its public half for Updater-Info.plist
 //   swift scripts/release-key.swift public <key file>        prints its public half again
 //   swift scripts/release-key.swift sign <key file> <file>   signs a .sha256 file, writing <file>.sig
