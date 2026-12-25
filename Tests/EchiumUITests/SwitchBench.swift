@@ -16,8 +16,8 @@ extension WindowTests {
         typealias Cap = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         let cap = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage"), to: Cap.self)
         let dir = ProcessInfo.processInfo.environment["SWITCH"]!
-        try await TestWindow.with(Self.busy, scrollBars: .overlay, animates: true) { ytms in
-            let w = ytms.window, number = UInt32(w.windowNumber)
+        try await TestWindow.with(Self.busy, scrollBars: .overlay, animates: true) { echium in
+            let w = echium.window, number = UInt32(w.windowNumber)
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
@@ -29,12 +29,12 @@ extension WindowTests {
                 ("quick", "home", "VLPL1", 0, true), ("quick2", "liked", "home", 0, true),
                 ("album", "home", "MPREb_1", 0.3, false), ("liked", "home", "liked", 0.4, false)] {
                 if quick {
-                    try await ytms.open("albums"); try await Task.sleep(for: .milliseconds(700))
+                    try await echium.open("albums"); try await Task.sleep(for: .milliseconds(700))
                     NotificationCenter.default.post(name: .devUI, object: nil, userInfo: ["page": from])
                     try await Task.sleep(for: .milliseconds(180))
                 } else {
-                    try await ytms.open(from); try await Task.sleep(for: .milliseconds(700))
-                    if let page = ytms.page { try await ytms.scroll(page, to: scrolled) }
+                    try await echium.open(from); try await Task.sleep(for: .milliseconds(700))
+                    if let page = echium.page { try await echium.scroll(page, to: scrolled) }
                     try await Task.sleep(for: .milliseconds(200))
                 }
                 let start = Date.now

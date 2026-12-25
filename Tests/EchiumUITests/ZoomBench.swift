@@ -12,37 +12,37 @@ extension WindowTests {
             songs: [], liked: (1...300).map { .init(id: "l\($0)", title: "Song \($0)", artist: "A \($0)", album: "B", length: "3:10") },
             albums: (1...200).map { .init(id: "MPREb_\($0)", title: "Album \($0)", subtitle: "Artist \($0)") }, artists: [], moreHome: 6)
         let hold = ProcessInfo.processInfo.environment["HOLD"] == "1"
-        try await TestWindow.with(lib, scrollBars: .overlay, animates: true) { ytms in
+        try await TestWindow.with(lib, scrollBars: .overlay, animates: true) { echium in
             let small = NSRect(x: 100, y: 60, width: 1100, height: 680), big = NSRect(x: 0, y: 0, width: 1728, height: 1050)
             for page in ["home", "albums", "liked"] {
-                ytms.window.setFrame(small, display: true)
-                try await ytms.open(page)
+                echium.window.setFrame(small, display: true)
+                try await echium.open(page)
                 for round in 0..<3 {
                     for (name, target) in [("grow", big), ("shrink", small)] {
                         let log = ZoomLog()
                         let start = Date.now
-                        let token = NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: ytms.window, queue: nil) { _ in
+                        let token = NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: echium.window, queue: nil) { _ in
                             MainActor.assumeIsolated {
-                                log.steps.append((Date.now.timeIntervalSince(start) * 1000, ytms.window.frame.width))
-                                if round == 2, let view = ytms.window.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                                log.steps.append((Date.now.timeIntervalSince(start) * 1000, echium.window.frame.width))
+                                if round == 2, let view = echium.window.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
                                     view.cacheDisplay(in: view.bounds, to: rep); log.shots.append(rep)
                                 }
                             }
                         }
-                        let from = ytms.window.frame
+                        let from = echium.window.frame
                         log.steps.append((0, from.width))
                         if hold { WindowZoom.shared.hold(from: from.size, to: target.size); try await Task.sleep(for: .milliseconds(1)) }
                         for step in 1...18 {
                             let x = Double(step) / 18, e = x * x * (3 - 2 * x)
                             func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { (a + (b - a) * e).rounded() }
-                            ytms.window.setFrame(NSRect(x: mix(from.minX, target.minX), y: mix(from.minY, target.minY),
+                            echium.window.setFrame(NSRect(x: mix(from.minX, target.minX), y: mix(from.minY, target.minY),
                                                         width: mix(from.width, target.width), height: mix(from.height, target.height)), display: true)
                             try await Task.sleep(for: .milliseconds(1))
                         }
                         if hold { WindowZoom.shared.release() }
                         let blocked = Date.now.timeIntervalSince(start) * 1000
                         let cpu = TestWindow.cpuSeconds()
-                        try await ytms.settle()
+                        try await echium.settle()
                         NotificationCenter.default.removeObserver(token)
                         let steps = log.steps, shots = log.shots
                         let gaps = zip(steps.dropFirst(), steps).map { $0.t - $1.t }

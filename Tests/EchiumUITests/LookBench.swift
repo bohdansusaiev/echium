@@ -12,8 +12,8 @@ extension WindowTests {
             UserDefaults.standard.register(defaults: ["NSTableViewDefaultSizeMode": Int(size)!])
         }
         let dir = ProcessInfo.processInfo.environment["LOOK"]!
-        try await TestWindow.with(Self.small, scrollBars: .overlay) { ytms in
-            let w = ytms.window, number = UInt32(w.windowNumber)
+        try await TestWindow.with(Self.small, scrollBars: .overlay) { echium in
+            let w = echium.window, number = UInt32(w.windowNumber)
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
@@ -21,7 +21,7 @@ extension WindowTests {
             w.setFrame(NSRect(x: 100, y: 100, width: 1200, height: 760), display: true)
             w.orderBack(nil)
             @MainActor func shot(_ name: String) async throws {
-                try await ytms.settle(); try await Task.sleep(for: .milliseconds(700))
+                try await echium.settle(); try await Task.sleep(for: .milliseconds(700))
                 guard let image = cap(.null, 8, number, 1)?.takeRetainedValue() else { print("LK none"); return }
                 try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
                     .write(to: URL(filePath: "\(dir)/\(name).png"))
@@ -40,40 +40,40 @@ extension WindowTests {
                 NotificationCenter.default.post(name: NSWindow.didBecomeMainNotification, object: w)
                 for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                     w.appearance = NSAppearance(named: look)
-                    try await ytms.open("liked"); if mode == "light" { try await ytms.press("Song 5", on: "liked") }
-                    try await ytms.ask(["upNext": true]); try await shot("\(mode)-liked")
-                    try await ytms.ask(["upNext": false, "page": "UC1"]); try await shot("\(mode)-artist")
+                    try await echium.open("liked"); if mode == "light" { try await echium.press("Song 5", on: "liked") }
+                    try await echium.ask(["upNext": true]); try await shot("\(mode)-liked")
+                    try await echium.ask(["upNext": false, "page": "UC1"]); try await shot("\(mode)-artist")
                 }
                 return
             }
             if ProcessInfo.processInfo.environment["PODCASTS"] != nil {
                 for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                     w.appearance = NSAppearance(named: look)
-                    try await ytms.open("podcasts")
-                    if mode == "light" { try await ytms.press("The clock that lied") }
+                    try await echium.open("podcasts")
+                    if mode == "light" { try await echium.press("The clock that lied") }
                     try await shot("\(mode)-podcasts")
-                    try await ytms.open("MPSPPLnight"); try await shot("\(mode)-show")
+                    try await echium.open("MPSPPLnight"); try await shot("\(mode)-show")
                 }
                 return
             }
             if ProcessInfo.processInfo.environment["OWN"] != nil {
                 w.appearance = NSAppearance(named: .darkAqua)
-                try await ytms.open("VLOWN"); try await shot("wide")
+                try await echium.open("VLOWN"); try await shot("wide")
                 w.setFrame(NSRect(x: 100, y: 100, width: 985, height: 650), display: true); try await shot("narrow")
-                try await ytms.open("playlists"); FakeYouTube.hold("browse VLOWN"); try await ytms.open("VLOWN"); try await shot("reading")
+                try await echium.open("playlists"); FakeYouTube.hold("browse VLOWN"); try await echium.open("VLOWN"); try await shot("reading")
                 FakeYouTube.hold(nil)
                 return
             }
             if ProcessInfo.processInfo.environment["ROWS"] != nil {
-                try await ytms.open("liked"); try await shot("liked")
-                try await ytms.open("MPREb_1"); try await shot("album")
-                try await ytms.ask(["upNext": true, "page": "liked"])
+                try await echium.open("liked"); try await shot("liked")
+                try await echium.open("MPREb_1"); try await shot("album")
+                try await echium.ask(["upNext": true, "page": "liked"])
                 w.setFrame(NSRect(x: 100, y: 100, width: 880, height: 600), display: true); try await shot("tight")
                 return
             }
-            try await ytms.open("home"); try await shot("home")
+            try await echium.open("home"); try await shot("home")
             if ProcessInfo.processInfo.environment["SIZE"] != nil { return }
-            try await ytms.ask(["upNext": true]); try await shot("upnext")
+            try await echium.ask(["upNext": true]); try await shot("upnext")
             w.appearance = NSAppearance(named: .darkAqua); try await shot("dark")
             UserDefaults.standard.set(false, forKey: "liquidGlass"); try await shot("solid")
             UserDefaults.standard.set(true, forKey: "liquidGlass"); w.appearance = nil
