@@ -17,6 +17,8 @@ struct Sidebar: View {
     @Environment(Account.self) private var account
     @AppStorage("playerStyle") private var style = PlayerStyle.toolbar
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
+    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
+    @Environment(Downloads.self) private var downloads
     @Environment(Player.self) private var player
     @State private var signingIn = false
     /// The Playlists heading's +: the New Playlist sheet, for an empty one.
@@ -41,30 +43,24 @@ struct Sidebar: View {
                 // the list kept moving away, at 50% CPU.
                 VStack(alignment: .leading, spacing: 2) {
                     row(.search, Text("Search"), "magnifyingglass", action: openSearch)
-                    row(.home, "Home", "house")
-                    row(.explore, "Explore", "safari")
+                    row(.home, Text("Home"), "house")
+                    if hidden[shows: .explore] { row(for: .explore) }
                     if account.isSignedIn || account.isSigningBackIn {
-                        heading("Library")
-                        row(.allSongs, "Songs", "music.note")
-                        row(.liked, "Liked Songs", "hand.thumbsup")
-                        row(.albums, "Albums", "opticaldisc")
-                        row(.artists, "Artists", "person")
-                        row(.podcasts, "Podcasts", "mic")
-                        row(.history, "History", "clock")
-                        row(.downloads, "Downloads", "arrow.down.to.line")
-                            .overlay(alignment: .trailing) {
-                                SidebarDownloadsProgress { selection = .downloads }
-                                    .padding(.trailing, 8)
-                            }
-                        PlaylistsHeading(showsPlaylists: $showsPlaylists, newPlaylist: newPlaylist)
-                        if showsPlaylists { playlists }
+                        library(hidden.shown(of: SidebarEntry.library))
+                        if hidden[shows: .allPlaylists] || hidden[shows: .playlists] {
+                            PlaylistsHeading(showsPlaylists: $showsPlaylists, newPlaylist: newPlaylist)
+                            if showsPlaylists { playlists }
+                        }
                     } else {
+                        // Downloading works without an account, so what's downloaded is here without one.
+                        if !downloads.index.items.isEmpty { library(hidden.shown(of: [.downloads])) }
                         signInOffer.padding(.top, 14)
                     }
                 }
             }
             .scrollIndicators(.never)
             .scrollBounceBehavior(.basedOnSize)
+            .contextMenu { SidebarEntryMenu() }   // rows have their own; also when there's hardly a row left
             if style == .sidebar { SidebarPlayerCard(cover: cover, showsUpNext: $showsUpNext) }
         }
         .padding(.horizontal, 10)
@@ -88,8 +84,24 @@ struct Sidebar: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    /// The Library section, without its heading when nothing in it shows.
+    @ViewBuilder private func library(_ entries: [SidebarEntry]) -> some View {
+        if !entries.isEmpty { heading("Library") }
+        ForEach(entries) { entry in
+            row(for: entry).overlay(alignment: .trailing) {
+                if entry == .downloads {
+                    SidebarDownloadsProgress { selection = .downloads }.padding(.trailing, 8)
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var playlists: some View {
-        row(.playlists, "All Playlists", "square.grid.2x2")
+        if hidden[shows: .allPlaylists] { row(for: .allPlaylists) }
+        if hidden[shows: .playlists] { eachPlaylist }
+    }
+
+    @ViewBuilder private var eachPlaylist: some View {
         if account.playlists.isEmpty, account.isLoadingLibrary || account.isSigningBackIn {
             PlaylistRowsLoading()
         }
@@ -110,8 +122,11 @@ struct Sidebar: View {
         }
     }
 
-    private func row(_ item: SidebarItem, _ title: LocalizedStringKey, _ icon: String) -> some View {
-        row(item, Text(title), icon)
+    /// A row that can be hidden.
+    @ViewBuilder private func row(for entry: SidebarEntry) -> some View {
+        if let page = entry.page {
+            row(page, Text(entry.title), entry.icon).contextMenu { SidebarEntryMenu(entry: entry) }
+        }
     }
 
     /// A page's row; a playlist's, whose name isn't ours to localise, comes as `Text(verbatim:)`.

@@ -23,6 +23,25 @@ struct SettingsTests {
         #expect(SidebarItem.atLaunch(defaults) == .home)
     }
 
+    /// Hidden from the sidebar: nothing at first, then saved by name; a name from a newer version stays as it was.
+    @Test func hiddenSidebarEntriesRoundTrip() {
+        var hidden = HiddenSidebarEntries()
+        #expect(hidden.shown(of: SidebarEntry.allCases) == SidebarEntry.allCases)
+        hidden[shows: .podcasts] = false
+        hidden[shows: .albums] = false
+        hidden[shows: .albums] = false
+        #expect(hidden.rawValue == "podcasts,albums")
+        #expect(HiddenSidebarEntries(rawValue: hidden.rawValue) == hidden)
+
+        var newer = HiddenSidebarEntries(rawValue: "audiobooks,podcasts,,radio")
+        #expect(newer.shown(of: SidebarEntry.allCases) == SidebarEntry.allCases.filter { $0 != .podcasts })
+        newer[shows: .podcasts] = true
+        #expect(newer.rawValue == "audiobooks,radio")
+        // What's saved, by name: a case renamed would show what was hidden.
+        #expect(SidebarEntry.allCases.map(\.rawValue) == ["explore", "songs", "liked", "albums", "artists", "podcasts",
+                                                          "history", "downloads", "allPlaylists", "playlists"])
+    }
+
     /// System follows the Mac's accent, except Multicolor, where Echium uses its own violet.
     @Test func multicolorMeansViolet() {
         #expect(AccentChoice.system.tint(macIsMulticolor: true) == AccentChoice.violet.color)

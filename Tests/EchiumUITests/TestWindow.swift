@@ -23,6 +23,9 @@ import Testing
     let window: NSWindow
     let account: Account
     let player: Player
+    /// Nothing downloaded: a test that needs some puts it in.
+    let downloads: Downloads
+    private let downloadsFile = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
     private let savedSettings: [String: Any]
     private static let settings = ProcessInfo.processInfo.processName
 
@@ -62,9 +65,9 @@ import Testing
         window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .resizable],
                           backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        let downloads = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
+        downloads = Downloads(indexURL: downloadsFile)
         let host = NSHostingView(rootView: RootView().environment(player).environment(account)
-            .environment(Downloads(indexURL: downloads))
+            .environment(downloads)
             .tint(AccentChoice.standard.tint)
             .transaction {
                 if !animates { ($0.animation, $0.disablesAnimations) = (nil, true) }
@@ -94,6 +97,20 @@ import Testing
     /// What the dev harness's `ui` tool does: `upNext`, `nowPlaying`, `query`.
     func ask(_ what: [String: Any]) async throws {
         NotificationCenter.default.post(name: .devUI, object: nil, userInfo: what)
+        try await settle()
+    }
+
+    /// Songs downloaded earlier, read as at launch. Once a window.
+    func hasDownloaded(_ titles: [String]) async throws {
+        var index = DownloadIndex()
+        for title in titles {
+            let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
+            try Data("song".utf8).write(to: file)
+            index.songs[title] = DownloadedSong(videoID: title, title: title, artist: "Artist", file: file, size: 4)
+            index.items.append(DownloadItem(id: title, kind: .song, title: title, subtitle: "Artist", videoIDs: [title]))
+        }
+        try JSONEncoder().encode(index).write(to: downloadsFile)
+        await downloads.load()
         try await settle()
     }
 

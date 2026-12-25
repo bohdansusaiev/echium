@@ -45,6 +45,7 @@ struct AppearancePane: View {
                     Text("The color of buttons and switches. System uses the one from your Mac’s settings.")
                 }
             }
+            SidebarSettingsSection()
             Section("Motion") {
                 if offersGlass { Toggle("Liquid Glass", isOn: $liquidGlass) }
                 Toggle(isOn: $livingArtwork) {

@@ -17,7 +17,7 @@ struct SettingsView: View {
             Tab("Playback", systemImage: "play.circle", value: .playback) { PlaybackPane() }
             Tab("Account", systemImage: "person.crop.circle", value: .account) { AccountPane() }
         }
-        // Tall enough for General and Appearance not to scroll (the title bar and tabs add 88).
+        // Tall enough for General not to scroll, and for Appearance down to Sidebar (the title bar and tabs add 88).
         .frame(width: 620, height: 600)
         // The window's first focus, and again on each pane: with keyboard navigation on, the first
         // control (Appearance's Toolbar tile) took it, and its ring read as a second selection.
