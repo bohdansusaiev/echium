@@ -26,6 +26,6 @@
     <!-- The public key releases are signed with (scripts/release-key.swift). Empty, there are no updates: package.sh leaves
          the updater out, and an updater without a key refuses everything. -->
     <key>EchiumReleaseKey</key>
-    <string></string>
+    <string>MCzqqUx9eltUs/uZ3h8NBKNmlsUt7O5Iil0tU+QMvFU=</string>
 </dict>
 </plist>
