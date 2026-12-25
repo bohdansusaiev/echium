@@ -3,7 +3,7 @@
 # Builds a release Fonola.app bundle (Dock identity, bundle id io.github.bohdansusaiev.echium) into dist/.
 # Usage: scripts/package.sh [--debug | --e2e] [--intel] [--open]
 #   --debug  a debug build instead, dist/fonola-dev.app (io.github.bohdansusaiev.echium.dev), with the dev harness MCP
-#            server on 127.0.0.1:47811 (see .mcp.json)
+#            server on 127.0.0.1:47811
 #   --e2e    the debug build scripts/e2e.sh tests, dist/fonola-e2e.app (io.github.bohdansusaiev.echium.e2e): it only opens for them
 #   --intel  the app for Intel Macs (x86_64) instead of Apple silicon; runs here under Rosetta. Releases
 #            ship one app for each (release.yml), not one universal app twice the size.

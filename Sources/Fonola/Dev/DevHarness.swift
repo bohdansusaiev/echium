@@ -31,8 +31,8 @@ extension ResolvedStream {
 #if DEBUG
 import Network
 
-/// Debug builds only: an MCP server on 127.0.0.1 that lets Claude Code look at and drive the
-/// running app (`.mcp.json` registers it as `fonola-dev`). Streamable HTTP with plain JSON answers.
+/// Debug builds only: an MCP server on 127.0.0.1 that lets a development tool look at and drive the
+/// running app. Streamable HTTP with plain JSON answers.
 @MainActor
 final class DevHarness {
     static let port: NWEndpoint.Port = E2E.isOn ? 47812 : 47811
