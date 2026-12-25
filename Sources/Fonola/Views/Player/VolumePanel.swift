@@ -3,7 +3,7 @@ import SwiftUI
 /// The volume's slider, open or not, and where its button is: the button is in one of the players, the slider over the
 /// whole window, as inside the player's own glass it would be cut off.
 @MainActor @Observable final class VolumePanel {
-    static let space = "volume"
+    nonisolated static let space = "volume"
     var isOpen = false
     var button = CGRect.zero
     /// Whether it grows up out of the button (the floating bar, the sidebar's card) or down (the toolbar).

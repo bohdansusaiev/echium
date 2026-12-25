@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a bar's line and its color share: where a drag on the line would land, and where the line is.
 @MainActor @Observable final class BarScrub {
-    static let space = "playerBar"
+    nonisolated static let space = "playerBar"
     /// In seconds; nil while no drag is on.
     var dragTo: Double?
     /// The line's left and right end in the bar.
