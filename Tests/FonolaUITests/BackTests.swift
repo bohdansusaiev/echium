@@ -5,10 +5,18 @@ import Testing
 
 /// Pages been to before: there at once, and where they were left.
 extension WindowTests {
-    @Test(arguments: ["liked", "albums", "MPREb_1", "UC1", "search"])
+    nonisolated private static let pagesLeft: [String] = {
+        let pages = ["liked", "albums", "MPREb_1", "UC1", "search"]
+        // Home's lazy stack guesses the heights it hasn't shown before macOS 27.
+        if #available(macOS 27, *) { return pages + ["home"] }
+        return pages
+    }()
+
+    @Test(arguments: pagesLeft)
     func backIsAtOnceAndWhereItWas(page: String) async throws {
         var library = Self.library(of: 300)
         library.pageSize = 50
+        library.moreHome = 12   // enough to scroll, and nothing more to ask for
         try await TestWindow.with(library, size: NSSize(width: 900, height: 330)) { fonola in
             try await fonola.open(page)
             let view = try #require(fonola.page)
@@ -28,6 +36,30 @@ extension WindowTests {
             try await fonola.open("downloads")
             try await fonola.open(page)
             #expect(abs(try #require(fonola.page).contentView.bounds.minY - top) < 2)
+        }
+    }
+
+    /// Home builds its shelves one after another, but not on the way Back: its top would show for a moment.
+    @Test(.enabled(if: pagesLeft.contains("home"))) func backToHomeShowsNothingElseFirst() async throws {
+        var library = Self.small
+        library.moreHome = 12
+        try await TestWindow.with(library) { fonola in
+            try await fonola.open("home")
+            let view = try #require(fonola.page)
+            try await fonola.scroll(view, to: 0.6)
+            let left = view.contentView.bounds.minY
+            try await fonola.open("downloads")
+            try await fonola.elements.control("Back").press()
+            var seen: [CGFloat] = []
+            for _ in 0..<15 {
+                fonola.window.layoutIfNeeded()
+                if let page = fonola.page, page.documentView?.frame.height ?? 0 > 0 {
+                    seen.append(page.contentView.bounds.minY)
+                }
+                try await Task.sleep(for: .milliseconds(4))
+            }
+            // The first is from before the page has a height to scroll in.
+            #expect(seen.dropFirst().allSatisfy { abs($0 - left) < 2 }, "left at \(left), then \(seen)")
         }
     }
 

@@ -13,6 +13,10 @@ struct HomeView: View {
     @Environment(Account.self) private var account
     /// Cards across, from the width: six in a 1280-pt window (988 pt of page).
     @State private var columns = 6
+    /// How many shelves are built so far: one with the page, then the next, each in a turn of its own. All those on
+    /// screen at once kept the main thread for three to five frames.
+    @State private var built = 1
+    @Environment(\.pagePlace) private var place
 
     /// Opens on `feed`, the last one read, if there is one.
     init(owner: HomeFeed.Owner, feed: HomeFeed?) {
@@ -35,7 +39,7 @@ struct HomeView: View {
                               columns: columns, cardsOnly: true, startsRadio: true)
                     if shelves.isEmpty { feedStatus.frame(maxWidth: .infinity).padding(.top, 40) }
                 }
-                ForEach(shelves) { shelf in
+                ForEach(builtShelves) { shelf in
                     let first = recent.isEmpty && shelf.id == shelves.first?.id
                     ShelfView(shelf: shelf, eyebrow: first ? greeting : nil, columns: columns, startsRadio: true)
                         .task(id: isReady) { if shelf.id == shelves.last?.id { await loadMore() } }
@@ -49,7 +53,27 @@ struct HomeView: View {
             if recent.isEmpty, shelves.isEmpty { feedStatus }   // with Recently played up, it goes under it
         }
         .navigationTitle(chip?.title ?? "Home")
+        .onAppear { if isComingBack { built = .max } }
+        .task(id: shelves.isEmpty) { await buildShelves() }
         .task(id: [chip, isReady] as [AnyHashable]) { await load() }
+    }
+
+    /// Back, to somewhere down the page: it takes the whole page at once to be where it was.
+    private var isComingBack: Bool { place?.goal != nil }
+
+    /// Recently played counts as the first.
+    private var builtShelves: ArraySlice<Shelf> {
+        shelves.prefix(isComingBack ? .max : built - (recent.isEmpty ? 0 : 1))
+    }
+
+    private func buildShelves() async {
+        guard !shelves.isEmpty else { return built = 1 }
+        // No window shows more than these; the lazy stack leaves the rest until they're scrolled to.
+        while built < 6 {
+            do { try await Task.sleep(for: .milliseconds(8)) } catch { return }
+            built += 1
+        }
+        built = .max
     }
 
     private var recent: [ShelfItem] { chip == nil ? player.recent.items : [] }
