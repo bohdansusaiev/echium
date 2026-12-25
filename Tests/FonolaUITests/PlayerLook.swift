@@ -50,7 +50,7 @@ extension WindowTests {
     }
 
     /// Windows look as the one in use does, though they're behind the others: macOS greys the controls in the rest.
-    private func looksActive() {
+    func looksActive() {
         for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasActiveAppearance"] {
             if let method = class_getInstanceMethod(NSWindow.self, NSSelectorFromString(name)) {
                 let yes: @convention(block) (AnyObject) -> Bool = { _ in true }

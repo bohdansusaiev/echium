@@ -1,8 +1,8 @@
 import SwiftUI
 import YTMKit
 
-/// A channel's head (a label's, a podcaster's, a YouTuber's), as in the design: its banner as it is across the top,
-/// fading into the page, its round picture over the banner's lower edge, then "Channel", its name and subscribers,
+/// A channel's head (a label's, a podcaster's, a YouTuber's), as in the design: its banner as it is, out to the page's
+/// edges and fading into it, its round picture over the banner's lower edge, then "Channel", its name and subscribers,
 /// Subscribe and ⋯. No Play or Shuffle: a channel has no songs list.
 struct ChannelHero: View {
     let artist: ArtistPage
@@ -13,13 +13,16 @@ struct ChannelHero: View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear
                 .frame(height: 210)
-                .overlay { ArtworkView(url: artist.banner.url(atLeast: 1400)) }
-                .clipped()
-                .mask {
-                    LinearGradient(stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
+                .heroPicture {
+                    Color.clear
+                        .overlay { ArtworkView(url: artist.banner.url(atLeast: 1400)) }
+                        .clipped()
+                        .mask {
+                            LinearGradient(stops: [.init(color: .black, location: 0.5),
+                                                   .init(color: .clear, location: 1)],
+                                           startPoint: .top, endPoint: .bottom)
+                        }
                 }
-                .accessibilityHidden(true)
             HStack(alignment: .bottom, spacing: 18) {
                 ArtworkView(url: artist.portrait.url(atLeast: 300))
                     .frame(width: 104, height: 104)
@@ -55,6 +58,5 @@ struct ChannelHero: View {
             .padding(.horizontal, 24)
             .padding(.top, -46)
         }
-        .clipShape(.rect(cornerRadius: 22))
     }
 }

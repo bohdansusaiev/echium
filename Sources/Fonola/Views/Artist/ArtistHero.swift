@@ -1,8 +1,8 @@
 import SwiftUI
 import YTMKit
 
-/// The head of an artist's page: their round picture and name over a blur of their banner that
-/// fades into the page; their audience and subscribers, the start of their bio with More for all of
+/// The head of an artist's page: their round picture and name over a blur of their banner, out to
+/// the page's edges and fading into it; their audience and subscribers, the start of their bio with More for all of
 /// it; Play and Shuffle for every song of theirs, their Radio, Subscribe, and ⋯ to share their page.
 struct ArtistHero: View {
     let artist: ArtistPage
@@ -63,11 +63,12 @@ struct ArtistHero: View {
         }
         .padding(EdgeInsets(top: 0, leading: 24, bottom: 22, trailing: 24))
         .frame(maxWidth: .infinity, minHeight: 300, alignment: .bottomLeading)
-        .background {
+        .heroPicture {
             Color.clear
                 .overlay { ArtworkView(url: artist.banner.url(atLeast: 1000)) }
-                .scaleEffect(1.4)
+                .scaleEffect(1.2)
                 .blur(radius: 30)
+                .clipped()
                 .saturation(1.3)
                 .brightness(colorScheme == .dark ? -0.3 : 0)
                 // The text on it is dark in the light theme, and a banner is often nearly black.
@@ -78,9 +79,7 @@ struct ArtistHero: View {
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .drawingGroup()
-                .accessibilityHidden(true)
         }
-        .clipShape(.rect(cornerRadius: 22))
     }
 
     /// "1.39M monthly audience · 113K subscribers", from whichever of the two YouTube Music gives.

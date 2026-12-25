@@ -80,7 +80,7 @@ final class FakeYouTube: URLProtocol, @unchecked Sendable {
 
     /// Status, content type and body for a request, whoever asks: this protocol, or a server of the E2E tests'.
     static func answer(_ url: URL, body sent: Data) -> (status: Int, type: String, body: Data) {
-        if ["googleusercontent.com", "ytimg.com", "ggpht.com"].contains(where: { url.host?.hasSuffix($0) == true }) { return (200, "image/png", covers.withLock { $0[url.lastPathComponent] } ?? cover) }
+        if ["googleusercontent.com", "ytimg.com", "ggpht.com"].contains(where: { url.host?.hasSuffix($0) == true }) { return (200, "image/png", covers.withLock { $0[url.lastPathComponent] ?? $0["any"] } ?? cover) }
         if url.path.isEmpty || url.path == "/" {
             return (200, "text/html", Data(#"{"VISITOR_DATA":"tests","INNERTUBE_CLIENT_VERSION":"1.0"}"#.utf8))
         }
@@ -199,6 +199,10 @@ extension FakeYouTube {
         case "VLOWN": return recorded("own_playlist")
         case _ where id.hasPrefix("VL"): return recorded("playlist_page")
         case _ where id.hasPrefix("MPREb_"): return recorded("album")
+        case "UCchannel":   // a channel's page differs from an artist's by its header
+            guard var page = recorded("artist"), let header = page["header"] as? Object else { return nil }
+            page["header"] = ["musicVisualHeaderRenderer": header["musicImmersiveHeaderRenderer"] ?? [:]]
+            return page
         case _ where id.hasPrefix("UC"): return recorded("artist")
         default: return nil
         }

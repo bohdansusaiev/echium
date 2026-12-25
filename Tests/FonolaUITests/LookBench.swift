@@ -46,6 +46,27 @@ extension WindowTests {
                 }
                 return
             }
+            if ProcessInfo.processInfo.environment["HEROES"] != nil {
+                looksActive()
+                let banner = NSImage(size: NSSize(width: 1000, height: 420), flipped: false) { rect in
+                    NSGradient(colors: [.systemTeal, .systemPurple, .systemOrange, .systemPink])?.draw(in: rect, angle: -20)
+                    return true
+                }.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+                FakeYouTube.covers.withLock { $0["any"] = NSBitmapImageRep(cgImage: banner).representation(using: .png, properties: [:])! }
+                for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                    w.appearance = NSAppearance(named: look)
+                    try await fonola.open("UCchannel"); try await shot("\(mode)-channel")
+                    try await fonola.open("UC1"); try await shot("\(mode)-artist")
+                    try await fonola.ask(["upNext": true]); try await shot("\(mode)-artist-next")
+                    try await fonola.ask(["upNext": false])
+                    let clip = fonola.page!.contentView
+                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: clip.bounds.minY - 90)); try await shot("\(mode)-pulled")
+                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 140)); try await shot("\(mode)-scrolled")
+                    try await fonola.open("explore"); try await shot("\(mode)-explore")
+                    try await fonola.open("search"); try await shot("\(mode)-search")
+                }
+                return
+            }
             if ProcessInfo.processInfo.environment["PODCASTS"] != nil {
                 for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                     w.appearance = NSAppearance(named: look)
