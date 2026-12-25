@@ -2,7 +2,8 @@
 # Everything `swift test` runs, in processes side by side: under half a minute after the build.
 #   ./scripts/test.sh              all tests, as often as CI runs them
 #   ./scripts/test.sh --changed    only what the files changed since main can break, without the slowest window tests:
-#                                  about ten seconds, for while you work. It says what it leaves out
+#                                  for while you work. It says what it leaves out
+#   ./scripts/test.sh --changed HEAD   the same, for what isn't committed yet (or since any commit)
 #   ./scripts/test.sh --fuzz 200   all tests, then the pages' fuzz test 200 rounds
 #   … --scratch-path ../build      with a build folder of its own, as `swift build` takes it
 # Each process gets a home and settings of its own: a home alone doesn't part their settings, which macOS otherwise keeps
@@ -11,10 +12,10 @@ set -u
 unsetopt bg_nice   # zsh puts what it starts with & behind everything else on the Mac
 zmodload zsh/datetime
 cd "${0:a:h:h}"
-BUILD=() CHANGED="" ROUNDS=""
+BUILD=() CHANGED="" SINCE="" ROUNDS=""
 while (( $# )); do
     case $1 in
-        --changed) CHANGED=yes ;;
+        --changed) CHANGED=yes; [[ -n ${2:-} && $2 != -* ]] && { SINCE=$2; shift } ;;
         --fuzz) ROUNDS=200; [[ ${2:-} == <-> ]] && { ROUNDS=$2; shift } ;;
         --scratch-path) BUILD=(--scratch-path "${2:?--scratch-path needs a folder}"); shift ;;
         *) print -u2 "unknown option $1"; exit 2 ;;
@@ -25,44 +26,46 @@ done
 
 # MARK: What to run
 
-KIT=yes APP=yes WINDOWS=yes SLOW=""   # SLOW: the window tests to leave out
+KIT=yes PLAYER=yes APP=yes WINDOWS=yes SLOW=""   # SLOW: the window tests to leave out
 # Half of the window tests' time, on every page whatever changed.
 SLOWEST='(fuzzPages|noPageIsShorterWithAScrollBar|aBigLibraryOpensLikeASmallOne)'
 if [[ -n $CHANGED ]]; then
     # Committed or not, and new files too. A file that moved counts at both its places.
     main=""
-    for name in main echium/main origin/main; do
+    for name in ${=SINCE:-main echium/main origin/main}; do
         [[ -z $main ]] && main=$(git rev-parse -q --verify "$name^{commit}")
     done
     if base=$(git merge-base HEAD "$main" 2>/dev/null) && changed=$(git diff --name-only --no-renames "$base") &&
         new=$(git ls-files --others --exclude-standard); then
         files=(${(f)changed} ${(f)new})
-        print "Changed since main (${base[1,7]}): $#files files"
+        print "Changed since ${SINCE:-main} (${base[1,7]}): $#files files"
     else
-        print "No main to compare with: everything runs."; CHANGED=""
+        print "No ${SINCE:-main} to compare with: everything runs."; CHANGED=""
     fi
 fi
 if [[ -n $CHANGED ]]; then
-    KIT="" APP="" WINDOWS="" SLOW=$SLOWEST
+    KIT="" PLAYER="" APP="" WINDOWS="" SLOW=$SLOWEST
     for file in $files; do
         case $file in
             # Nothing in the tests reads these.
             *.md|docs/*|Assets/*|Packaging/*|.github/*|LICENSE|.gitignore|.swiftlint.yml|scripts/*) ;;
             # No test has them: that they compile is all there is to know. The packaged app's have scripts/e2e.sh.
             Sources/EchiumMain/*|Sources/EchiumWidgets/*|Sources/EchiumUpdater/*|Tests/EchiumE2ETests/*) ;;
-            Sources/Echium/*|Sources/WidgetShared/*|Sources/UpdaterKit/*) APP=yes WINDOWS=yes ;;
+            Sources/Echium/Views/*) APP=yes WINDOWS=yes ;;   # the player knows no view
+            Sources/Echium/*|Sources/WidgetShared/*|Sources/UpdaterKit/*) PLAYER=yes APP=yes WINDOWS=yes ;;
             Tests/YTMKitTests/*.swift) KIT=yes ;;
-            Tests/EchiumTests/*) APP=yes ;;
+            Tests/EchiumTests/*) PLAYER=yes APP=yes ;;
             Tests/EchiumUITests/PageFuzzTests.swift|Tests/EchiumUITests/CostTests.swift|\
             Tests/EchiumUITests/TestWindow.swift) WINDOWS=yes SLOW="" ;;
             Tests/EchiumUITests/*) WINDOWS=yes ;;
             # YTMKit, which all of it is built on, the tests' own support and recorded answers, Package.swift, and
             # whatever isn't in this list yet.
-            *) print "$file can change anything: everything runs."; KIT=yes APP=yes WINDOWS=yes SLOW=""; break ;;
+            *) print "$file can change anything: everything runs."; KIT=yes PLAYER=yes APP=yes WINDOWS=yes SLOW=""; break ;;
         esac
     done
     [[ -z $KIT ]] && print "– skipped: YTMKitTests, nothing they use has changed"
-    [[ -z $APP ]] && print "– skipped: EchiumTests, nothing they use has changed"
+    if [[ -z $APP ]]; then print "– skipped: EchiumTests, nothing they use has changed"
+    elif [[ -z $PLAYER ]]; then print "– skipped: the player's tests, only views have changed"; fi
     if [[ -z $WINDOWS ]]; then print "– skipped: EchiumUITests, nothing they use has changed"
     elif [[ -n $SLOW ]]; then print "– skipped: the slowest window tests, ${${SLOW//[()]/}//|/, }. Run them all before a PR"; fi
 fi
@@ -70,7 +73,7 @@ fi
 # MARK: Running it
 
 swift build --build-tests $BUILD || exit 1
-[[ -z $KIT$APP$WINDOWS ]] && { print "✔ It builds, and no test covers what changed."; exit 0 }
+[[ -z $KIT$PLAYER$APP$WINDOWS ]] && { print "✔ It builds, and no test covers what changed."; exit 0 }
 START=$EPOCHREALTIME
 LOGS=$(mktemp -d); trap 'rm -rf "$LOGS"' EXIT
 
@@ -126,7 +129,7 @@ windows() {   # tests to run, tests to leave out
 
 [[ -n $WINDOWS ]] && windows "" "$SLOW" &
 # The player's first, before the others that use every core. All of these are done before the window tests are.
-[[ -n $APP ]] && part player EchiumTests Player ""
+[[ -n $PLAYER ]] && part player EchiumTests Player ""
 [[ -n $APP ]] && part app EchiumTests "" '^EchiumTests\.Player' &
 [[ -n $KIT ]] && part YTMKit YTMKitTests "" "" &
 wait
