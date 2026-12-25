@@ -8,9 +8,7 @@ import Testing
 struct SavedSessionsTests {
     /// A Keychain that wouldn't delete a session was taken at its word, and the session stayed there for good.
     @Test func aSessionThatCouldntBeDeletedIsAtTheNextLaunch() async throws {
-        let name = "echium-tests-\(UUID().uuidString)", settings = try #require(UserDefaults(suiteName: name))
-        defer { settings.removePersistentDomain(forName: name) }
-        let keychain = Pretend(["a": "one"])
+        let settings = MemoryDefaults(), keychain = Pretend(["a": "one"])
         keychain.isLocked.withLock { $0 = true }
         let first = keychain.sessions(settings)
         first.forget("a")

@@ -6,9 +6,7 @@ import Testing
 /// The folder downloads go to, and macOS's permission for it, kept from launch to launch.
 struct DownloadFolderTests {
     @Test func aPickedFolderIsUnlockedAtTheNextLaunch() throws {
-        let suite = "echium-folder-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = MemoryDefaults()
         #expect(DownloadFolder.unlock(in: defaults) == nil)   // none picked: Music/Echium needs no permission
         let folder = URL.temporaryDirectory.appending(path: "echium-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

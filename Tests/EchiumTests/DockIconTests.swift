@@ -4,8 +4,8 @@ import Testing
 
 /// The Dock icon while a song plays: the still one unless the moving one is picked.
 struct DockIconTests {
-    @Test func theNoteMovesOnlyWhenPicked() throws {
-        let defaults = try #require(UserDefaults(suiteName: "echium-tests-\(UUID())"))
+    @Test func theNoteMovesOnlyWhenPicked() {
+        let defaults = MemoryDefaults()
         #expect(PlayingIcon.chosen(in: defaults) == .still)
         for icon in PlayingIcon.allCases {
             defaults.set(icon.rawValue, forKey: PlayingIcon.key)
@@ -29,8 +29,8 @@ struct DockIconTests {
         #expect(PlayingIcon(rawValue: "stillBars") == .still)
     }
 
-    @Test func followsTheDocksLightAndDarkIcons() throws {
-        let defaults = try #require(UserDefaults(suiteName: "echium-tests-\(UUID())"))
+    @Test func followsTheDocksLightAndDarkIcons() {
+        let defaults = MemoryDefaults()
         for (style, interface, isDark) in [
             ("RegularLight", "Dark", false), ("RegularDark", "Light", true), ("TintedDark", "Light", true),
             ("RegularAutomatic", "Dark", true), ("RegularAutomatic", "Light", false), ("", "Dark", false)

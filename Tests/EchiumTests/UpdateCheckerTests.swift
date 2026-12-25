@@ -13,16 +13,9 @@ struct UpdateCheckerTests {
     /// Restarts asked for; the real one would quit the runner.
     final class Restarts { var count = 0 }
 
-    private static func freshDefaults() -> UserDefaults {
-        let name = "echium-tests-\(UUID())"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     private static func checker(
         current: String? = "0.1.0", latest: String? = "0.2.0", offline: Bool = false,
-        defaults: UserDefaults = freshDefaults(), banners: Banners = Banners(),
+        defaults: UserDefaults = MemoryDefaults(), banners: Banners = Banners(),
         installer: @escaping @Sendable (AppRelease) async throws -> Void = { _ in throw URLError(.cancelled) },
         restarts: Restarts = Restarts()
     ) -> UpdateChecker {
@@ -70,7 +63,7 @@ struct UpdateCheckerTests {
     }
 
     @Test func theNotificationIsOncePerVersionAcrossLaunches() async {
-        let defaults = Self.freshDefaults()
+        let defaults = MemoryDefaults()
         let banners = Banners()
         await Self.checker(defaults: defaults, banners: banners).check()
         await Self.checker(defaults: defaults, banners: banners).check()   // relaunched
@@ -80,7 +73,7 @@ struct UpdateCheckerTests {
     }
 
     @Test func seenClearsTheDotKeepsTheOfferAndIsRemembered() async {
-        let defaults = Self.freshDefaults()
+        let defaults = MemoryDefaults()
         let checker = Self.checker(defaults: defaults)
         await checker.check()
         checker.markSeen()
@@ -98,7 +91,7 @@ struct UpdateCheckerTests {
     }
 
     @Test func aCheckTheUserAskedForIsSeenAndNeverNotified() async {
-        let defaults = Self.freshDefaults()
+        let defaults = MemoryDefaults()
         let banners = Banners()
         let checker = Self.checker(defaults: defaults, banners: banners)
         await checker.check(userAsked: true)
