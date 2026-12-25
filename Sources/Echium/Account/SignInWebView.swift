@@ -79,7 +79,7 @@ struct SignInWebView: NSViewRepresentable {
         func webView(_ web: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { failed(error) }
 
         func webViewWebContentProcessDidTerminate(_ web: WKWebView) {
-            onFail("The page stopped working. Click Cancel, then sign in again.")
+            onFail("The page stopped working. Click Back, then try again.")
         }
 
         private func failed(_ error: any Error) {
@@ -87,8 +87,8 @@ struct SignInWebView: NSViewRepresentable {
             let code = (error as? URLError)?.code, webKit = error as NSError
             guard code != .cancelled, !(webKit.domain == "WebKitErrorDomain" && webKit.code == 102) else { return }
             onFail(code == .notConnectedToInternet
-                ? "You’re not connected to the internet. Connect, click Cancel, then sign in again."
-                : "The page didn’t load. Check your connection, click Cancel, then sign in again.")
+                ? "You’re not connected to the internet. Connect, click Back, then try again."
+                : "The page didn’t load. Check your connection, click Back, then try again.")
         }
     }
 }

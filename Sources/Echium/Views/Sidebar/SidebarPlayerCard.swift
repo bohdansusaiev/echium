@@ -19,16 +19,8 @@ struct SidebarPlayerCard: View {
                 .buttonStyle(.plain)
                 .pointingHand()
                 .accessibilityLabel("Open Now Playing")
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(player.current?.title ?? "Nothing playing")
-                        .font(.body.weight(.semibold))
-                    Text(player.lastError ?? player.current?.artist ?? "")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .help(songHelp)   // a long title is cut short here
+                PlayingSongButton(artistFont: .subheadline, spacing: 1, fills: true)
+                    .help(songHelp)   // a long title is cut short here
                 HStack(spacing: 0) {
                     if player.isOnEpisode {
                         SpeedButton(size: 11)

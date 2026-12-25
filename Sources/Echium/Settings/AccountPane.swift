@@ -44,15 +44,11 @@ struct AccountPane: View {
             }
         }
         .formStyle(.grouped)
-        .sheet(isPresented: $signingIn) { SignInView(onSignedIn: finishSignIn) }
+        .sheet(isPresented: $signingIn) { SignInSheet() }
     }
 
-    /// As the toolbar's Sign In and Add Account… do: Google's page in a sheet, then the session it hands back.
+    /// As the toolbar's Sign In and Add Account… do.
     private func signIn() {
         signingIn = true
-    }
-
-    private func finishSignIn(cookies: String) {
-        Task { await account.signIn(cookies: cookies) }
     }
 }

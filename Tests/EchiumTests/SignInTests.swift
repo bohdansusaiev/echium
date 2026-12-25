@@ -21,6 +21,14 @@ import WebKit
         #expect(await signIn.cookies(in: web) == nil)
     }
 
+    /// Only Google's own pages are said to be Google's: a school's or company's sign-in isn't, nor a look-alike.
+    @Test func onlyGooglesPageIsCalledGoogles() {
+        #expect(SignInView.advice(for: "accounts.google.com").contains("Google’s page"))
+        for host in ["login.example.edu", "accounts.google.com.example.org", "notgoogle.com", nil] {
+            #expect(!SignInView.advice(for: host).contains("Google’s page"))
+        }
+    }
+
     /// WebKit gives an address that isn't a web page to whichever app it belongs to.
     @Test func aPageOpensNoOtherApp() async throws {
         let asked = Asked(), configuration = WKWebViewConfiguration()

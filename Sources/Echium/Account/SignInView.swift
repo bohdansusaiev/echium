@@ -2,10 +2,10 @@ import SwiftUI
 import WebKit
 
 /// Google sign-in, in a web view inside Echium. Once the page lands on music.youtube.com signed in,
-/// it hands back that site's cookies as one `Cookie` header.
+/// it hands back that site's cookies as one `Cookie` header. A page of `SignInSheet`.
 struct SignInView: View {
     let onSignedIn: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+    let onBack: () -> Void
     @State private var signIn = SignIn()
     /// Why the page didn't load.
     @State private var problem: String?
@@ -27,8 +27,13 @@ struct SignInView: View {
                 .font(.callout)
                 .lineLimit(1)
                 .truncationMode(.head)   // the end of an address says whose it is
+                .padding(.top, 9)
+            Text(Self.advice(for: page?.host()))
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
-                .padding(8)
+                .padding(.top, 1)
+                .padding(.bottom, 8)
             Divider()
             SignInWebView(start: Self.start, userAgent: Self.userAgent, onMake: { signIn.view = $0 },
                           onLoad: finishIfSignedIn, onShow: { (page, problem) = ($0, nil) },
@@ -36,22 +41,30 @@ struct SignInView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
             HStack {
-                Text(problem ?? "Echium keeps each account’s session in your Keychain, on this Mac only.")
+                Text(problem ?? "Echium doesn’t read or save your password.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Cancel", role: .cancel, action: close)
+                Button("Back", action: goBack)
                     .keyboardShortcut(.cancelAction)
+                    .buttonBorderShape(.capsule)
             }
             .padding(12)
         }
-        .frame(width: 480, height: 700)
+        .frame(height: 700)
         .onDisappear(perform: empty)   // closed some other way
     }
 
-    private func close() {
+    /// Whose page it is, under its address: Google's own, or where it sends a school's or company's people.
+    static func advice(for host: String?) -> String {
+        let isGoogles = host.map { $0 == "google.com" || $0.hasSuffix(".google.com") } ?? false
+        return isGoogles ? "This is Google’s page. Check the address before you type."
+            : "Check the address before you type."
+    }
+
+    private func goBack() {
         empty()
-        dismiss()
+        onBack()
     }
 
     private func empty() {
@@ -62,8 +75,8 @@ struct SignInView: View {
     private func finishIfSignedIn(_ web: WKWebView) {
         Task {
             guard let cookies = await signIn.cookies(in: web) else { return }
+            empty()
             onSignedIn(cookies)
-            close()
         }
     }
 }

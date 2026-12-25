@@ -8,7 +8,9 @@ struct AccountButton: View {
     @Environment(Account.self) private var account
     @Environment(\.openSettings) private var openSettings
     @AppStorage("settingsTab") private var settingsTab = SettingsView.Pane.general
-    @State private var signingIn = false
+    @AppStorage("welcomed") private var welcomed = false
+    /// The sign-in sheet, and the page it opens on.
+    @State private var signingIn: SignInStep?
     @State private var anchor = MenuAnchor()
 
     var body: some View {
@@ -25,24 +27,34 @@ struct AccountButton: View {
                 .accessibilityValue(account.info?.name ?? "")   // whom requests go as
                 .help("Accounts and Settings")
             } else {
-                Button("Sign In", systemImage: "person.crop.circle") { signingIn = true }
+                Button("Sign In", systemImage: "person.crop.circle") { signingIn = .before }
                     .help("Sign in with your Google account")
             }
         }
         .task(id: account.accounts) { await AvatarImages.load(for: account.accounts) }
-        .sheet(isPresented: $signingIn) {
-            SignInView { cookies in Task { await account.signIn(cookies: cookies) } }
+        .sheet(item: $signingIn) { SignInSheet($0) }
+        .onChange(of: account.hasRestored, initial: true, welcome)
+        .onChange(of: account.sessionEnded, initial: true) {
+            if account.sessionEnded, signingIn == nil { signingIn = .again }
         }
-        .alert("YouTube account", isPresented: $account.showsProblem, presenting: account.problem) { _ in
-            if !account.isSignedIn || account.sessionEnded { Button("Sign In…") { signingIn = true } }
+        .alert("YouTube account", isPresented: account.sessionEnded ? .constant(false) : $account.showsProblem,
+               presenting: account.problem) { _ in
+            if !account.isSignedIn { Button("Sign In…") { signingIn = .before } }
             Button("OK", role: .cancel) {}
         } message: { Text($0) }
+    }
+
+    /// Once, the first time Echium opens with nobody signed in.
+    private func welcome() {
+        guard account.hasRestored, !welcomed else { return }
+        welcomed = true
+        if account.accounts.isEmpty, !account.sessionEnded { signingIn = .welcome }
     }
 
     /// A real menu, under the button and flush with its right edge: SwiftUI's can't show a subtitle or a badge.
     private func showMenu() {
         guard let view = anchor.view else { return }
-        let menu = AccountMenu.make(account: account, add: { signingIn = true }, manage: {
+        let menu = AccountMenu.make(account: account, add: { signingIn = .before }, manage: {
             settingsTab = .account
             openSettings()
         }, settings: { openSettings() })

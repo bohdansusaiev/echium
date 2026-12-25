@@ -75,9 +75,7 @@ struct Sidebar: View {
         .confirmsDeletion(of: doomed, isPresented: $confirmingDelete) { gone in
             if selection == .collection(gone.browseID) { selection = .home }
         }
-        .sheet(isPresented: $signingIn) {
-            SignInView { cookies in Task { await account.signIn(cookies: cookies) } }
-        }
+        .sheet(isPresented: $signingIn) { SignInSheet() }
     }
 
     private func newPlaylist() { newPlaylistSheet?.wrappedValue = NewPlaylistRequest() }

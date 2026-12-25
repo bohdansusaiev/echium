@@ -45,12 +45,6 @@ struct CommentComposer: View {
         .overlay(alignment: .top) {
             Rectangle().fill(.white.opacity(0.14)).frame(height: 1).padding(.horizontal, 14)
         }
-        .sheet(isPresented: $signingIn) {
-            SignInView(onSignedIn: signIn)
-        }
-    }
-
-    private func signIn(cookies: String) {
-        Task { await account.signIn(cookies: cookies) }
+        .sheet(isPresented: $signingIn) { SignInSheet() }
     }
 }

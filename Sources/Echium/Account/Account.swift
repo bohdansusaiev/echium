@@ -23,8 +23,10 @@ final class Account {
     /// The account `identity` is, or is a channel of.
     var current: SavedAccount? { accounts.first { $0.id == identity?.account } }
     var problem: String?
-    /// The problem is a session that ended: its alert offers Sign In….
+    /// The problem is a session that ended: Please sign in again shows in place of the alert.
     private(set) var sessionEnded = false
+    /// Whose, when that's known.
+    private(set) var endedName = ""
     /// Liked Music, newest first; nil until it has loaded.
     private(set) var liked: [Track]?
     /// Which songs are liked, for every like button; changes at once, before YouTube answers.
@@ -191,12 +193,13 @@ final class Account {
         accounts.removeAll { twins.contains($0) }
     }
 
-    /// A session Google no longer knows: the account goes, and the alert says so and offers to sign in again.
+    /// A session Google no longer knows: the account goes, and the sign-in sheet says so and offers to sign in again.
     private func ended(_ saved: SavedAccount) async {
         guard accounts.contains(where: { $0.id == saved.id }) else { return }   // signed out of meanwhile
         await signOut(saved.id, forgetsRecents: false)   // it may be back in a minute
         problem = saved.name.isEmpty ? "Your YouTube session ended. Sign in again."
             : "Your YouTube session for \(saved.name) ended. Sign in again."
+        endedName = saved.name
         sessionEnded = true
     }
 
@@ -422,7 +425,7 @@ extension Account {
     func fail(_ what: String, _ error: any Error) {
         devLog("\(what) failed: \(error.localizedDescription)")
         problem = error.localizedDescription
-        if case YTMError.signedOut = error { sessionEnded = true }   // it says to sign in again: the alert offers it
+        if case YTMError.signedOut = error { (endedName, sessionEnded) = (info?.name ?? "", true) }
     }
 
     /// Whose Recently played shows: a hash of the account's handle (or name), so the database doesn't hold
@@ -493,23 +496,6 @@ extension Account {
             if !newValue {
                 problem = nil
                 sessionEnded = false
-            }
-        }
-    }
-}
-
-extension Account {
-    /// A library read at sign-in, tried again after `pause` and twice that: YouTube Music now and then answers one
-    /// with a 500, and nothing reads the playlists again this launch. Then the alert says why the sidebar is empty.
-    func retrying(_ what: String, pause: Duration = .seconds(2), _ read: () async throws -> Void) async {
-        for attempt in 1...3 {
-            do {
-                return try await read()
-            } catch {
-                if Task.isCancelled { return }
-                if attempt == 3 { return fail(what, error) }
-                devLog("\(what) failed, trying again: \(error.localizedDescription)")
-                try? await Task.sleep(for: pause * attempt)
             }
         }
     }
