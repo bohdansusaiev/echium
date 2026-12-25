@@ -311,11 +311,11 @@ struct RootView: View {
                 // A quick fade, while the cover flies between the bar and its place here.
                 ZStack(alignment: .bottom) {
                     NowPlayingView(cover: cover).ignoresSafeArea()
-                    PlaylistChangeBanner().padding(.bottom, 22)
+                    PlaylistChangeBanner().padding(.bottom, 22).modifier(FadesAroundCover())
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityAddTraits(.isModal)   // VoiceOver would still read the page it covers
-                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                .transition(.nowPlaying(reduceMotion: reduceMotion))
             }
         }
         .animation(.spring(duration: 0.4, bounce: 0.15), value: showsNowPlaying)

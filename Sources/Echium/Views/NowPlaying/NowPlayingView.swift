@@ -77,6 +77,7 @@ struct NowPlayingView: View {
         let art = player.current.flatMap { $0.isVideo ? $0.videoArtwork : $0.artworkURL?.artwork(size: 1200) }
         VStack(spacing: 0) {
             header
+                .modifier(FadesAroundCover())
                 .zIndex(1)   // full screen: moved down by the menu bar, over the panel's top
             GeometryReader { geo in
                 let requested = savedPanelWidth > 0 ? CGFloat(savedPanelWidth) : nil
@@ -85,6 +86,7 @@ struct NowPlayingView: View {
                     PlayerColumn(art: art, cover: cover, layout: layout, extras: extras,
                                  systemColorScheme: systemColorScheme)
                         .frame(maxWidth: .infinity)
+                        .zIndex(1)   // the cover flies over the panel
                     if showsPanel {
                         panel
                             .frame(width: layout.panelWidth)
@@ -107,6 +109,7 @@ struct NowPlayingView: View {
                                     savedPanelWidth = Double(WindowChrome.panelWidth)
                                 }
                             }
+                            .modifier(FadesAroundCover())
                             .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                     }
                 }
@@ -124,7 +127,7 @@ struct NowPlayingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // A background, not a ZStack sibling: the filled artwork is taller than the window, and as a
         // sibling it made the whole view taller, pushing the header off the top.
-        .background { LivingArtwork(url: art) }
+        .background { LivingArtwork(url: art).modifier(FadesAroundCover()) }
         .holdsFocus($hasFocus)
         .onAppear { hasFocus = true }
         .task(id: player.current?.id) { await precacheNextArtwork() }
@@ -282,6 +285,7 @@ private struct PlayerColumn: View {
             }
             .padding(.top, layout.titleTopPadding)
             .frame(width: layout.controlsWidth)
+            .modifier(FadesAroundCover())
             VStack(spacing: 3) {
                 SeekBar(thickness: (6 * scale).rounded(), height: (14 * scale).rounded())
                 SongTimes(large: true)
@@ -290,12 +294,15 @@ private struct PlayerColumn: View {
             }
             .frame(width: layout.controlsWidth)
             .fadesWhenIdle()
+            .modifier(FadesAroundCover())
             NowPlayingTransport(spacing: layout.transportSpacing, scale: scale)
                 .fadesWhenIdle()
+                .modifier(FadesAroundCover())
             VolumeSlider()
                 .tint(.white)
                 .frame(width: layout.volumeWidth)
                 .fadesWhenIdle()
+                .modifier(FadesAroundCover())
         }
     }
 

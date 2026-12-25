@@ -113,6 +113,8 @@ struct SongTableRow: View {
                                                                                               chosen: $0.chosen,
                                                                                               showsKeys: true) }) }
         .songDrag(from: playlist, moves: moves, drag)
+        // A lazy stack in the page's own: without this, scrolling draws every word on screen again, each frame.
+        .geometryGroup()
     }
 
     /// Several rows chosen, this among them: theirs; otherwise this song's.

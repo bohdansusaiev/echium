@@ -46,6 +46,7 @@ struct EpisodeRow: View {
         .accessibilityAddTraits(.isButton)
         .songDrag { [episode] }
         .contextMenu { SongMenu(track: episode) }
+        .geometryGroup()   // as SongTableRow: a list in the page's own lazy stack
     }
 
     /// "Night Shift Science · Dec 17": YouTube Music's own note says "11K views • Dec 17".

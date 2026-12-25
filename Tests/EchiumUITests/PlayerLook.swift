@@ -60,12 +60,13 @@ extension WindowTests {
 
     /// The players' animations frame by frame, each frame named by its milliseconds: Now Playing and Up Next opening and
     /// closing, and the volume. `MOTION=<folder> swift test --filter playerMotion`.
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["MOTION"] != nil))
-    func playerMotion() async throws {
+    /// Dark with `MOTION_DARK=1`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MOTION"] != nil), arguments: PlayerStyle.allCases)
+    func playerMotion(style: PlayerStyle) async throws {
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         let capture = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage"), to: Capture.self)
         let folder = ProcessInfo.processInfo.environment["MOTION"]!
-        try await TestWindow.with(Self.small, scrollBars: .overlay, animates: true, player: .bar) { echium in
+        try await TestWindow.with(Self.small, scrollBars: .overlay, animates: true, player: style) { echium in
             let window = echium.window
             let cover = png(NSImage(size: NSSize(width: 226, height: 226), flipped: false) { rect in
                 NSGradient(colors: [.systemOrange, .systemPink, .systemIndigo])?.draw(in: rect, angle: -45)
@@ -78,6 +79,8 @@ extension WindowTests {
             try await echium.open("VLOWN")
             window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
             window.ignoresMouseEvents = true
+            let isDark = ProcessInfo.processInfo.environment["MOTION_DARK"] != nil
+            window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
             window.setFrame(NSRect(x: 100, y: 100, width: 1200, height: 700), display: true)
             window.orderBack(nil)
             try await echium.settle()
@@ -95,7 +98,7 @@ extension WindowTests {
                 }
                 for frame in frames {
                     let time = String(format: "%04d", frame.ms)
-                    try png(frame.image).write(to: URL(filePath: "\(folder)/\(name)-\(time).png"))
+                    try png(frame.image).write(to: URL(filePath: "\(folder)/\(style)-\(name)-\(time).png"))
                 }
                 try await Task.sleep(for: .milliseconds(300))
             }

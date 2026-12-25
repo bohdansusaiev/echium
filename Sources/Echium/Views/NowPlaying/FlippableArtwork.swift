@@ -13,6 +13,7 @@ struct FlippableArtwork: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.arrival) private var arrival
     @State private var flipped = false
     @State private var hovering = false
 
@@ -36,8 +37,9 @@ struct FlippableArtwork: View {
         // Before the frame, so the cover takes the size it's flying through.
         .matchedGeometryEffect(id: "cover", in: cover, properties: reduceMotion ? [] : .frame)
         .frame(width: size.width, height: size.height)
-        .shadow(color: .black.opacity(0.5), radius: 30, y: 24)
-        .scaleEffect(reduceMotion || player.isPlaying || flipped ? 1 : 0.94)
+        .shadow(color: .black.opacity(0.5 * arrival), radius: 30, y: 24)
+        // Full size to leave with: the bar's cover, which takes its place on the way, is.
+        .scaleEffect(reduceMotion || player.isPlaying || flipped || arrival < 1 ? 1 : 0.94)
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.55, bounce: 0.22), value: flipped)
         .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.3), value: player.isPlaying)
         .onHover { hovering = $0 }

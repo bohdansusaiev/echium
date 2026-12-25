@@ -28,8 +28,8 @@ struct BrowseView: View {
 
     var body: some View {
         SteadyScrollView {
-            // Not lazy: a page of a few shelves, as Search's.
-            VStack(alignment: .leading, spacing: 24) {
+            // Lazy: all of Explore's shelves at once kept the main thread three frames.
+            LazyVStack(alignment: .leading, spacing: 24) {
                 if let heading = title ?? page?.title {
                     Text(heading).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 }
@@ -43,7 +43,6 @@ struct BrowseView: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)   // the width a lazy stack took: the columns go by it
             .padding(.horizontal, 4)
             .padding(.bottom, 24)
         }
