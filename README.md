@@ -36,11 +36,14 @@ You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 **With [Homebrew](https://brew.sh)**, in Terminal:
 
 ```sh
-brew install --cask bohdansusaiev/tap/fonola
+brew install --cask bohdansusaiev/tap/echium
 ```
 
+Fonola was called Echium until now, so version 0.2.0, the newest download, still has the old name. The next version
+is Fonola, and your sign-in, settings and downloads stay.
+
 **Or download it** from the [latest release](https://github.com/bohdansusaiev/fonola/releases/latest): `apple-silicon`
-for a Mac with an M chip, `intel` for an older one. Open the file and drag Fonola to Applications.
+for a Mac with an M chip, `intel` for an older one. Open the file and drag the app to Applications.
 
 Apple hasn't checked Fonola, because that takes a paid developer account. So the first time you open the downloaded
 app, macOS stops it. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You do this
@@ -78,7 +81,7 @@ The finished app is in the `dist` folder.
 | Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
 | Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |
 | Downloads for offline listening | Comments and related songs | A Dock icon that can move with the music |
-| A sleep timer | Light and dark | Kept in macOS's sandbox: it can only reach what it needs |
+| A sleep timer | Light and dark, with the player at the bottom, top or side | Kept in macOS's sandbox: it can only reach what it needs |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-artist.png">
@@ -162,6 +165,6 @@ No. Fonola is an independent project. It isn't made, endorsed or supported by Yo
 
 ## Credits
 
-Fonola was called Echium until version 0.2.0. It is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
+Fonola is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
 
 Released under the [MIT License](LICENSE). YouTube Music is a trademark of Google LLC.
