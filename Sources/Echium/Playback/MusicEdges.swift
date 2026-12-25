@@ -41,35 +41,59 @@ enum MusicEdges {
         guard reader.canAdd(output) else { return nil }
         reader.add(output)
         guard reader.startReading() else { return nil }
-        var samples: [Float] = [], rate = 0.0, channels = 1, firstTime: Double?
+        var heard: Loudness?, firstTime: Double?
         while let buffer = output.copyNextSampleBuffer() {
             if firstTime == nil, let format = buffer.formatDescription?.audioStreamBasicDescription {
                 firstTime = buffer.presentationTimeStamp.seconds
-                rate = format.mSampleRate
-                channels = max(1, Int(format.mChannelsPerFrame))
+                heard = Loudness(channels: max(1, Int(format.mChannelsPerFrame)), rate: format.mSampleRate)
             }
             guard let data = try? buffer.dataBuffer?.dataBytes() else { continue }
-            data.withUnsafeBytes { samples.append(contentsOf: $0.bindMemory(to: Float.self)) }
+            data.withUnsafeBytes { heard?.add($0.bindMemory(to: Float.self)) }
         }
-        guard reader.status == .completed, rate > 0, let firstTime,
-              let loud = loudSpan(samples, channels: channels, rate: rate) else { return nil }
+        guard reader.status == .completed, let firstTime, let loud = heard?.span else { return nil }
         return (startsAt ?? firstTime) + (atEnd ? loud.upperBound : loud.lowerBound)
     }
 
-    /// From the start of the first 50 ms window louder than −50 dBFS (RMS) to the end of the last, in
-    /// seconds into interleaved `samples`; nil if it's all quieter than that.
-    static func loudSpan(_ samples: [Float], channels: Int, rate: Double) -> ClosedRange<Double>? {
-        let frames = max(1, Int(rate * 0.05)), size = frames * channels
-        let floor: Float = 0.003_162   // −50 dBFS
-        var first: Int?, last: Int?
-        for (n, at) in stride(from: 0, to: samples.count, by: size).enumerated() {
-            let window = samples[at..<min(at + size, samples.count)]
-            guard vDSP.sumOfSquares(window) / Float(window.count) > floor * floor else { continue }
-            first = first ?? n
-            last = n
+    /// Finds where the music is in sound that comes piece by piece, keeping only what the next piece goes on from: half
+    /// a minute of it whole took 12 MB and more, for each song.
+    struct Loudness {
+        private let size: Int, rate: Double, channels: Int
+        /// Less than a window's samples, waiting for the rest of it.
+        private var rest: [Float] = []
+        private var windows = 0, first: Int?, last: Int?
+
+        /// 50 ms to a window.
+        init(channels: Int, rate: Double) {
+            (self.channels, self.rate) = (channels, rate)
+            size = max(1, Int(rate * 0.05)) * channels
         }
-        guard let first, let last else { return nil }
-        let window = Double(frames) / rate, length = Double(samples.count / channels) / rate
-        return Double(first) * window...min(Double(last + 1) * window, length)
+
+        /// The next samples, interleaved.
+        mutating func add(_ samples: some Sequence<Float>) {
+            rest.append(contentsOf: samples)
+            var at = 0
+            while at + size <= rest.count {
+                if Self.isLoud(rest[at..<at + size]) { (first, last) = (first ?? windows, windows) }
+                windows += 1
+                at += size
+            }
+            rest.removeFirst(at)
+        }
+
+        /// From the start of the first window louder than −50 dBFS (RMS) to the end of the last, in seconds; nil if
+        /// it's all quieter than that.
+        var span: ClosedRange<Double>? {
+            let endsLoud = !rest.isEmpty && Self.isLoud(rest[...])
+            guard rate > 0, let first = first ?? (endsLoud ? windows : nil),
+                  let last = endsLoud ? windows : last else { return nil }
+            let window = Double(size / channels) / rate
+            let length = Double((windows * size + rest.count) / channels) / rate
+            return Double(first) * window...min(Double(last + 1) * window, length)
+        }
+
+        private static func isLoud(_ window: ArraySlice<Float>) -> Bool {
+            let floor: Float = 0.003_162   // −50 dBFS
+            return vDSP.sumOfSquares(window) / Float(window.count) > floor * floor
+        }
     }
 }

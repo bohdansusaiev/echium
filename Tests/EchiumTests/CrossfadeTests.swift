@@ -54,9 +54,20 @@ struct SmartCrossfadeTests {
         let tone = (0..<1000).map { Float(0.5 * sin(Double($0) * 0.3)) }
         let tail = [Float](repeating: 0.001, count: 700)   // −60 dBFS
         let stereo = (silence + tone + tail).flatMap { [$0, $0] }
-        let span = try #require(MusicEdges.loudSpan(stereo, channels: 2, rate: rate))
-        #expect(abs(span.lowerBound - 0.5) < 0.051 && abs(span.upperBound - 1.5) < 0.051)
-        #expect(MusicEdges.loudSpan(silence + tail, channels: 1, rate: rate) == nil)
+        func span(_ samples: [Float], channels: Int, inPiecesOf size: Int) -> ClosedRange<Double>? {
+            var heard = MusicEdges.Loudness(channels: channels, rate: rate)
+            for at in stride(from: 0, to: samples.count, by: size) {
+                heard.add(samples[at..<min(at + size, samples.count)])
+            }
+            return heard.span
+        }
+        let whole = try #require(span(stereo, channels: 2, inPiecesOf: stereo.count))
+        #expect(abs(whole.lowerBound - 0.5) < 0.051 && abs(whole.upperBound - 1.5) < 0.051)
+        // However the decoder cuts it up.
+        for size in [2, 34, 100, 142, 1024] { #expect(span(stereo, channels: 2, inPiecesOf: size) == whole) }
+        #expect(span(silence + tail, channels: 1, inPiecesOf: 64) == nil)
+        // Loud to its very end, partway into a window.
+        #expect(span(silence + tone.prefix(230), channels: 1, inPiecesOf: 64)?.upperBound == 0.73)
     }
 
     /// Settings saved before Start the fade existed keep everything else, and start Smart.

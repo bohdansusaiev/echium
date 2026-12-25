@@ -118,7 +118,8 @@ struct DriftingPicture: NSViewRepresentable {
         }
 
         /// A sine of the time over `pace` seconds. By the clock, so it goes on from where it was when it's shown again.
-        private func swing(_ path: String, around middle: Double, by reach: Double, pace: Double, isAdded: Bool = false) {
+        private func swing(_ path: String, around middle: Double, by reach: Double, pace: Double,
+                           isAdded: Bool = false) {
             let swing = CAKeyframeAnimation(keyPath: path)
             swing.values = (0...60).map { middle + reach * sin(Double($0) / 60 * 2 * .pi) }
             swing.duration = pace * 2 * .pi
