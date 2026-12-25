@@ -17,12 +17,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
         with:
           xcode-version: latest-stable
 
       - name: Generate release notes
-        uses: orhun/git-cliff-action@v4
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
         with:
           config: .github/cliff.toml
           args: --latest --strip header
@@ -47,6 +47,12 @@ jobs:
               "dist/echium-${GITHUB_REF_NAME}-$kind.dmg"
           done
 
+      # The other people's actions here are pinned to a commit: they run beside the release key.
+      - name: Sign the checksums for the updater
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: ./scripts/sign-release.sh
+
       - name: Write the Homebrew cask
         run: |
           ./scripts/cask.sh "${GITHUB_REF_NAME#v}" "dist/echium-${GITHUB_REF_NAME}-apple-silicon.dmg" \
@@ -56,7 +62,7 @@ jobs:
         run: '[ -s RELEASE_NOTES.md ] || echo "Release ${GITHUB_REF_NAME}" > RELEASE_NOTES.md'
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           name: Echium ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
@@ -67,5 +73,6 @@ jobs:
             dist/Echium.zip.sha256
             dist/Echium-intel.zip
             dist/Echium-intel.zip.sha256
+            ${{ hashFiles('dist/*.sig') != '' && 'dist/*.sha256.sig' || '' }}
             dist/echium.rb
           fail_on_unmatched_files: true
