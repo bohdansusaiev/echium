@@ -12,12 +12,7 @@ extension WindowTests {
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         let capture = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage"), to: Capture.self)
         let folder = ProcessInfo.processInfo.environment["PLAYER"]!
-        for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasActiveAppearance"] {
-            if let method = class_getInstanceMethod(NSWindow.self, NSSelectorFromString(name)) {
-                let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
-                method_setImplementation(method, imp_implementationWithBlock(yes))
-            }
-        }
+        looksActive()
         let songs: [(name: String, colors: [NSColor], at: Double)] = [
             ("sunset", [.systemOrange, .systemPink, .systemIndigo], 0.34), ("sea", [.systemTeal, .systemBlue], 0.6),
             ("black", [.black, .black], 0.5), ("white", [.white, .white], 0.5), ("end", [.systemGreen, .systemYellow], 1)]
@@ -54,6 +49,16 @@ extension WindowTests {
         }
     }
 
+    /// Windows look as the one in use does, though they're behind the others: macOS greys the controls in the rest.
+    private func looksActive() {
+        for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasActiveAppearance"] {
+            if let method = class_getInstanceMethod(NSWindow.self, NSSelectorFromString(name)) {
+                let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+                method_setImplementation(method, imp_implementationWithBlock(yes))
+            }
+        }
+    }
+
     private func png(_ image: CGImage) -> Data {
         NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
     }
@@ -66,6 +71,7 @@ extension WindowTests {
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         let capture = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage"), to: Capture.self)
         let folder = ProcessInfo.processInfo.environment["MOTION"]!
+        looksActive()
         try await TestWindow.with(Self.small, scrollBars: .overlay, animates: true, player: style) { fonola in
             let window = fonola.window
             let cover = png(NSImage(size: NSSize(width: 226, height: 226), flipped: false) { rect in

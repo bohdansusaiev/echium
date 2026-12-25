@@ -131,7 +131,7 @@ private struct VolumeCapsule: View {
     }
 
     private var line: some View {
-        VolumeLine().frame(width: width, height: Self.length)
+        VolumeLine().padding(growsUp ? .top : .bottom, 10).frame(width: width, height: Self.length)
     }
 
     /// The capsule on its way from the button (0) to its full length (1).
@@ -160,52 +160,32 @@ private struct VolumeCapsule: View {
     }
 }
 
-/// The volume as a line that stands, loud at the top: press or drag anywhere on it. A round handle marks where it is.
-private struct VolumeLine: View {
-    private static let margin: CGFloat = 14
-    private static let handle: CGFloat = 16
+/// The volume as macOS's own slider, stood up, loud at the top: the same handle, and the same way of moving, as the one
+/// in Now Playing (`VolumeSlider`). AppKit's, as SwiftUI has none that stands.
+private struct VolumeLine: NSViewRepresentable {
     @Environment(Player.self) private var player
     @Environment(\.colorScheme) private var scheme
-    @State private var held = false
-    @State private var hovering = false
 
-    var body: some View {
-        GeometryReader { geo in
-            let length = geo.size.height - 2 * Self.margin
-            let ink = scheme == .dark ? Color.white : .black   // on glass, .primary comes out grey
-            ZStack(alignment: .bottom) {
-                Rectangle().fill(ink.opacity(0.18))
-                Rectangle().fill(ink.opacity(0.9)).frame(height: length * CGFloat(player.volume))
-            }
-            .frame(width: held ? 10 : hovering ? 8 : 6, height: length)
-            .clipShape(.capsule)
-            .overlay(alignment: .bottom) {
-                // The handle, always there: at full volume the line alone was a plain bar, with nothing to hold.
-                // White in light mode too, as macOS's own.
-                Circle().fill(.white)
-                    .overlay { Circle().strokeBorder(.black.opacity(0.12), lineWidth: 0.5) }
-                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-                    .frame(width: Self.handle, height: Self.handle)
-                    .scaleEffect(held ? 1.15 : 1)
-                    .offset(y: Self.handle / 2 - length * CGFloat(player.volume))
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { drag in
-                    let volume = Float(min(1, max(0, 1 - (drag.location.y - Self.margin) / length)))
-                    // A press somewhere else on the line glides there; a drag follows the pointer.
-                    withAnimation(held ? nil : .snappy(duration: 0.2)) { player.volume = volume }
-                    held = true
-                }
-                .onEnded { _ in held = false })
-            .onHover { hovering = $0 }
-            .animation(.snappy(duration: 0.2), value: held)
-            .animation(.snappy(duration: 0.2), value: hovering)
-        }
-        .accessibilityRepresentation {
-            @Bindable var player = player
-            Slider(value: $player.volume, in: 0...1) { Text("Volume") }
-        }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSSlider {
+        let slider = NSSlider(value: Double(player.volume), minValue: 0, maxValue: 1, target: context.coordinator,
+                              action: #selector(Coordinator.moved))
+        slider.isVertical = true
+        slider.isContinuous = true
+        slider.setAccessibilityLabel(String(localized: "Volume"))
+        return slider
+    }
+
+    func updateNSView(_ slider: NSSlider, context: Context) {
+        let player = player
+        context.coordinator.set = { player.volume = $0 }
+        if slider.floatValue != player.volume { slider.floatValue = player.volume }
+        slider.trackFillColor = scheme == .dark ? .white : .black   // as the speaker under it
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var set: (Float) -> Void = { _ in }
+        @objc func moved(_ slider: NSSlider) { set(slider.floatValue) }
     }
 }
