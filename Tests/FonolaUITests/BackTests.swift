@@ -48,7 +48,7 @@ extension WindowTests {
             let view = try #require(fonola.page)
             try await fonola.scroll(view, to: 0.6)
             let left = view.contentView.bounds.minY
-            try await fonola.open("downloads")
+            try await fonola.open("MPREb_1")
             try await fonola.elements.control("Back").press()
             var seen: [CGFloat] = []
             for _ in 0..<15 {

@@ -54,7 +54,8 @@ extension WindowTests {
         }
     }
 
-    @Test(arguments: libraryPages + otherPages) func outline(page: String) async throws {
+    /// Search has one of its own, `outlineOfSearch`.
+    @Test(arguments: libraryPages + otherPages.filter { $0 != "search" }) func outline(page: String) async throws {
         try await TestWindow.with(Self.small) { fonola in
             try await fonola.open(page)
             expectOutline(page, try await fonola.pageElements)
