@@ -68,8 +68,7 @@ struct EchiumApp: App {
         #if DEBUG
         HangWatch.shared.start()   // from the first moment, so a slow launch shows too
         #endif
-        // Artwork comes through AsyncImage → URLSession.shared; give it room to stay cached.
-        // On disk: in memory, `Covers` has them decoded.
+        // Covers come through URLSession.shared; give them room to stay on disk.
         URLCache.shared = CoverCache.make()
         let downloads = Downloads()
         _downloads = State(initialValue: downloads)
