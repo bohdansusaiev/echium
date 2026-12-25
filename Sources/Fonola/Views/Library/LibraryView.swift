@@ -134,7 +134,7 @@ struct LibraryView: View {
     private func statusOverlay(visible: [ShelfItem]) -> some View {
         if !account.isSignedIn {
             ContentUnavailableView("Sign in to see your library", systemImage: "person.crop.circle",
-                                   description: Text("Use the account button in the toolbar."))
+                                   description: Text("Click Sign In… in the sidebar."))
         } else if let error, visible.isEmpty {
             ContentUnavailableView("Couldn't load this page", systemImage: "wifi.exclamationmark",
                                    description: Text(error))

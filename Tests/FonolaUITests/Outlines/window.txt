@@ -1,9 +1,5 @@
-Button "Back"
-Button "Forward"
-Button "Account" = Test Listener
 Button "Search"
 Button "Home"
-Button "Explore"
 Heading "Library"
 Button "Songs"
 Button "Liked Songs"
@@ -42,6 +38,7 @@ Button "Like"
 Button "Dislike"
 Button "Volume"
 MenuButton
+Button "Account" = Test Listener
 StaticText = 0:00
 Unknown "Playback position"
 StaticText = 0:00

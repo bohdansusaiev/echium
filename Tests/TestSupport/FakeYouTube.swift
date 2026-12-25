@@ -174,6 +174,15 @@ extension FakeYouTube {
         case "FEwhat_to_watch": return [:]
         case "FEmusic_home": return home(library.moreHome)
         case "FEmusic_explore": return recorded("explore")
+        case "FEmusic_new_releases":
+            return grid((1...12).map { Card(id: "MPREb_new\($0)", title: "New Album \($0)", subtitle: "Album • Artist \($0)") },
+                        "ALBUM")
+        case "FEmusic_charts":
+            let songs = (1...20).map { n in
+                song(Song(id: "chart\(n)", title: "Chart Song \(n)", artist: "Artist \(n)", album: "Album \(n)", length: "3:21"))
+            }
+            return single(["musicCarouselShelfRenderer": ["header": ["musicCarouselShelfBasicHeaderRenderer": [
+                "title": text("Top songs")]], "contents": songs]], name)
         case "FEmusic_moods_and_genres": return recorded("moods_and_genres")
         case "FEmusic_history": return recorded("history")
         case "FEmusic_liked_playlists": return grid(library.playlists, "PLAYLIST")

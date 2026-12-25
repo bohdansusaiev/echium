@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AppearancePane: View {
     @AppStorage("playerStyle") private var style = PlayerStyle.standard
+    @AppStorage(SidebarPlayerCard.detailedKey) private var isDetailed = false
     @AppStorage("appearance") private var appearance = AppearanceMode.automatic
     @AppStorage("accent") private var accent = AccentChoice.standard
     @AppStorage("liquidGlass") private var liquidGlass = true
@@ -28,6 +29,13 @@ struct AppearancePane: View {
                 } label: {
                     Text("Player position")
                     Text("Where the play buttons are in the window.")
+                }
+                if style == .sidebar {
+                    Toggle(isOn: $isDetailed) {
+                        Text("Detailed sidebar player")
+                        Text("Adds a row with lyrics, Up Next, like, dislike and more. "
+                             + "Without it, right-click the player for them.")
+                    }
                 }
                 Picker("Appearance", selection: $appearance) {
                     Text("Automatic").tag(AppearanceMode.automatic)

@@ -1,12 +1,4 @@
-Button "Back"
-Button "Forward"
-Button "Sign In"
-Button "Search"
-Button "Home"
-Button "Explore"
-StaticText = Your library
-StaticText = Sign in to see your playlists, likes and history.
-Button "Sign In…"
+StaticText = Sign in to see your library
 StaticText = Library
 Heading "Songs"
 StaticText = 0 songs · 0 min
@@ -15,8 +7,12 @@ Button "Shuffle"
 MenuButton
 StaticText = Group
 PopUpButton "Group" = None
-StaticText = Sign in to see your library
-StaticText = Use the account button in the toolbar.
+Button "Search"
+Button "Home"
+StaticText = Your library
+StaticText = Sign in to see your playlists, likes and history.
+Button "Sign In…"
+StaticText = Click Sign In… in the sidebar.
 Button "Open Now Playing"
 Button "Nothing playing"
 CheckBox "Shuffle" = 0

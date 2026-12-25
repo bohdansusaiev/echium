@@ -1,14 +1,11 @@
 import SwiftUI
 import YTMKit
 
-/// Explore, and the pages its buttons open (New releases, Charts, Moods & genres, one mood or
-/// genre), as in the design: a heading, Explore's own buttons three across, songs as a numbered
-/// chart two across, moods and genres as coloured chips, everything else as shelves.
+/// The pages Search's shelves open (New releases, Charts, Moods & genres, one mood or genre), as in the design: a
+/// heading, songs as a numbered chart two across, moods and genres as coloured chips, everything else as shelves.
 struct BrowseView: View {
     let browseID: String
     let params: String?
-    /// The heading, where the page has none of its own (Explore).
-    let title: String?
     @State private var page: BrowsePage?
     @State private var error: String?
     @State private var columns = 6
@@ -16,11 +13,9 @@ struct BrowseView: View {
     private let kept: PageStore.Kept<BrowsePage>?
     private let era: Int
 
-    init(browseID: String, params: String? = nil, title: String? = nil, kept: PageStore.Kept<BrowsePage>? = nil,
-         era: Int = 0) {
+    init(browseID: String, params: String? = nil, kept: PageStore.Kept<BrowsePage>? = nil, era: Int = 0) {
         self.browseID = browseID
         self.params = params
-        self.title = title
         self.kept = kept
         self.era = era
         _page = State(initialValue: kept?.page)
@@ -29,7 +24,7 @@ struct BrowseView: View {
     var body: some View {
         SteadyScrollView {
             Group {
-                // Lazy: all of Explore's shelves at once kept the main thread three frames. Before macOS 27 a lazy
+                // Lazy: all of a page's shelves at once kept the main thread three frames. Before macOS 27 a lazy
                 // stack guesses the heights it hasn't shown, and Back lands beside where the page was left.
                 if #available(macOS 27, *) {
                     LazyVStack(alignment: .leading, spacing: 24) { shelves }
@@ -56,18 +51,10 @@ struct BrowseView: View {
     }
 
     @ViewBuilder private var shelves: some View {
-        if let heading = title ?? page?.title {
+        if let heading = page?.title {
             Text(heading).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
         }
-        ForEach(page?.shelves ?? []) { shelf in
-            VStack(alignment: .leading) {
-                switch shelf.look {
-                case .buttons: ButtonShelf(shelf: shelf)
-                case .chart: ChartShelf(shelf: shelf)
-                case .cards: ShelfView(shelf: shelf, columns: columns)
-                }
-            }
-        }
+        ForEach(page?.shelves ?? []) { BrowseShelf(shelf: $0, columns: columns) }
     }
 
     private func load() async {
@@ -86,7 +73,25 @@ struct BrowseView: View {
     }
 }
 
-private extension Shelf {
+/// One shelf of such a page, by what's in it.
+struct BrowseShelf: View {
+    let shelf: Shelf
+    let columns: Int
+    /// The page See all opens, where there's one.
+    var opens: SidebarItem?
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            switch shelf.look {
+            case .buttons: ButtonShelf(shelf: shelf)
+            case .chart: ChartShelf(shelf: shelf, opens: opens)
+            case .cards: ShelfView(shelf: shelf, columns: columns, opens: opens)
+            }
+        }
+    }
+}
+
+extension Shelf {
     enum Look { case buttons, chart, cards }
 
     /// Buttons as chips, songs as a chart; videos, albums and the rest as cards.

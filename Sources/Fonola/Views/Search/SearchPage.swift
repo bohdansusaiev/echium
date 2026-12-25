@@ -1,10 +1,11 @@
 import SwiftUI
 import YTMKit
 
-/// The Search page: the field, always at the top; under it the recent searches and YouTube Music's moods and genres,
+/// The Search page: the field, always at the top; under it the recent searches and what's new (`SearchStart`),
 /// or what was searched for (`SearchView`).
 struct SearchPage: View {
-    static let moods = PageStore.Key.browse("FEmusic_moods_and_genres", params: nil)
+    /// Wide enough for any search; the rest of its line moves the window.
+    private static let fieldWidth: CGFloat = 640
 
     @Binding var query: String
     /// What the results are for; empty until something's searched for.
@@ -13,19 +14,18 @@ struct SearchPage: View {
     /// Changed to put the cursor in the field.
     let focusRequest: Int
     let search: () -> Void
-    let kept: PageStore.Kept<BrowsePage>?
-    let era: Int
     @State private var clearRequest = 0
     @Environment(Account.self) private var account
     @Environment(Downloads.self) private var downloads
     @Environment(Player.self) private var player
     @Environment(\.page) private var page
     @Environment(\.pageMargins) private var margins
+    @Environment(\.pageTop) private var pageTop
 
     var body: some View {
         Group {
             if submitted.isEmpty {
-                SearchStart(context: $context, recent: account.searches.matching(""), kept: kept, era: era) { again in
+                SearchStart(context: $context, recent: account.searches.matching(""), pages: account.pages) { again in
                     query = again
                     account.searches.add(again)
                     search()
@@ -35,9 +35,20 @@ struct SearchPage: View {
             }
         }
         .topBar(spacing: 12) {
-            field.padding(.horizontal, 4).padding(margins)
+            HStack(spacing: 0) {
+                field.frame(maxWidth: Self.fieldWidth).layoutPriority(1)
+                Color.clear.titleBarArea()
+            }
+            .frame(height: Self.fieldHeight)
+            .padding(.horizontal, 4)
+            .padding(margins)
+            .padding(.top, WindowChrome.pageTop < pageTop ? 0 : Self.lift)
         }
     }
+
+    private static let fieldHeight: CGFloat = 38
+    /// Up beside the window's buttons, on their line, where there's a sidebar for them to be on.
+    private static let lift = WindowChrome.buttonsLine - fieldHeight / 2 - WindowChrome.pageTop
 
     /// A soft capsule with the field; ⌘F puts the cursor in it. While it has the cursor, suggestions hang under it.
     private var field: some View {
@@ -65,7 +76,7 @@ struct SearchPage: View {
             }
         }
         .padding(.horizontal, 14)
-        .frame(height: 38)
+        .frame(height: Self.fieldHeight)
         .background(.fill.tertiary, in: .capsule)
     }
 
@@ -81,65 +92,6 @@ struct SearchPage: View {
         } else if let target = hit.page {
             page?.wrappedValue = target
         }
-    }
-}
-
-/// Search before anything's searched for: where to look, the last few searches, then moods and genres.
-private struct SearchStart: View {
-    @Binding var context: SearchContext
-    let recent: [String]
-    private let kept: PageStore.Kept<BrowsePage>?
-    private let era: Int
-    private let again: (String) -> Void
-    @State private var shelves: [Shelf]
-    @Environment(Account.self) private var account
-
-    init(context: Binding<SearchContext>, recent: [String], kept: PageStore.Kept<BrowsePage>?, era: Int,
-         again: @escaping (String) -> Void) {
-        _context = context
-        self.recent = recent
-        self.kept = kept
-        self.era = era
-        self.again = again
-        _shelves = State(initialValue: kept?.page.shelves ?? [])
-    }
-
-    var body: some View {
-        SteadyScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                SearchScopePicker(context: $context)
-                if !recent.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Recent").font(.title.bold()).accessibilityAddTraits(.isHeader)
-                        ForEach(recent, id: \.self) { query in
-                            Button { again(query) } label: {
-                                Label(query, systemImage: "clock")
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 10)
-                                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                                    .contentShape(.rect)
-                            }
-                            .buttonStyle(RowButtonStyle())
-                            .padding(.horizontal, -10)   // its icon under the heading; the highlight reaches past it
-                        }
-                    }
-                }
-                ForEach(shelves) { ButtonShelf(shelf: $0) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
-            .padding(.bottom, 24)
-        }
-        .task { await load() }
-    }
-
-    /// Kept from last time, or read once. Without a connection there are none: the library can still be searched.
-    private func load() async {
-        guard kept?.isFresh != true, case .browse(let id, _) = SearchPage.moods,
-              let page = try? await ytm.browse(id), !Task.isCancelled else { return }
-        account.pages.keep(.init(page: page, read: .now), as: SearchPage.moods, era: era)
-        let buttons = page.shelves.filter { $0.items.allSatisfy { $0.button != nil } }
-        if !shelves.says(theSameAs: buttons) { shelves = buttons }
     }
 }
 

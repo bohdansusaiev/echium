@@ -72,7 +72,7 @@ The app ends up in `dist`.
 
 | Listen | Browse | On your Mac |
 | --- | --- | --- |
-| Your playlists, likes, albums and artists | Home, Explore and search as you type | A floating mini player, and a menu bar player if you want one |
+| Your playlists, likes, albums and artists | Home, new releases, charts and search as you type | A floating mini player, and a menu bar player if you want one |
 | Synced lyrics | Back and Forward with a two-finger swipe | Media keys, Control Center and AirPlay |
 | Up Next, Autoplay and radio | Make and edit playlists | Desktop widgets |
 | Podcasts that go on where you stopped, at their own speed | Follow podcasts and see new episodes | 15 seconds back and 30 on, in every player |

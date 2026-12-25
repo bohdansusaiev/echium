@@ -2,46 +2,106 @@ import AppKit
 import SwiftUI
 import YTMKit
 
-/// The toolbar's account button: the picture of whoever requests go as. Its menu lists every account on this Mac to
-/// switch to; Sign In when there are none.
+extension EnvironmentValues {
+    /// The window's sign-in sheet, and the page it opens on.
+    @Entry var signIn: Binding<SignInStep?>?
+}
+
+/// Whoever requests go as: at the bottom of the sidebar their picture and name, over the page while the sidebar's
+/// hidden just the picture. Its menu lists every account on this Mac to switch to; Sign In when there are none.
 struct AccountButton: View {
+    /// A row across the sidebar, its menu opening upwards; else a round button, its menu under it.
+    let isRow: Bool
     @Environment(Account.self) private var account
+    @Environment(\.signIn) private var signIn
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.appearsActive) private var appearsActive
     @AppStorage("settingsTab") private var settingsTab = SettingsView.Pane.general
-    @AppStorage("welcomed") private var welcomed = false
-    /// The sign-in sheet, and the page it opens on.
-    @State private var signingIn: SignInStep?
     @State private var anchor = MenuAnchor()
 
     var body: some View {
-        @Bindable var account = account
-        Group {
-            if account.isSignedIn {
-                Button(action: showMenu) {
-                    Avatar(name: account.info?.name, photo: account.info?.photo)
-                }
-                .buttonStyle(.plain)
-                .pointingHand()
-                .background { MenuAnchorView(anchor: anchor) }
-                .accessibilityLabel("Account")
-                .accessibilityValue(account.info?.name ?? "")   // whom requests go as
-                .help("Accounts and Settings")
-            } else {
-                Button("Sign In", systemImage: "person.crop.circle") { signingIn = .before }
-                    .help("Sign in with your Google account")
+        if account.isSignedIn {
+            Button(action: showMenu) {
+                if isRow { row } else { Avatar(name: account.info?.name, photo: account.info?.photo) }
             }
+            .buttonStyle(AccountButtonStyle(isRow: isRow))
+            .background { MenuAnchorView(anchor: anchor) }
+            .accessibilityLabel("Account")
+            .accessibilityValue(account.info?.name ?? "")   // whom requests go as
+            .help("Accounts and Settings")
+        } else if !isRow {   // the sidebar has an offer of its own (`Sidebar`)
+            Button("Sign In", systemImage: "person.crop.circle") { signIn?.wrappedValue = .before }
+                .help("Sign in with your Google account")
         }
-        .task(id: account.accounts) { await AvatarImages.load(for: account.accounts) }
-        .sheet(item: $signingIn) { SignInSheet($0) }
-        .onChange(of: account.hasRestored, initial: true, welcome)
-        .onChange(of: account.sessionEnded, initial: true) {
-            if account.sessionEnded, signingIn == nil { signingIn = .again }
+    }
+
+    private var row: some View {
+        HStack(spacing: 9) {
+            Avatar(name: account.info?.name, photo: account.info?.photo, size: 26)
+            Text(verbatim: account.info?.name ?? "")
+                .lineLimit(1)
+                .foregroundStyle(appearsActive ? AnyShapeStyle(TextOnGlass()) : AnyShapeStyle(.secondary))
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
         }
-        .alert("YouTube account", isPresented: account.sessionEnded ? .constant(false) : $account.showsProblem,
-               presenting: account.problem) { _ in
-            if !account.isSignedIn { Button("Sign In…") { signingIn = .before } }
-            Button("OK", role: .cancel) {}
-        } message: { Text($0) }
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
+        .frame(maxWidth: .infinity, minHeight: 38)
+        .contentShape(.rect)
+    }
+
+    /// A real menu: SwiftUI's can't show a subtitle or a badge. Over the row, or under the round button and flush with
+    /// its right edge.
+    private func showMenu() {
+        guard let view = anchor.view else { return }
+        let menu = AccountMenu.make(account: account, add: { signIn?.wrappedValue = .before }, manage: {
+            settingsTab = .account
+            openSettings()
+        }, settings: { openSettings() })
+        let bounds = view.bounds, down: CGFloat = view.isFlipped ? 1 : -1
+        let top = view.isFlipped ? bounds.minY : bounds.maxY, bottom = view.isFlipped ? bounds.maxY : bounds.minY
+        menu.popUp(positioning: nil, at: isRow
+                   ? NSPoint(x: bounds.minX, y: top - down * (menu.size.height + 6))
+                   : NSPoint(x: bounds.maxX - menu.size.width, y: bottom + down * 6), in: view)
+    }
+}
+
+private struct AccountButtonStyle: ButtonStyle {
+    let isRow: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if isRow {
+            RowButtonStyle().makeBody(configuration: configuration)
+        } else {
+            configuration.label.pointingHand()
+        }
+    }
+}
+
+/// The main window's sign-in sheet, the welcome, and what went wrong with the account. On the window, not the button:
+/// that goes with the sidebar.
+struct AccountSheets: ViewModifier {
+    @Environment(Account.self) private var account
+    @AppStorage("welcomed") private var welcomed = false
+    @State private var signingIn: SignInStep?
+
+    func body(content: Content) -> some View {
+        @Bindable var account = account
+        content
+            .environment(\.signIn, $signingIn)
+            .task(id: account.accounts) { await AvatarImages.load(for: account.accounts) }
+            .sheet(item: $signingIn) { SignInSheet($0) }
+            .onChange(of: account.hasRestored, initial: true, welcome)
+            .onChange(of: account.sessionEnded, initial: true) {
+                if account.sessionEnded, signingIn == nil { signingIn = .again }
+            }
+            .alert("YouTube account", isPresented: account.sessionEnded ? .constant(false) : $account.showsProblem,
+                   presenting: account.problem) { _ in
+                if !account.isSignedIn { Button("Sign In…") { signingIn = .before } }
+                Button("OK", role: .cancel) {}
+            } message: { Text($0) }
     }
 
     /// Once, the first time Fonola opens with nobody signed in.
@@ -49,17 +109,6 @@ struct AccountButton: View {
         guard account.hasRestored, !welcomed else { return }
         welcomed = true
         if account.accounts.isEmpty, !account.sessionEnded { signingIn = .welcome }
-    }
-
-    /// A real menu, under the button and flush with its right edge: SwiftUI's can't show a subtitle or a badge.
-    private func showMenu() {
-        guard let view = anchor.view else { return }
-        let menu = AccountMenu.make(account: account, add: { signingIn = .before }, manage: {
-            settingsTab = .account
-            openSettings()
-        }, settings: { openSettings() })
-        let below = view.isFlipped ? view.bounds.maxY + 6 : view.bounds.minY - 6
-        menu.popUp(positioning: nil, at: NSPoint(x: view.bounds.maxX - menu.size.width, y: below), in: view)
     }
 }
 

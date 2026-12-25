@@ -37,7 +37,7 @@ extension WindowTests {
             _ = try await fonola.elements.control("Clear Search")
             try await fonola.press("Search")
             #expect(try await !fonola.pageElements.all.contains { $0.label.hasPrefix("Queen, Artist") })
-            try await fonola.press("Back")
+            try await fonola.goBack()
             #expect(try await fonola.title == "Albums")
         }
     }

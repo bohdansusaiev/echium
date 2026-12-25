@@ -123,6 +123,7 @@ struct FonolaApp: App {
                 .onChange(of: appearance, initial: true) { NSApp.appearance = appearance.nsAppearance }
                 .onAppear(perform: wireUp)
                 .onChange(of: account.recentlyPlayedScope, initial: true, scopeRecentlyPlayed)
+                .environment(updates)
                 .task { await load() }
                 .alert("Couldn't Download", isPresented: $downloads.showsProblem, presenting: downloads.problem) { _ in
                     Button("OK", role: .cancel) {}
@@ -136,6 +137,7 @@ struct FonolaApp: App {
             PlayerCommands(player: player, account: account, sleepTimer: sleepTimer)
             SaveToPlaylistCommands(player: player, account: account)
             OpenLinkCommands()
+            GoCommands()
             UpdateCommands(updates: updates)
             ReportProblemCommands()
         }

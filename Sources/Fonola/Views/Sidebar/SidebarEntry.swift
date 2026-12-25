@@ -4,7 +4,7 @@ import SwiftUI
 /// Home. Only its row goes: whatever else leads to its page still does, and search still finds what's in it.
 /// The raw values are saved, so they never change.
 enum SidebarEntry: String, CaseIterable, Identifiable {
-    case explore, songs, liked, albums, artists, podcasts, history, downloads, allPlaylists
+    case songs, liked, albums, artists, podcasts, history, downloads, allPlaylists
     /// The playlists themselves, one row each.
     case playlists
 
@@ -14,7 +14,6 @@ enum SidebarEntry: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .explore: "Explore"
         case .songs: "Songs"
         case .liked: "Liked Songs"
         case .albums: "Albums"
@@ -29,7 +28,6 @@ enum SidebarEntry: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .explore: "safari"
         case .songs: "music.note"
         case .liked: "hand.thumbsup"
         case .albums: "opticaldisc"
@@ -47,7 +45,6 @@ extension SidebarEntry {
     /// The page its row opens; the playlists have one each.
     var page: SidebarItem? {
         switch self {
-        case .explore: .explore
         case .songs: .allSongs
         case .liked: .liked
         case .albums: .albums

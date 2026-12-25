@@ -300,7 +300,7 @@ extension Shelf {
 
     /// The page of everything an artist's or a channel's shelf has the first ten of: every album or single (`MPAD…`),
     /// or a channel's videos, playlists or episodes (its own `UC…`, with params). See all unfolds it in place. Other
-    /// pages (Home's, Explore's) aren't loaded: theirs unfolds what's here.
+    /// pages (Home's, Search's) aren't loaded: theirs unfolds what's here.
     var discography: SeeAll? {
         seeAll.flatMap { page in
             page.browseID.hasPrefix("MPAD") || page.browseID.hasPrefix("UC") && page.params != nil ? page : nil
@@ -345,6 +345,8 @@ struct ShelfView: View {
     var startsRadio = false
     /// Videos as 16:9 cards, fewer across (an artist's Live performances, a channel's Latest episodes).
     var wide = false
+    /// The page See all opens instead of unfolding the shelf (Search's New releases).
+    var opens: SidebarItem?
     @Environment(Player.self) private var player
     @Environment(\.playOrigin) private var origin
     @Environment(\.page) private var page
@@ -391,7 +393,7 @@ struct ShelfView: View {
                     }
                     .buttonStyle(.prominent)
                     .buttonBorderShape(.capsule)
-                } else if !isMixes, shelf.fullList != nil || hasMore || items.count > perRow {
+                } else if !isMixes, opens != nil || shelf.fullList != nil || hasMore || items.count > perRow {
                     Button(action: seeAll) {
                         Text(unfolding == .open ? "Show less" : "See all")
                             .font(.callout.weight(.semibold))
@@ -413,7 +415,9 @@ struct ShelfView: View {
     }
 
     private func seeAll() {
-        if let fullList = shelf.fullList {
+        if let opens {
+            page?.wrappedValue = opens
+        } else if let fullList = shelf.fullList {
             page?.wrappedValue = .collection(fullList)
         } else {
             withMotion { unfolding = unfolding == .open ? .closed : .open }

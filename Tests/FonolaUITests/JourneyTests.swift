@@ -9,17 +9,17 @@ extension WindowTests {
     @Test func theSidebarGoesEverywhereAndBackComesBack() async throws {
         func title(_ row: String) -> String { row.replacing("All ", with: "") }
         try await TestWindow.with(Self.small) { fonola in
-            let pages = ["Explore", "All Playlists", "Songs", "Liked Songs", "Albums", "Artists", "Podcasts", "History", "Downloads"]
+            let pages = ["All Playlists", "Songs", "Liked Songs", "Albums", "Artists", "Podcasts", "History", "Downloads"]
             for page in pages {
                 try await fonola.press(page)
                 #expect(try await fonola.title == title(page))
             }
             for page in pages.dropLast().reversed() {
-                try await fonola.press("Back")
+                try await fonola.goBack()
                 #expect(try await fonola.title == title(page), "Back from the page after it")
             }
-            try await fonola.press("Forward")
-            #expect(try await fonola.title == "Playlists")
+            try await fonola.goForward()
+            #expect(try await fonola.title == "Songs")
         }
     }
 
@@ -47,6 +47,34 @@ extension WindowTests {
             #expect(try await fonola.title == "The Hits: '70s")
             try await fonola.press("Back")
             #expect(try await fonola.title == "Playlists")
+            #expect(try await !fonola.elements.all.contains { $0.label == "Back" }, "only on a page opened from another")
+        }
+    }
+
+    /// Search starts with what's new: a shelf from each of the pages behind Explore's big buttons.
+    @Test func searchStartsWithWhatsNew() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            try await fonola.press("Search")
+            let headings = try await fonola.pageElements.all.filter { $0.role == "Heading" }.map(\.label)
+            #expect(headings.prefix(3) == ["New releases", "Charts", "Moods & genres"], "\(headings)")
+            try await fonola.pageElements.control("See all").press()   // New releases'
+            try await fonola.settle()
+            #expect(try await !fonola.pageElements.all.contains { $0.label == "Charts" }, "their own page")
+            _ = try await fonola.pageElements.control("New Album 1")
+            let asked = FakeYouTube.asked.count
+            try await fonola.press("Back")
+            _ = try await fonola.pageElements.control("Chill")
+            #expect(FakeYouTube.asked.count == asked, "kept from before")
+        }
+    }
+
+    /// The account, its menu and its sheets are at the bottom of the sidebar, and on the page while that's hidden.
+    @Test func theAccountIsAlwaysThere() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            for shows in [true, false] {
+                try await fonola.ask(["sidebar": shows])
+                #expect(try await fonola.elements.all.count { $0.label == "Account" } == 1, "sidebar: \(shows)")
+            }
         }
     }
 

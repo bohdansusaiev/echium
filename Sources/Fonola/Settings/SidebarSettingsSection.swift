@@ -6,7 +6,7 @@ struct SidebarSettingsSection: View {
 
     /// Down the columns, in the sidebar's order.
     private static let columns: [[SidebarEntry]] = [
-        [.explore, .songs, .liked, .albums], [.artists, .podcasts, .history, .downloads], [.allPlaylists, .playlists],
+        [.songs, .liked, .albums, .artists], [.podcasts, .history, .downloads], [.allPlaylists, .playlists],
     ]
 
     var body: some View {

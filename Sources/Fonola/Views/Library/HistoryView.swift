@@ -37,7 +37,7 @@ struct HistoryView: View {
         .pageStatus {
             if !account.isSignedIn {
                 ContentUnavailableView("Sign in to see your history", systemImage: "clock",
-                                       description: Text("Use the account button in the toolbar."))
+                                       description: Text("Click Sign In… in the sidebar."))
             } else if let error, sections == nil {
                 ContentUnavailableView("Couldn't load History", systemImage: "wifi.exclamationmark",
                                        description: Text(error))

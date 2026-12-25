@@ -54,7 +54,7 @@ struct PodcastsView: View {
             EmptyView()
         } else if !account.isSignedIn {
             ContentUnavailableView("Sign in to see your podcasts", systemImage: "person.crop.circle",
-                                   description: Text("Use the account button in the toolbar."))
+                                   description: Text("Click Sign In… in the sidebar."))
         } else if let error {
             ContentUnavailableView("Couldn't load this page", systemImage: "wifi.exclamationmark",
                                    description: Text(error))

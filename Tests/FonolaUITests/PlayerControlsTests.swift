@@ -58,6 +58,19 @@ extension WindowTests {
         }
     }
 
+    /// The sidebar's player has the essentials, the rest by a switch in Settings.
+    @Test func theSidebarPlayersDetailsAreASetting() async throws {
+        try await playing(.sidebar) { fonola in
+            for detailed in [false, true, false] {
+                UserDefaults.standard.set(detailed, forKey: SidebarPlayerCard.detailedKey)
+                try await fonola.settle()
+                let labels = try await fonola.elements.all.map(\.label)
+                #expect(labels.count { $0 == "Volume" } == 1)
+                for name in ["Lyrics", "Up Next", "Dislike"] { #expect(labels.contains(name) == detailed, "\(name)") }
+            }
+        }
+    }
+
     /// The sidebar's player goes with the sidebar, hidden or for want of room. The floating bar has it meanwhile, its
     /// volume too, and there is never more than one.
     @Test(arguments: [false, true]) func aHiddenSidebarLeavesThePlayer(animates: Bool) async throws {

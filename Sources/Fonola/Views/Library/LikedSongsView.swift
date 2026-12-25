@@ -30,7 +30,7 @@ struct LikedSongsView: View {
         .pageStatus {
             if !account.isSignedIn {
                 ContentUnavailableView("Sign in to see your liked songs", systemImage: "hand.thumbsup",
-                                       description: Text("Use the account button in the toolbar."))
+                                       description: Text("Click Sign In… in the sidebar."))
             } else if let error, account.liked == nil {
                 ContentUnavailableView("Couldn't load Liked Songs", systemImage: "wifi.exclamationmark",
                                        description: Text(error))

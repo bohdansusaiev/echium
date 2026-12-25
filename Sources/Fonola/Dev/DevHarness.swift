@@ -213,7 +213,7 @@ extension DevHarness {
         tool("ui", "Show a page, open or close Up Next and Now Playing, as clicking them would; or put the main window "
              + "in or out of full screen; or open Settings on a pane. Says how long the main thread has worked.", [
             "page": ["type": "string",
-                     "description": "home, explore, liked, albums, artists, history, downloads, search, or an album "
+                     "description": "home, liked, albums, artists, history, downloads, search, or an album "
                         + "(MPREb_…), playlist (VL…), podcast (MPSP…) or artist (UC…) id"],
             "upNext": ["type": "boolean"], "nowPlaying": ["type": "boolean"],
             "query": ["type": "string", "description": "Search for this, as typing it in the search field and Return"],

@@ -20,7 +20,7 @@ struct SettingsView: View {
         // Tall enough for General not to scroll, and for Appearance down to Sidebar (the title bar and tabs add 88).
         .frame(width: 620, height: 600)
         // The window's first focus, and again on each pane: with keyboard navigation on, the first
-        // control (Appearance's Toolbar tile) took it, and its ring read as a second selection.
+        // control (Appearance's player tile) took it, and its ring read as a second selection.
         // Tab still moves through the controls, ring and all.
         .focusable()
         .focusEffectDisabled()

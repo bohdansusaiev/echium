@@ -84,7 +84,7 @@ struct PlaylistsView: View {
     @ViewBuilder private var status: some View {
         if !account.isSignedIn {
             ContentUnavailableView("Sign in to see your library", systemImage: "person.crop.circle",
-                                   description: Text("Use the account button in the toolbar."))
+                                   description: Text("Click Sign In… in the sidebar."))
         } else if account.playlists.isEmpty {
             if account.isLoadingLibrary || account.isRefreshingPlaylists {
                 ProgressView()

@@ -12,7 +12,6 @@ struct StyleTile: View {
                 LinearGradient(colors: [.orange, .pink, .indigo],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 Rectangle().fill(.white.opacity(0.38)).frame(width: 17)
-                Rectangle().fill(.white.opacity(0.18)).frame(height: 10).padding(.leading, 17)
                 RoundedRectangle(cornerRadius: 2).fill(.white).shadow(radius: 1, y: 1)
                     .frame(width: marker.width, height: marker.height)
                     .offset(x: marker.minX, y: marker.minY)

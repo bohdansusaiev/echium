@@ -45,6 +45,9 @@ import Testing
         window.close()
     }
 
+    /// A newer version there is, for a look at it.
+    static var updates: UpdateChecker?
+
     private init(_ library: FakeYouTube.Library, size: NSSize, signedIn: Bool, animates: Bool,
                  style: PlayerStyle) async throws {
         URLProtocol.registerClass(FakeYouTube.self)
@@ -70,6 +73,7 @@ import Testing
         downloads = Downloads(indexURL: downloadsFile)
         let host = NSHostingView(rootView: RootView().environment(player).environment(account)
             .environment(downloads)
+            .environment(Self.updates)
             .tint(AccentChoice.standard.tint)
             .transaction {
                 if !animates { ($0.animation, $0.disablesAnimations) = (nil, true) }
@@ -95,6 +99,10 @@ import Testing
     func open(_ page: String) async throws {
         try await ask(["page": page])
     }
+
+    /// ⌘[ or ⌘], as the Go menu has them: the window has a button only on a page opened from another.
+    func goBack() async throws { try await ask(["go": "back"]) }
+    func goForward() async throws { try await ask(["go": "forward"]) }
 
     /// What the dev harness's `ui` tool does: `upNext`, `nowPlaying`, `query`.
     func ask(_ what: [String: Any]) async throws {

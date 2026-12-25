@@ -53,17 +53,45 @@ extension WindowTests {
                     return true
                 }.cgImage(forProposedRect: nil, context: nil, hints: nil)!
                 FakeYouTube.covers.withLock { $0["any"] = NSBitmapImageRep(cgImage: banner).representation(using: .png, properties: [:])! }
-                for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-                    w.appearance = NSAppearance(named: look)
-                    try await fonola.open("UCchannel"); try await shot("\(mode)-channel")
-                    try await fonola.open("UC1"); try await shot("\(mode)-artist")
-                    try await fonola.ask(["upNext": true]); try await shot("\(mode)-artist-next")
-                    try await fonola.ask(["upNext": false])
-                    let clip = fonola.page!.contentView
-                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: clip.bounds.minY - 90)); try await shot("\(mode)-pulled")
-                    clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 140)); try await shot("\(mode)-scrolled")
-                    try await fonola.open("explore"); try await shot("\(mode)-explore")
-                    try await fonola.open("search"); try await shot("\(mode)-search")
+                let updates = UpdateChecker(currentVersion: "0.3.0", defaults: UserDefaults(suiteName: "look")!, fetch: {
+                    AppRelease(version: "0.4.0", url: URL(string: "https://x")!)
+                }, notify: { _, _ in })
+                await updates.check(userAsked: true)
+                TestWindow.updates = updates
+                for style in PlayerStyle.allCases {
+                    try await TestWindow.with(Self.small, scrollBars: .overlay, player: style) { fonola in
+                        let w = fonola.window
+                        w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+                        w.titlebarAppearsTransparent = true
+                        w.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+                        w.ignoresMouseEvents = true
+                        w.setFrame(NSRect(x: 100, y: 100, width: 1200, height: 760), display: true)
+                        w.orderBack(nil)
+                        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: w)
+                        var item = QueueItem(videoID: "song1", title: "Don't Be so Serious", artist: "Low Roar")
+                        (item.artworkURL, item.duration) = (URL(string: "https://lh3.googleusercontent.com/any"), 373)
+                        fonola.player.restore(SavedQueue(items: [item], index: 0, position: 120, source: "Chill Mix"))
+                        for word in ["rain", "queen", "slow mornings"] { fonola.account.searches.add(word) }
+                        @MainActor func shot(_ name: String) async throws {
+                            try await fonola.settle(); try await Task.sleep(for: .milliseconds(500))
+                            let image = cap(.null, 8, UInt32(w.windowNumber), 1)!.takeRetainedValue()
+                            try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
+                                .write(to: URL(filePath: "\(dir)/\(style)-\(name).png"))
+                        }
+                        for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                            w.appearance = NSAppearance(named: look)
+                            try await fonola.open("search"); try await shot("\(mode)-search")
+                            try await fonola.ask(["query": "queen"]); try await shot("\(mode)-results")
+                            try await fonola.open("MPREb_1"); try await shot("\(mode)-album")
+                            guard mode == "dark" else { continue }
+                            try await fonola.open("home"); try await shot("\(mode)-home")
+                            try await fonola.open("liked"); try await shot("\(mode)-liked")
+                            try await fonola.ask(["upNext": true, "page": "UC1"]); try await shot("\(mode)-artist-next")
+                            try await fonola.ask(["upNext": false, "sidebar": false]); try await shot("\(mode)-nosidebar")
+                            try await fonola.open("search"); try await shot("\(mode)-nosidebar-search")
+                            try await fonola.ask(["sidebar": true])
+                        }
+                    }
                 }
                 return
             }

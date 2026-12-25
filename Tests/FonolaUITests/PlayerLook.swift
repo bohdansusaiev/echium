@@ -48,6 +48,13 @@ extension WindowTests {
                     window.setFrame(NSRect(x: 100, y: 100, width: width, height: 700), display: true)
                     try await shoot("\(width)")
                 }
+                if style == .sidebar {
+                    try await fonola.press("Volume")
+                    try await shoot("volume")
+                    try await fonola.press("Close Volume")
+                    UserDefaults.standard.set(true, forKey: SidebarPlayerCard.detailedKey)
+                    try await shoot("detailed")
+                }
                 if n == 0 {
                     try await fonola.ask(["sidebar": false])
                     try await shoot("no-sidebar")

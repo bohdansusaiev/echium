@@ -12,6 +12,7 @@ struct DevWindowHooks: ViewModifier {
     @Binding var query: String
     let submittedQuery: String
     let search: () -> Void
+    let travel: PageTravel
 
     func body(content: Content) -> some View {
         content
@@ -24,7 +25,7 @@ struct DevWindowHooks: ViewModifier {
     }
 
     private static let pages: [String: SidebarItem] = [
-        "home": .home, "explore": .explore, "playlists": .playlists, "allSongs": .allSongs, "songs": .allSongs,
+        "home": .home, "playlists": .playlists, "allSongs": .allSongs, "songs": .allSongs,
         "liked": .liked, "search": .search, "history": .history, "downloads": .downloads,
         "albums": .albums, "artists": .artists, "podcasts": .podcasts,
     ]
@@ -39,6 +40,8 @@ struct DevWindowHooks: ViewModifier {
                 selection = .artist(name)
             }
         }
+        if ask["go"] as? String == "back" { travel.goBack() }
+        if ask["go"] as? String == "forward" { travel.goForward() }
         if let shows = ask["sidebar"] as? Bool { showsSidebar = shows }
         if let open = ask["upNext"] as? Bool { showsUpNext = open }
         if let open = ask["nowPlaying"] as? Bool { showsNowPlaying = open }

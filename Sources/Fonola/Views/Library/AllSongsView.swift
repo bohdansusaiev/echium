@@ -44,7 +44,7 @@ struct AllSongsView: View {
         .pageStatus {
             if !account.isSignedIn {
                 ContentUnavailableView("Sign in to see your library", systemImage: "music.note",
-                                       description: Text("Use the account button in the toolbar."))
+                                       description: Text("Click Sign In… in the sidebar."))
             } else if let error, !hasSnapshot {
                 ContentUnavailableView("Couldn't load Songs", systemImage: "wifi.exclamationmark",
                                        description: Text(error))

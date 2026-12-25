@@ -20,7 +20,7 @@ struct Sidebar: View {
     @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
     @Environment(Downloads.self) private var downloads
     @Environment(Player.self) private var player
-    @State private var signingIn = false
+    @Environment(\.signIn) private var signIn
     /// The Playlists heading's +: the New Playlist sheet, for an empty one.
     @Environment(\.newPlaylist) private var newPlaylistSheet
     @Environment(\.openLink) private var openLink
@@ -44,7 +44,6 @@ struct Sidebar: View {
                 VStack(alignment: .leading, spacing: 2) {
                     row(.search, Text("Search"), "magnifyingglass", action: openSearch)
                     row(.home, Text("Home"), "house")
-                    if hidden[shows: .explore] { row(for: .explore) }
                     if account.isSignedIn || account.isSigningBackIn {
                         library(hidden.shown(of: SidebarEntry.library))
                         if hidden[shows: .allPlaylists] || hidden[shows: .playlists] {
@@ -61,17 +60,22 @@ struct Sidebar: View {
             .scrollIndicators(.never)
             .scrollBounceBehavior(.basedOnSize)
             .contextMenu { SidebarEntryMenu() }   // rows have their own; also when there's hardly a row left
-            if style == .sidebar { SidebarPlayerCard(cover: cover, showsUpNext: $showsUpNext) }
+            VStack(spacing: 6) {
+                UpdateButton(isRow: true)
+                if style == .sidebar { SidebarPlayerCard(cover: cover, showsUpNext: $showsUpNext) }
+                AccountButton(isRow: true)
+            }
+            .padding(.top, 6)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 14)
+        .padding(.top, 14)
+        .padding(.bottom, 10)
         .frame(maxHeight: .infinity, alignment: .top)
         .followsMenuBar(reveal)
         .modifier(SidebarSurface(floats: WindowChrome.sidebarFloats))
         .confirmsDeletion(of: doomed, isPresented: $confirmingDelete) { gone in
             if selection == .collection(gone.browseID) { selection = .home }
         }
-        .sheet(isPresented: $signingIn) { SignInSheet() }
     }
 
     private func newPlaylist() { newPlaylistSheet?.wrappedValue = NewPlaylistRequest() }
@@ -201,7 +205,7 @@ struct Sidebar: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Sign In…") { signingIn = true }
+            Button("Sign In…") { signIn?.wrappedValue = .before }
                 .buttonStyle(.prominent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.small)
@@ -220,6 +224,13 @@ enum WindowChrome {
     /// Full height of the top bar strip, symmetric around y = 26 so controls sit vertically centered.
     static let barHeight: CGFloat = toolbarHeight + 2 * topInset
     static let panelGap: CGFloat = 10
+    /// The middle of the window's buttons.
+    static let buttonsLine: CGFloat = 26
+    /// The clear strip over a page, which moves the window as a title bar would; the whole bar while the sidebar's
+    /// hidden, as the window's buttons are over the page then.
+    static let stripHeight: CGFloat = 28
+    /// From the window's top to a page's own, under the strip.
+    static let pageTop: CGFloat = stripHeight + panelGap
     static let sideInset: CGFloat = 16
     static let panelWidth: CGFloat = 304
     /// Up Next's and Now Playing's panels, and the sidebar's: they sit just inside the window's corners, which
@@ -231,49 +242,51 @@ enum WindowChrome {
     static let sidebarCornerRadius: CGFloat = if #available(macOS 26, *) { 22 } else { 10 }
 }
 
-/// The bar across the top of the content: Back and Forward, and the account at the end. The rest of it acts as a
-/// title bar: drag, double-click to zoom.
+/// What's over the page: nothing but a strip to move the window by (a double-click zooms), Back on a page opened from
+/// another, and while the sidebar's hidden the way back to it and what's at its bottom.
 struct TopBar: View {
     /// Room for the traffic lights, the 36 pt sidebar button, and its 10 pt trailing gap. In full screen too:
     /// the traffic lights come down with the menu bar, onto the bar.
     static let hiddenSidebarLeadingInset: CGFloat = 134
 
-    let canGoBack: Bool
-    let canGoForward: Bool
-    let goBack: () -> Void
-    let goForward: () -> Void
+    /// Nil where the page needs none.
+    let goBack: (() -> Void)?
     let showsSidebar: Bool
     let showSidebar: () -> Void
+    /// Search's field is on this line and has its own.
+    let movesWindow: Bool
     @Environment(\.showsNowPlaying) private var showsNowPlaying
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 10) {
             if !showsSidebar { sidebarToggle }
-            GlassGroup {
+            if let goBack {
                 Button("Back", systemImage: "chevron.left", action: goBack)
-                    .disabled(!canGoBack)
-                    .keyboardShortcut("[")
-                Button("Forward", systemImage: "chevron.right", action: goForward)
-                    .disabled(!canGoForward)
-                    .keyboardShortcut("]")
+                    .help("Back (⌘[)")
+                    .transition(.opacity)
             }
-            Color.clear.titleBarArea()
-            AccountButton()
-                .buttonStyle(GlyphButtonStyle(size: 36, onGlass: true))
+            Spacer(minLength: 0)
+            if !showsSidebar {
+                UpdateButton(isRow: false)
+                AccountButton(isRow: false)
+            }
         }
+        .buttonStyle(GlyphButtonStyle(size: 36, onGlass: true))
         .labelStyle(.iconOnly)
         .frame(height: WindowChrome.toolbarHeight)
+        .padding(.top, WindowChrome.topInset)
+        .frame(height: showsSidebar ? WindowChrome.stripHeight : nil, alignment: .top)
+        .background { if movesWindow { Color.clear.titleBarArea() } }
     }
 
     /// After the window's buttons; its room stays while Now Playing covers it.
     @ViewBuilder private var sidebarToggle: some View {
         let inset = Self.hiddenSidebarLeadingInset
         if showsNowPlaying?.wrappedValue == true {
-            Color.clear.frame(width: inset)
+            Color.clear.frame(width: inset - 10)
         } else {
             SidebarToggle(action: showSidebar)
                 .padding(.leading, inset - SidebarToggle.size - 10)
-                .padding(.trailing, 10)
         }
     }
 }

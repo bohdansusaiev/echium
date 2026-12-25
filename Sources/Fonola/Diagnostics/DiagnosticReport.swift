@@ -12,9 +12,10 @@ enum DiagnosticReport {
 
     /// Fonola's own settings the report shows: none holds a path, an ID or a name.
     @MainActor private static let settingKeys = [
-        "liquidGlass", "livingArtwork", "playerStyle", "appearance", "accent", LaunchPage.key, MenuBarItem.key,
-        "menuBarTitle", SongNotifications.key, UpdateFrequency.key, "discordPresence", "reportHistory",
-        "restrictedMode", "autoplay", "lyricsSource", "lyricsTextSize", "downloadLyrics", "keepPlaylistsDownloaded",
+        "liquidGlass", "livingArtwork", "playerStyle", SidebarPlayerCard.detailedKey, "appearance", "accent",
+        LaunchPage.key, MenuBarItem.key, "menuBarTitle", SongNotifications.key, UpdateFrequency.key,
+        "discordPresence", "reportHistory", "restrictedMode", "autoplay", "lyricsSource", "lyricsTextSize",
+        "downloadLyrics", "keepPlaylistsDownloaded",
         "miniPlayerForm", "miniPlayerKeepsOnTop", "miniPlayerOnAllSpaces", "miniPlayerPanel", "nowPlayingShowsPanel",
         "nowPlayingTab", "nowPlayingPanelWidth", PlayingIcon.key, titlesKey
     ]

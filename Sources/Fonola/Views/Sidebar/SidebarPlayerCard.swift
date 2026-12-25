@@ -1,14 +1,19 @@
 import SwiftUI
 
-/// Style C, as drawn: a card docked at the bottom of the sidebar, the floating bar's little sister. The song has the
-/// whole width, then the progress line between its times, Shuffle to Repeat, and Lyrics, Up Next, Like, Dislike, the
-/// volume and ⋯. It fills with the cover's colors as the song goes on.
+/// Style C, as drawn: a card docked near the bottom of the sidebar, the floating bar's little sister. The song has
+/// the whole width, then the progress line between its times, and Shuffle to Repeat with the volume. Detailed, by a
+/// switch in Settings, it has a row more: Lyrics, Up Next, Like, Dislike, the volume and ⋯; else those but ⋯ are in
+/// its context menu. It fills with the cover's colors as the song goes on.
 struct SidebarPlayerCard: View {
+    static let detailedKey = "sidebarPlayerDetailed"
+
     let cover: Namespace.ID
     @Binding var showsUpNext: Bool
     @Environment(Player.self) private var player
     @Environment(\.showsNowPlaying) private var showsNowPlaying
+    @AppStorage(Self.detailedKey) private var isDetailed = false
     @State private var scrub = BarScrub()
+    @State private var saving: QueueItem?
 
     var body: some View {
         VStack(spacing: 4) {
@@ -25,9 +30,13 @@ struct SidebarPlayerCard: View {
             }
             BarTimeline(scrub: scrub).frame(height: 16)
             HStack(spacing: 0) {
-                TransportButtons().frame(maxWidth: .infinity)
+                Group {
+                    TransportButtons()
+                    if !isDetailed { VolumeButton() }
+                }
+                .frame(maxWidth: .infinity)
             }
-            HStack(spacing: 0) { extras.frame(maxWidth: .infinity) }
+            if isDetailed { HStack(spacing: 0) { extras.frame(maxWidth: .infinity) } }
         }
         .font(.system(size: 15))
         .buttonStyle(GlyphButtonStyle(size: 32))
@@ -39,9 +48,26 @@ struct SidebarPlayerCard: View {
         .background { BarFill(scrub: scrub).clipShape(.rect(cornerRadius: 16)) }
         .coordinateSpace(.named(BarScrub.space))
         .modifier(PlayerSurface(cornerRadius: 16))
-        .contextMenu { PlayingSongMenu() }
-        .padding(.top, 8)
+        .modifier(SavePopover(song: player.current, arrowEdge: .top,
+                              answersShortcut: !isDetailed && answersShortcut, saving: $saving))
+        // Up Next's shortcut, the button itself being in the menu.
+        .background { if !isDetailed { UpNextToggle(showsUpNext: $showsUpNext).opacity(0).accessibilityHidden(true) } }
+        .contextMenu {
+            if !isDetailed {
+                Group {
+                    if !player.isOnEpisode { LyricsButton() }
+                    Toggle("Up Next", systemImage: "list.bullet", isOn: $showsUpNext)
+                    if player.isOnEpisode { SpeedPicker(player: player) }
+                }
+                .labelStyle(.titleAndIcon)
+                .toggleStyle(.automatic)
+                Divider()
+            }
+            PlayingSongMenu()
+        }
     }
+
+    private var answersShortcut: Bool { showsNowPlaying?.wrappedValue != true }
 
     @ViewBuilder private var extras: some View {
         if player.isOnEpisode { SpeedButton() } else { LyricsButton() }
@@ -51,7 +77,7 @@ struct SidebarPlayerCard: View {
             DislikeToggle(videoID: player.current?.videoID)
         }
         VolumeButton()
-        PlayerMoreMenu(saves: player.current, answersShortcut: showsNowPlaying?.wrappedValue != true)
+        PlayerMoreMenu(saves: player.current, answersShortcut: answersShortcut)
     }
 
     private var songHelp: String {

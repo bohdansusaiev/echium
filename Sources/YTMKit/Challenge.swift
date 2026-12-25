@@ -195,7 +195,7 @@ actor ChallengeSolver {
         defer { try? handle.close() }
         guard let start = try? handle.read(upToCount: 16), let newline = start.firstIndex(of: UInt8(ascii: "\n"))
         else { return nil }
-        return Int(String(decoding: start[..<newline], as: UTF8.self))
+        return String(bytes: start[..<newline], encoding: .utf8).flatMap { Int($0) }
     }
 
     /// Run EJS on the player script; its output is the preprocessed player. In a pool of its own: what JavaScriptCore

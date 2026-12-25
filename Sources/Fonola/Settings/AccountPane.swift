@@ -27,7 +27,8 @@ struct AccountPane: View {
                 } header: {
                     Text("Accounts")
                 } footer: {
-                    Text("The account picture in the toolbar switches between them. Each account’s session stays in "
+                    Text("Click your name at the bottom of the sidebar to switch between them. "
+                         + "Each account’s session stays in "
                          + "your Keychain, on this Mac only. Downloads and settings are shared.")
                 }
             }
@@ -47,7 +48,7 @@ struct AccountPane: View {
         .sheet(isPresented: $signingIn) { SignInSheet() }
     }
 
-    /// As the toolbar's Sign In and Add Account… do.
+    /// As the main window's Sign In and Add Account… do.
     private func signIn() {
         signingIn = true
     }

@@ -6,7 +6,7 @@ import Testing
 /// Random libraries, window sizes and moves through the real window. Each rule here is one that a freeze broke.
 extension WindowTests {
     nonisolated static let libraryPages = ["playlists", "albums", "artists", "songs", "liked"]
-    nonisolated static let otherPages = ["home", "explore", "history", "downloads", "VLPL1", "MPREb_1", "UC1"]
+    nonisolated static let otherPages = ["home", "search", "history", "downloads", "VLPL1", "MPREb_1", "UC1"]
     nonisolated static let podcastPages = ["podcasts", "MPSP0"]
     nonisolated static let everyPage: [String] = libraryPages + otherPages + podcastPages + ["search"]
 
@@ -21,13 +21,15 @@ extension WindowTests {
         }
     }
 
-    @Test(arguments: Fuzz.seeds(8)) func fuzzPages(seed: UInt64) async throws {
+    /// The last is a podcast with a few episodes, in a window it only just fits: its scroll bar came and went for good.
+    @Test(arguments: Fuzz.seeds(8) + [376_265_152]) func fuzzPages(seed: UInt64) async throws {
         var fuzz = Fuzz(seed: seed)
         let library = FakeYouTube.Library(&fuzz)
         let bars = fuzz.chance(75) ? NSScroller.Style.legacy : .overlay
         let size = NSSize(width: fuzz.int(880...1900), height: fuzz.int(600...1200))
         try await TestWindow.with(library, size: size, scrollBars: bars, animates: fuzz.chance(50),
                                   player: fuzz.pick(PlayerStyle.allCases)) { fonola in
+            UserDefaults.standard.set(seed.isMultiple(of: 2), forKey: SidebarPlayerCard.detailedKey)
             if fuzz.chance(30) { try await fonola.ask(["upNext": true]) }
             for name in [fuzz.pick(Self.libraryPages), fuzz.pick(Self.libraryPages + Self.otherPages + Self.podcastPages)] {
                 try await unlessStuck("seed \(seed), \(name), \(library.summary), \(size)") {
@@ -90,7 +92,7 @@ extension WindowTests {
     /// The bar's controls fit beside each other, in the window, however wide it is.
     private func expectNothingOverlaps(_ fonola: TestWindow) async throws {
         let bar = try await fonola.elements.children.filter { $0.role.hasSuffix("Button") || $0.role == "CheckBox" }
-        #expect(bar.count > 12)
+        #expect(bar.count >= 8, "\(bar.map(\.label))")   // the slim sidebar player's, and the account
         let window = fonola.window.frame
         for (n, control) in bar.enumerated() {
             #expect(window.contains(control.frame), "\(control.label) sticks out of the window: \(control.frame)")

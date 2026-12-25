@@ -5,7 +5,7 @@ import Testing
 
 /// Pages been to before: there at once, and where they were left.
 extension WindowTests {
-    @Test(arguments: ["liked", "albums", "MPREb_1", "UC1", "explore"])
+    @Test(arguments: ["liked", "albums", "MPREb_1", "UC1", "search"])
     func backIsAtOnceAndWhereItWas(page: String) async throws {
         var library = Self.library(of: 300)
         library.pageSize = 50
@@ -18,7 +18,7 @@ extension WindowTests {
             #expect(left > top + 10, "it scrolls")
             try await fonola.open("downloads")
             let asked = FakeYouTube.asked.count { $0.hasPrefix("browse") }
-            try await fonola.press("Back")
+            try await fonola.goBack()
             let back = try #require(fonola.page).contentView.bounds.minY
             #expect(abs(back - left) < 2, "left at \(left), back at \(back)")
             if page != "liked", page != "albums" {   // these two read their lists again on each visit

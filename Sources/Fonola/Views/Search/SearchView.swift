@@ -107,7 +107,17 @@ struct SearchView: View {
         let previews = SearchPreview.sections(hits, filter: context.filter, columns: columns)
         let awaitsTop = loadingOnline && context.filter == nil && !hits.isEmpty
 
-        if top != nil || awaitsTop { SearchTopResult(top: top) }
+        let shownHere = Set(previews.flatMap(\.hits).map(\.id))
+        let found = pages.hits.filter { !shownHere.contains($0.id) }
+        // Beside the top result, the songs found: the page is empty there, and they're what's mostly looked for.
+        let songs = top != nil && context.filter == nil && columns >= Self.columnsForSongs
+            ? found.filter { SearchHitGroup.grouped([$0]).first?.kind == .songs } : []
+        if top != nil || awaitsTop {
+            HStack(alignment: .top, spacing: 28) {
+                SearchTopResult(top: top)
+                if !songs.isEmpty { songsBeside(songs) }
+            }
+        }
         ForEach(previews) { preview in
             let expanded = expandedPreviews.contains(preview.id)
             let limit = preview.context.filter == .songs || preview.context.filter == .videos ? 24 : 30
@@ -133,8 +143,8 @@ struct SearchView: View {
             }
         }
 
-        let visible = Set(previews.flatMap(\.hits).map(\.id))
-        let results = pages.hits.filter { !visible.contains($0.id) }
+        let beside = Set(songs.map(\.id))
+        let results = found.filter { !beside.contains($0.id) }
         if context.filter != nil, !hits.isEmpty, !results.isEmpty {
             Text("YouTube Music").font(.title.bold())
         }
@@ -146,6 +156,25 @@ struct SearchView: View {
                 SearchFooter { await loadMore(continuation) }.id(continuation)
             }
         }
+    }
+
+    /// A window with room for songs beside the top result.
+    private static let columnsForSongs = 4
+
+    private func songsBeside(_ songs: [MusicHit]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Songs").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button { withMotion { context = SearchContext(filter: .songs) } } label: {
+                    Text("See all").font(.callout.weight(.semibold)).padding(.horizontal, 12)
+                }
+                .buttonStyle(GlyphButtonStyle(size: 28, onGlass: true))
+                .accessibilityLabel("See all results for Songs")
+            }
+            hitList(Array(songs.prefix(4)))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var statusOverlay: some View {

@@ -28,7 +28,7 @@ extension WindowTests {
             hide(SidebarEntry.library)
             try await fonola.settle()
             let withoutLibrary = try await sidebar(fonola)
-            #expect(Array(withoutLibrary.prefix(4)) == ["Search", "Home", "Explore", "Playlists"])
+            #expect(Array(withoutLibrary.prefix(3)) == ["Search", "Home", "Playlists"])
             hide([.playlists])
             try await fonola.settle()
             let withoutPlaylists = try await sidebar(fonola)
@@ -52,7 +52,7 @@ extension WindowTests {
             _ = try await fonola.pageElements.control("Album 1")
             try await fonola.open("podcasts")
             #expect(try await fonola.title == "Podcasts")
-            try await fonola.press("Back")
+            try await fonola.goBack()
             #expect(try await fonola.title == "Albums")
         }
     }
@@ -90,7 +90,7 @@ extension WindowTests {
         try await TestWindow.with(Self.small, signedIn: false) { fonola in
             #expect(try await !sidebar(fonola).contains("Downloads"))
             try await fonola.hasDownloaded(["Kept Song"])
-            #expect(try await Array(sidebar(fonola).prefix(5)) == ["Search", "Home", "Explore", "Library", "Downloads"])
+            #expect(try await Array(sidebar(fonola).prefix(4)) == ["Search", "Home", "Library", "Downloads"])
             try await fonola.press("Downloads")
             #expect(try await fonola.title == "Downloads")
             #expect(try await fonola.pageElements.all.contains { $0.label.contains("Kept Song") || $0.value == "Kept Song" })

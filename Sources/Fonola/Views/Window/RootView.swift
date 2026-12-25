@@ -1,12 +1,12 @@
 import SwiftUI
 
 enum SidebarItem: Hashable, Codable {
-    case home, explore, playlists, allSongs, liked, albums, artists, podcasts, history, downloads, search
+    case home, playlists, allSongs, liked, albums, artists, podcasts, history, downloads, search
     /// An album (`MPREb_…`) or a playlist (`VL…`).
     case collection(String)
     /// An artist (`UC…`).
     case artist(String)
-    /// A page Explore's buttons open: New releases, Charts, Moods & genres, one mood or genre.
+    /// A page Search's shelves open: New releases, Charts, Moods & genres, one mood or genre.
     case browse(String, params: String?)
 
     /// Whoever a song is by: an artist or a channel, or the podcast (`MPSP…`) an episode is from.
@@ -20,6 +20,8 @@ extension EnvironmentValues {
     /// sidebar and Up Next to the window's edges, so the blur macOS draws under the top bar spans the window;
     /// its content is kept in the column by content margins, not the safe area (the blur stops at the safe area).
     @Entry var pageMargins = EdgeInsets()
+    /// How far under the window's top the page starts.
+    @Entry var pageTop = WindowChrome.pageTop
 }
 
 extension View {
@@ -56,7 +58,7 @@ private struct ShelfColumns: ViewModifier {
 }
 
 /// The main window, laid out as in the design: the sidebar as a glass panel inset from the
-/// window's edges, the bar of controls across the top of the content, the page under it, and
+/// window's edges, the page beside it up to the window's top, the player along the bottom, and
 /// Up Next as a glass panel beside the page.
 struct RootView: View {
     private static let panelAnimation = Animation.snappy(duration: 0.3)
@@ -130,6 +132,9 @@ struct RootView: View {
         ZStack(alignment: .topLeading) {
             HStack(alignment: .top, spacing: 16) {
                 page
+                    // Clear of Back, on the page itself so that the one on its way out stays where it is.
+                    .contentMargins(.top, startsUnderBack ? WindowChrome.barHeight - WindowChrome.stripHeight : 0,
+                                    for: .scrollContent)
                     .environment(\.pagePlace, places.place(of: placeID(selection)))
                     .id(selection)
                     .transition(.rise(reduceMotion: reduceMotion))
@@ -139,6 +144,8 @@ struct RootView: View {
                     .contentMargins(.trailing, pageTrailingReach, for: .scrollContent)
                     .environment(\.pageMargins,
                                  EdgeInsets(top: 0, leading: pageReach, bottom: 0, trailing: pageTrailingReach))
+                    .environment(\.pageTop, showsSidebar ? WindowChrome.pageTop
+                                 : WindowChrome.topInset + WindowChrome.toolbarHeight + WindowChrome.panelGap)
                     .padding(.leading, -pageReach)
                     .padding(.trailing, -pageTrailingReach)
                     .padding(.horizontal, 4)
@@ -200,20 +207,20 @@ struct RootView: View {
             }
             .padding(.leading, contentLeading)
             .padding(.trailing, WindowChrome.sideInset)
-            // The bar over the page: the page scrolls on under its glass and macOS's soft blur, its content
-            // starting below it. Stacked above the page, it stopped at the bar's edge (on macOS 26 a hard cut).
-            // On the whole window, the sidebar laid over it: macOS draws the blur only as wide as the view
-            // the bar is on.
+            // The strip over the page: the page scrolls on under it and macOS's soft blur, its content starting below.
+            // On the whole window, the sidebar laid over it: macOS draws the blur only as wide as the bar's view.
             .topBar(spacing: WindowChrome.panelGap) {
-                TopBar(canGoBack: !back.isEmpty, canGoForward: !forward.isEmpty,
-                       goBack: { travel(from: &back, to: &forward) },
-                       goForward: { travel(from: &forward, to: &back) },
-                       showsSidebar: showsSidebar, showSidebar: { showsSidebar = true })
-                    .padding(.top, WindowChrome.topInset)
-                    // Full screen: below the menu bar, on a sheet of blur over the page.
+                TopBar(goBack: showsBack ? { travel(from: &back, to: &forward) } : nil,
+                       showsSidebar: showsSidebar, showSidebar: { showsSidebar = true },
+                       movesWindow: selection != .search || !showsSidebar)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsBack)
+                    // Full screen: below the menu bar; with the window's buttons over the page, on a sheet of blur.
                     .background(alignment: .bottom) {
-                        MenuBarBackdrop(reveal: reveal, barHeight: WindowChrome.topInset + WindowChrome.toolbarHeight)
-                            .padding(.horizontal, -16)
+                        if !showsSidebar {
+                            MenuBarBackdrop(reveal: reveal,
+                                            barHeight: WindowChrome.topInset + WindowChrome.toolbarHeight)
+                                .padding(.horizontal, -16)
+                        }
                     }
                     .followsMenuBar(reveal)
                     .padding(.leading, contentLeading)
@@ -306,6 +313,7 @@ struct RootView: View {
             forward.removeAll()
         }
         .modifier(HoldsVolumePanel())
+        .modifier(AccountSheets())
         .overlay {
             if showsNowPlaying {
                 // A quick fade, while the cover flies between the player and its place here.
@@ -329,6 +337,7 @@ struct RootView: View {
         .openLinkSheet($openLink)
         .focusedSceneValue(\.nowPlaying, $showsNowPlaying)
         .focusedSceneValue(\.showsSidebar, $showsSidebar)
+        .focusedSceneValue(\.travel, pageTravel)
         .focusedSceneValue(\.saveToPlaylist, $savesToPlaylist)
         .focusedSceneValue(\.newPlaylist, $newPlaylist)
         // Save to Playlist's changes go on this window's undo list, wherever they were made.
@@ -336,7 +345,7 @@ struct RootView: View {
         #if DEBUG
         .modifier(DevWindowHooks(selection: $selection, showsSidebar: $showsSidebar, showsUpNext: $showsUpNext,
                                  showsNowPlaying: $showsNowPlaying, query: $query,
-                                 submittedQuery: submittedQuery, search: search))
+                                 submittedQuery: submittedQuery, search: search, travel: pageTravel))
         #endif
     }
 }
@@ -382,22 +391,36 @@ private extension RootView {
             DownloadsView()
         case .search:
             SearchPage(query: $query, submitted: $submittedQuery, context: $searchContext,
-                       focusRequest: searchFocusRequest, search: search,
-                       kept: account.pages.page(SearchPage.moods), era: account.pages.era)
+                       focusRequest: searchFocusRequest, search: search)
         case .collection(let id):
             CollectionView(browseID: id, kept: account.pages.page(.collection(id)), era: account.pages.era)
         case .artist(let id):
             ArtistView(browseID: id, kept: account.pages.page(.artist(id)), era: account.pages.era)
-        case .explore:
-            browse("FEmusic_explore", title: "Explore")
         case .browse(let id, let params):
-            browse(id, params: params)
+            BrowseView(browseID: id, params: params, kept: account.pages.page(.browse(id, params: params)),
+                       era: account.pages.era)
         }
     }
 
-    private func browse(_ id: String, params: String? = nil, title: String? = nil) -> BrowseView {
-        BrowseView(browseID: id, params: params, title: title, kept: account.pages.page(.browse(id, params: params)),
-                   era: account.pages.era)
+    /// A page opened from another, not one of the sidebar's own: Back is over it.
+    private var isOpenedFromAnother: Bool {
+        switch selection {
+        case .collection, .artist, .browse: true
+        default: false
+        }
+    }
+
+    private var showsBack: Bool { isOpenedFromAnother && !back.isEmpty }
+
+    /// An artist's page has its picture there.
+    private var startsUnderBack: Bool {
+        if case .artist = selection { return false }
+        return isOpenedFromAnother && showsSidebar
+    }
+
+    private var pageTravel: PageTravel {
+        PageTravel(canGoBack: !back.isEmpty, canGoForward: !forward.isEmpty,
+                   goBack: { travel(from: &back, to: &forward) }, goForward: { travel(from: &forward, to: &back) })
     }
 
     /// Search's row: its first page, whatever was searched for before.
@@ -440,45 +463,5 @@ private extension RootView {
         var atOnce = Transaction()
         atOnce.disablesAnimations = true
         withTransaction(atOnce) { selection = page.page }
-    }
-}
-
-/// The window's ground: the playing song's cover, blurred into a wash of its colours across the
-/// top, fading into the ground below. The sidebar's and the bar's glass pick it up. It reads the
-/// song itself, so a new song redraws just this, not the window around it.
-private struct WindowWash: View {
-    @Environment(Player.self) private var player
-
-    var body: some View {
-        Color.canvas
-            .overlay(alignment: .top) {
-                GeometryReader { geo in
-                    let width = max(geo.size.width + 240, 240)
-                    let base: CGFloat = 160
-                    let scale = width / base
-                    let artHeight = 620 / scale
-                    let blurPad = 80 / scale
-                    // Blurred small, flattened, then scaled up (as in NowPlayingView's LivingArtwork):
-                    // avoids running a live 80 pt blur across the window behind every 120 Hz scroll frame.
-                    ArtworkView(url: player.current?.artworkURL)
-                        .frame(width: base, height: artHeight)
-                        .padding(.bottom, blurPad)
-                        .blur(radius: blurPad)
-                        .saturation(1.3)
-                        .drawingGroup()
-                        .scaleEffect(scale, anchor: .topLeading)
-                        .offset(x: -120, y: -220)
-                        .opacity(0.45)
-                        .id(player.current?.artworkURL)
-                        .transition(.opacity)
-                }
-                .frame(height: 470)
-                .clipped()
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0),
-                                             .init(color: .clear, location: 0.92)],
-                                     startPoint: .top, endPoint: .bottom))
-                .animation(.easeInOut(duration: 0.8), value: player.current?.artworkURL)
-            }
-            .accessibilityHidden(true)
     }
 }

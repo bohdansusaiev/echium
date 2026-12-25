@@ -39,7 +39,7 @@ struct CollectionView: View {
         // their places while its songs are still coming, and work once they can (`canShape`).
         let own = songs.card == nil ? nil : songs
         ScrollViewReader { scroller in
-            ScrollView {
+            SteadyScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if let page {
                         CollectionHeader(kicker: kicker(page), title: page.title,
@@ -71,7 +71,6 @@ struct CollectionView: View {
                 .padding(.horizontal, 4)
                 .padding(.bottom, 24)
             }
-            .keepsPlace()
         }
         .onDisappear(perform: keep)
         .contentShape(.rect)

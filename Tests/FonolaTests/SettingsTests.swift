@@ -38,8 +38,8 @@ struct SettingsTests {
         newer[shows: .podcasts] = true
         #expect(newer.rawValue == "audiobooks,radio")
         // What's saved, by name: a case renamed would show what was hidden.
-        #expect(SidebarEntry.allCases.map(\.rawValue) == ["explore", "songs", "liked", "albums", "artists", "podcasts",
-                                                          "history", "downloads", "allPlaylists", "playlists"])
+        #expect(SidebarEntry.allCases.map(\.rawValue) == ["songs", "liked", "albums", "artists", "podcasts", "history",
+                                                          "downloads", "allPlaylists", "playlists"])
     }
 
     /// System follows the Mac's accent, except Multicolor, where Fonola uses its own violet.
