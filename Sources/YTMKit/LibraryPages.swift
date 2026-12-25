@@ -215,16 +215,27 @@ extension Pages {
         return add ? libraryAddToken(row) : libraryRemovalToken(row)
     }
 
+    /// The playlist behind an album, which is what's added to the library: in the page's Play button, whose command
+    /// comes in two kinds, in the page's own address, and with each of its songs.
     static func albumPlaylistID(_ response: JSON) -> String? {
-        let tab = response["contents"]["twoColumnBrowseResultsRenderer"]["tabs"][0]["tabRenderer"]
-        let header = tab["content"]["sectionListRenderer"]["contents"][0]["musicResponsiveHeaderRenderer"]
-        for button in header["buttons"].array {
+        func album(_ id: String?) -> String? { id.flatMap { $0.hasPrefix("OLAK5uy_") ? $0 : nil } }
+        func played(_ button: JSON) -> String? {
             let play = button["musicPlayButtonRenderer"]["playNavigationEndpoint"]
-            if let id = play["watchPlaylistEndpoint"]["playlistId"].string, id.hasPrefix("OLAK5uy_") {
-                return id
-            }
+            return album(play["watchPlaylistEndpoint"]["playlistId"].string)
+                ?? album(play["watchEndpoint"]["playlistId"].string)
         }
-        return nil
+        let columns = response["contents"]["twoColumnBrowseResultsRenderer"]
+        let tab = columns["tabs"][0]["tabRenderer"]
+        let header = tab["content"]["sectionListRenderer"]["contents"][0]["musicResponsiveHeaderRenderer"]
+        if let id = header["buttons"].array.lazy.compactMap(played).first { return id }
+        let address = response["microformat"]["microformatDataRenderer"]["urlCanonical"].string
+        let list = address.flatMap(URLComponents.init(string:))?.queryItems?.first { $0.name == "list" }
+        if let id = album(list?.value) { return id }
+        let songs = columns["secondaryContents"]["sectionListRenderer"]["contents"][0]["musicShelfRenderer"]["contents"]
+        return songs.array.lazy.compactMap { song in
+            let row = song["musicResponsiveListItemRenderer"]
+            return played(row["overlay"]["musicItemThumbnailOverlayRenderer"]["content"])
+        }.first
     }
 }
 

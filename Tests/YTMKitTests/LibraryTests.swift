@@ -5,6 +5,24 @@ import Testing
 /// The signed-in library pages, against real responses scrubbed of the account's library: names,
 /// ids and pictures replaced, lists cut to a few items.
 @Suite struct LibraryParsing {
+    /// "Add to Library" on an album needs its playlist's id. The page has it in several places, and none in all pages: the
+    /// Play button's command comes in two kinds.
+    @Test func anAlbumsPlaylistIsFoundWhereverThePageHasIt() throws {
+        func page(_ button: JSON) -> JSON {
+            let header: JSON = ["musicResponsiveHeaderRenderer": ["buttons": [button]]]
+            let tab: JSON = ["tabRenderer": ["content": ["sectionListRenderer": ["contents": [header]]]]]
+            return ["contents": ["twoColumnBrowseResultsRenderer": ["tabs": [tab]]]]
+        }
+        func play(_ command: JSON) -> JSON { page(["musicPlayButtonRenderer": ["playNavigationEndpoint": command]]) }
+        let id: JSON = "OLAK5uy_album"
+        #expect(Pages.albumPlaylistID(play(["watchPlaylistEndpoint": ["playlistId": id]])) == "OLAK5uy_album")
+        #expect(Pages.albumPlaylistID(play(["watchEndpoint": ["videoId": "a", "playlistId": id]])) == "OLAK5uy_album")
+        #expect(Pages.albumPlaylistID(play(["watchEndpoint": ["videoId": "a", "playlistId": "RDAMPLOLAK5uy_album"]])) == nil)
+        let address: JSON = ["urlCanonical": "https://music.youtube.com/playlist?list=OLAK5uy_album"]
+        #expect(Pages.albumPlaylistID(["microformat": ["microformatDataRenderer": address]]) == "OLAK5uy_album")
+        #expect(Pages.albumPlaylistID(try fixture("album")) == "OLAK5uy_lWf7F4fh37-ucCYD_pqHeZxnupVtKSAVU", "its songs'")
+    }
+
     @Test func albums() throws {
         let page = Pages.library(try fixture("library_albums"))
         #expect(page.sorts.map(\.title) == ["Recently saved", "A to Z", "Z to A"])
