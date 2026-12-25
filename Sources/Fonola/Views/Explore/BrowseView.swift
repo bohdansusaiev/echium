@@ -28,19 +28,14 @@ struct BrowseView: View {
 
     var body: some View {
         SteadyScrollView {
-            // Lazy: all of Explore's shelves at once kept the main thread three frames.
-            LazyVStack(alignment: .leading, spacing: 24) {
-                if let heading = title ?? page?.title {
-                    Text(heading).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                }
-                ForEach(page?.shelves ?? []) { shelf in
-                    VStack(alignment: .leading) {
-                        switch shelf.look {
-                        case .buttons: ButtonShelf(shelf: shelf)
-                        case .chart: ChartShelf(shelf: shelf)
-                        case .cards: ShelfView(shelf: shelf, columns: columns)
-                        }
-                    }
+            Group {
+                // Lazy: all of Explore's shelves at once kept the main thread three frames. Before macOS 27 a lazy
+                // stack guesses the heights it hasn't shown, and Back lands beside where the page was left.
+                if #available(macOS 27, *) {
+                    LazyVStack(alignment: .leading, spacing: 24) { shelves }
+                } else {
+                    VStack(alignment: .leading, spacing: 24) { shelves }
+                        .frame(maxWidth: .infinity, alignment: .leading)   // as wide as a lazy one, for the columns
                 }
             }
             .padding(.horizontal, 4)
@@ -58,6 +53,21 @@ struct BrowseView: View {
             }
         }
         .task(id: [browseID, params]) { await load() }
+    }
+
+    @ViewBuilder private var shelves: some View {
+        if let heading = title ?? page?.title {
+            Text(heading).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+        }
+        ForEach(page?.shelves ?? []) { shelf in
+            VStack(alignment: .leading) {
+                switch shelf.look {
+                case .buttons: ButtonShelf(shelf: shelf)
+                case .chart: ChartShelf(shelf: shelf)
+                case .cards: ShelfView(shelf: shelf, columns: columns)
+                }
+            }
+        }
     }
 
     private func load() async {

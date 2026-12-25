@@ -18,7 +18,7 @@ struct EqualizerBars: View {
 
 /// The bars as layers that macOS moves by itself. Moved by SwiftUI, twenty times a second for as long as music plays,
 /// they were most of what an open page cost the battery. Nothing's drawn while the window's covered.
-private struct BouncingBars: NSViewRepresentable {
+struct BouncingBars: NSViewRepresentable {
     static let height = 12.0
     let isMoving: Bool
     let color: CGColor

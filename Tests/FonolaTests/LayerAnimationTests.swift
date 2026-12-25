@@ -5,14 +5,16 @@ import Testing
 
 /// What moves for as long as music plays is moved by macOS, not drawn by Fonola frame after frame.
 @MainActor struct LayerAnimationTests {
+    /// The bars themselves: `EqualizerBars` keeps them still with Reduce Motion, which GitHub's Macs have on.
     @Test func theBarsBounceOnlyWhileItPlays() throws {
-        let (window, host) = shown(EqualizerBars(isPlaying: true))
+        func bars(_ isMoving: Bool) -> BouncingBars { BouncingBars(isMoving: isMoving, color: .black) }
+        let (window, host) = shown(bars(true))
         defer { window.close() }
         #expect(animations(host.layer).sorted() == ["bounce", "bounce", "bounce"])
-        host.rootView = EqualizerBars(isPlaying: false)
+        host.rootView = bars(false)
         settle(host)
         #expect(animations(host.layer) == [])
-        host.rootView = EqualizerBars(isPlaying: true)
+        host.rootView = bars(true)
         settle(host)
         #expect(animations(host.layer).count == 3)
         let (view, parent) = (host, try #require(window.contentView?.superview))

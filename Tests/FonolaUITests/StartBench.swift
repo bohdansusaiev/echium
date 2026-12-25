@@ -37,6 +37,7 @@ final class SlowYouTube: URLProtocol, @unchecked Sendable {
 extension WindowTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["BENCH"] != nil)) func startBench() async throws {
         URLProtocol.registerClass(SlowYouTube.self)
+        YouTubeConnection.pretend = [SlowYouTube.self]
         defer { URLProtocol.unregisterClass(SlowYouTube.self) }
         FakeYouTube.library = .init()
         let player = Player(resolve: { id in
