@@ -29,6 +29,24 @@ struct CoverSizeTests {
         #expect([small].url(atLeast: 80) == small.url)
     }
 
+    /// Core Animation keeps two more copies of a picture in any other colours or pixel order: 1.5 MB a cover, not 0.1.
+    @Test func coversAreKeptAsTheDisplayTakesThem() throws {
+        let cover = try #require(Covers.decode(try picture(544, 544), maxPixels: 400, fillingSquare: true))
+        let kept = Covers.asDisplayed(cover)
+        #expect((kept.width, kept.height) == (400, 400))
+        #expect(kept.colorSpace == CGDisplayCopyColorSpace(CGMainDisplayID()))
+        #expect(kept.byteOrderInfo == .order32Little)
+        #expect(kept.alphaInfo == .premultipliedFirst, "a see-through picture stays so")
+        #expect(Covers.asDisplayed(try #require(opaque(cover))).alphaInfo == .noneSkipFirst)
+    }
+
+    private func opaque(_ image: CGImage) -> CGImage? {
+        let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        context?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context?.makeImage()
+    }
+
     private func picture(_ width: Int, _ height: Int) throws -> Data {
         let rep = try #require(NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,

@@ -50,7 +50,7 @@ enum Covers {
     // NSCache is thread-safe; it also lets covers go when memory runs short.
     nonisolated(unsafe) private static let cache: NSCache<Key, CGImage> = {
         let cache = NSCache<Key, CGImage>()
-        cache.totalCostLimit = 64 << 20
+        cache.totalCostLimit = 32 << 20
         return cache
     }()
     /// Covers on their way, so the views showing the same one (the bar, the window's wash, a video card's two
@@ -88,6 +88,20 @@ enum Covers {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options)
     }
 
+    /// The picture in the display's own colours and pixel order, which Core Animation draws from as it is. Any other it
+    /// first converts, and keeps two more copies as large for as long as it shows. On a second display with other
+    /// colours it converts these too: they look the same, at the old price.
+    static func asDisplayed(_ image: CGImage) -> CGImage {
+        let isOpaque = [.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
+        let alpha = isOpaque ? CGImageAlphaInfo.noneSkipFirst : .premultipliedFirst
+        guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: CGDisplayCopyColorSpace(CGMainDisplayID()),
+                                      bitmapInfo: alpha.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return image }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
+    }
+
     private static func load(_ key: Key) async -> CGImage? {
         var image: CGImage?
         if key.size == .card, let big = key.url.bigThumbnail {
@@ -96,8 +110,8 @@ enum Covers {
         if image == nil {
             image = await key.url.coverImage(maxPixels: key.size.rawValue, fillingSquare: key.size != .full)
         }
-        // Twice its bytes: once it's been drawn, Core Animation keeps a copy as large for as long as it's here.
-        if let image { cache.setObject(image, forKey: key, cost: 2 * image.bytesPerRow * image.height) }
+        image = image.map(asDisplayed)
+        if let image { cache.setObject(image, forKey: key, cost: image.bytesPerRow * image.height) }
         loading.withLock { $0[key] = nil }
         return image
     }
