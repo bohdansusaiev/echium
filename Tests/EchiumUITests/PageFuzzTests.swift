@@ -8,9 +8,10 @@ extension WindowTests {
     nonisolated static let libraryPages = ["playlists", "albums", "artists", "songs", "liked"]
     nonisolated static let otherPages = ["home", "explore", "history", "downloads", "VLPL1", "MPREb_1", "UC1"]
     nonisolated static let podcastPages = ["podcasts", "MPSP0"]
+    nonisolated static let everyPage: [String] = libraryPages + otherPages + podcastPages + ["search"]
 
     /// On every page, so that none waits for a seed to pick it.
-    @Test(arguments: libraryPages + otherPages + podcastPages + ["search"]) func noPageIsShorterWithAScrollBar(page: String) async throws {
+    @Test(arguments: everyPage) func noPageIsShorterWithAScrollBar(page: String) async throws {
         try await TestWindow.with(Self.library(of: 40)) { echium in
             try await unlessStuck(page) {
                 if page == "search" { try await echium.ask(["query": "1"]) } else { try await echium.open(page) }

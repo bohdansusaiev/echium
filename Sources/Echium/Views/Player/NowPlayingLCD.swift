@@ -16,6 +16,8 @@ struct NowPlayingLCD: View {
         let showsTimes = player.current != nil && player.duration > 0 && !player.isLive
             && (hovering || scrub.dragTo != nil)
         let showsLive = player.isLive && player.fade == nil && player.lastError == nil
+        // Here, as in the view below it takes a second to compile.
+        let song: String = "\(title), \(subtitle)" + (showsLive ? ", Live" : "")
         HStack(spacing: 9) {
             Button(action: open) {
                 FlyingCover(cover: cover, cornerRadius: 4)
@@ -44,7 +46,7 @@ struct NowPlayingLCD: View {
                 }
                 .buttonStyle(.plain)
                 .pointingHand()
-                .accessibilityLabel(showsLive ? "\(title), \(subtitle), Live" : "\(title), \(subtitle)")
+                .accessibilityLabel(song)
                 .accessibilityHint("Opens Now Playing")
                 .overlay(alignment: .bottom) {
                     if showsTimes {

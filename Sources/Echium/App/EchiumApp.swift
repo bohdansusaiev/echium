@@ -1,7 +1,9 @@
 import SwiftUI
 import YTMKit
 
-@main
+/// Runs the app until it quits: all that `Sources/EchiumMain` does.
+@MainActor public func runEchium() { EchiumApp.main() }
+
 struct EchiumApp: App {
     @State private var player: Player
     @State private var account: Account
