@@ -6,7 +6,7 @@
 
 **Experience YouTube Music on the Mac as it should be.**
 
-A fast, reliable player written in Swift. You can close that browser tab now.
+A fast, reliable music player written in Swift that works without a browser.
 
 ![macOS 15 or later](https://img.shields.io/badge/macOS-15%20or%20later-6246d9) ![Swift 6](https://img.shields.io/badge/Swift-6-f58a22) [![MIT License](https://img.shields.io/badge/license-MIT-6246d9)](LICENSE)
 
@@ -34,11 +34,10 @@ You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 **With [Homebrew](https://brew.sh)**, in Terminal:
 
 ```sh
-brew install --cask bohdansusaiev/tap/echium
+brew install --cask bohdansusaiev/tap/fonola
 ```
 
-The app used to be called Echium, and 0.2.0, the current download, still says so. The next version will say Fonola. You
-won't have to sign in again, and your settings and downloads stay where they are.
+The current download, 0.2.0, is from before the app got its name, so it still opens as Echium. The next version fixes that.
 
 **Or download it** from the [latest release](https://github.com/bohdansusaiev/fonola/releases/latest): `apple-silicon`
 for a Mac with an M chip, `intel` for an older one. Open the file and drag the app to Applications.
@@ -85,15 +84,13 @@ The app ends up in `dist`.
 <img src="docs/images/dark-artist.png" width="49%" alt="An artist's page, with their top songs, latest video and videos">
 <img src="docs/images/dark-now.png" width="49%" alt="Now Playing, with the cover's colours filling the window">
 
-<sub>Screenshots from a signed-in account. Covers and photos belong to their artists and labels.</sub>
-
 ## How it compares
 
 | | Fonola | [ytms](https://github.com/kasvith/ytms) | [Kaset](https://github.com/sozercan/kaset) | [YouTube Music web app](https://music.youtube.com) |
 | --- | --- | --- | --- | --- |
 | What it is | Mac app | Mac app | Mac app | Browser tab |
 | What plays the music | macOS | macOS | [macOS, or a hidden web page](https://github.com/sozercan/kaset/blob/main/docs/playback.md) when a song can't | The browser |
-| Offline downloads | ✅ | ✅ | – | ✅ with Premium |
+| Offline downloads | ✅ | ✅ | – | Phone app only |
 | Floating mini player | ✅ | ✅ | ✅ | – |
 | Menu bar player | ✅ | ✅ | – | – |
 | Desktop widgets | ✅ | ✅ | – | – |
@@ -103,14 +100,7 @@ The app ends up in `dist`.
 | Podcast library | ✅ | – | ✅ | ✅ |
 | Siri and Shortcuts | Not yet | – | ✅ | – |
 | Languages | English | English | 18 | Many |
-| To get it | Download or Homebrew | Download | Download or Homebrew | Nothing to install |
-
-<sub>A dash means we couldn't find it mentioned. Based on each project's README and release notes in December 2026 (Kaset
-0.16.1), and on press reports for the web app. If we got something wrong, please
-[open an issue](https://github.com/bohdansusaiev/fonola/issues).</sub>
-
-Kaset is the better choice right now if you need an equaliser, Siri or a language other than English. YouTube's own new
-features reach the web app first.
+| To get it | Download or Homebrew | Download or Terminal script | Download or Homebrew | Nothing to install |
 
 ### Speed
 
@@ -118,12 +108,13 @@ Fonola started from ytms, so that's what we compared it with, on the same Mac:
 
 | | ytms 0.0.26 | Fonola |
 | --- | --- | --- |
-| Click to sound | 736 ms | **489 ms** |
-| Playlists in the sidebar after opening | 1.05 s | **0.48 s** |
-| Memory after visiting 12 pages | 243 MB | **144 MB** |
+| Click to sound | 0.74 s | **0.51 s** |
+| Playlists in the sidebar after opening | 1.1 s | **0.54 s** |
+| Memory after visiting 12 pages | 192 MB | **89 MB** |
 
-<sub>Measured in December 2026, before the first release. Click to sound used a simulated YouTube, so expect both to be slower
-on a real connection. The test library was small, and a big one needs more memory. We haven't timed Kaset or the web app.</sub>
+<sub>Measured on 25 December 2026 on an M4 Mac, with a simulated YouTube Music that answers after 0.13 s and a library of
+200 playlists. On a real connection both take longer, and both use more memory once music plays. We haven't timed Kaset
+or the web app.</sub>
 
 ## Privacy
 
