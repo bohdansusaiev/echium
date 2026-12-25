@@ -1,3 +1,0 @@
-import Echium
-
-runEchium()

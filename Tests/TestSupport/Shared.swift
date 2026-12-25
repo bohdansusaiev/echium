@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// Lets several processes share one suite's tests: each case is run by whichever process gets to it first, so they all
-/// finish together and no list says who runs what. Without `ECHIUM_SHARE`, a folder they all know, every case runs.
+/// finish together and no list says who runs what. Without `FONOLA_SHARE`, a folder they all know, every case runs.
 ///
 /// A case is known by its test and its place among the test's cases, so the suite has to be `.serialized`.
 struct Shared: SuiteTrait, TestTrait, TestScoping {
@@ -10,7 +10,7 @@ struct Shared: SuiteTrait, TestTrait, TestScoping {
 
     func provideScope(for test: Test, testCase: Test.Case?,
                       performing body: @Sendable () async throws -> Void) async throws {
-        guard testCase != nil, !test.isSuite, let folder = ProcessInfo.processInfo.environment["ECHIUM_SHARE"] else {
+        guard testCase != nil, !test.isSuite, let folder = ProcessInfo.processInfo.environment["FONOLA_SHARE"] else {
             return try await body()
         }
         let name = "\(test.name) \(await Cases.shared.next(of: test.id))".replacingOccurrences(of: "/", with: ":")

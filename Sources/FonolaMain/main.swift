@@ -1,0 +1,3 @@
+import Fonola
+
+runFonola()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How long the running echium-dev is stuck each time a page opens, to compare two builds.
+"""How long the running fonola-dev is stuck each time a page opens, to compare two builds.
 
     ./scripts/measure-pages.py liked allSongs      # pages as the dev harness's `ui` names them; two or more
 

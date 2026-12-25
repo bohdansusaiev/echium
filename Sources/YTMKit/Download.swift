@@ -11,7 +11,7 @@ public enum DownloadError: Error, Sendable, Hashable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .streamOnly: "It's a live stream, so it can't be downloaded."
-        case .fileRefused: "YouTube isn't handing over this song's file right now. Echium tries again at next launch."
+        case .fileRefused: "YouTube isn't handing over this song's file right now. Fonola tries again at next launch."
         case .interrupted: "YouTube stopped sending the file part way. Try again later."
         }
     }

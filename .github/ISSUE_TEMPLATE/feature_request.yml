@@ -1,5 +1,5 @@
 name: Feature request
-description: Something Echium could do, or do better
+description: Something Fonola could do, or do better
 labels: [enhancement]
 body:
   - type: markdown
@@ -17,7 +17,7 @@ body:
   - type: textarea
     id: solution
     attributes:
-      label: What would you like Echium to do?
+      label: What would you like Fonola to do?
       description: What you'd see and click, and where. Pictures and sketches help, and so does a Mac app that does it well.
     validations:
       required: true
@@ -36,5 +36,5 @@ body:
     attributes:
       label: Before you send it
       options:
-        - label: I searched the [issues](https://github.com/bohdansusaiev/echium/issues?q=is%3Aissue), and it isn't there yet
+        - label: I searched the [issues](https://github.com/bohdansusaiev/fonola/issues?q=is%3Aissue), and it isn't there yet
           required: true

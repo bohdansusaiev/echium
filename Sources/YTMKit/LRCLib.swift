@@ -4,7 +4,7 @@ import Foundation
 /// timed for, and words for songs it has none at all. No key, no account.
 extension YTMClient {
     /// LRCLib asks clients to name themselves; nothing about the listener goes with it.
-    static let lrclibAgent = "Echium for macOS"
+    static let lrclibAgent = "Fonola for macOS"
 
     /// `GET /api/get`: the best match for the song, by its title, artist, album and length (LRCLib
     /// matches the length to ±2 s). Nil when it has no such song, or it's instrumental.

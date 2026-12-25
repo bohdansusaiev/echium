@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the desktop widgets show. Echium writes it whenever the song, play state, like or Up Next
+/// What the desktop widgets show. Fonola writes it whenever the song, play state, like or Up Next
 /// changes, and the widget extension reads it; the songs' covers sit beside it as small JPEGs.
 public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public struct Song: Codable, Equatable, Sendable {
@@ -46,12 +46,12 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     }
 
     /// This, then each Up Next song from when the one before it ends, as the queue plays on: the widget's
-    /// timeline, so a song change shows on time without Echium asking for a reload, which macOS throttles.
-    /// Crossfades hand over a little sooner; Echium's next snapshot puts that right.
+    /// timeline, so a song change shows on time without Fonola asking for a reload, which macOS throttles.
+    /// Crossfades hand over a little sooner; Fonola's next snapshot puts that right.
     public func upcoming() -> [WidgetSnapshot] {
         var entries = [self], current = self
         guard isPlaying else { return entries }
-        if repeatsSong == true, duration > 0 {   // a few rounds: each tells Echium's next snapshot
+        if repeatsSong == true, duration > 0 {   // a few rounds: each tells Fonola's next snapshot
             return entries + (1...4).map { round in
                 var again = self
                 (again.position, again.date) = (0, start.addingTimeInterval(duration * Double(round)))
@@ -88,10 +88,10 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
 // MARK: - On disk
 
 extension WidgetSnapshot {
-    /// `~/Library/Application Support/Echium/Widgets`, in Echium's own folder: the widget extension's
+    /// `~/Library/Application Support/Echium/Widgets`, in Fonola's own folder: the widget extension's
     /// entitlements let its sandbox read just this one (Packaging/Widgets.entitlements). The real home,
     /// not the sandbox's container, which is what `NSHomeDirectory()` gives the extension. A debug build,
-    /// echium-dev, has `Widgets Dev`, so its widgets never show what an installed Echium plays (package.sh).
+    /// fonola-dev, has `Widgets Dev`, so its widgets never show what an installed Fonola plays (package.sh).
     public static let folder: URL = {
         let isDev = Bundle.main.bundleIdentifier?.hasPrefix("io.github.bohdansusaiev.echium.dev") == true
         let name = isDev ? "Widgets Dev" : "Widgets"
@@ -101,7 +101,7 @@ extension WidgetSnapshot {
 
     public static let fileName = "snapshot.json"
 
-    /// What Echium last wrote; nil before it ever has.
+    /// What Fonola last wrote; nil before it ever has.
     public static func read() -> WidgetSnapshot? {
         guard let data = try? Data(contentsOf: folder.appending(path: fileName)) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)

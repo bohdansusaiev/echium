@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Echium doesn't work, looks wrong or is slow
+description: Something in Fonola doesn't work, looks wrong or is slow
 labels: [bug]
 body:
   - type: markdown
@@ -28,14 +28,14 @@ body:
     id: expected
     attributes:
       label: What should happen instead?
-      description: If music.youtube.com gets it right, or an older Echium did, say so.
+      description: If music.youtube.com gets it right, or an older Fonola did, say so.
     validations:
       required: true
   - type: input
-    id: Echium
+    id: Fonola
     attributes:
-      label: Echium version
-      description: In the menu bar, Echium › About Echium.
+      label: Fonola version
+      description: In the menu bar, Fonola › About Fonola.
       placeholder: "0.0.25"
     validations:
       required: true
@@ -70,7 +70,7 @@ body:
     attributes:
       label: Before you send it
       options:
-        - label: I searched the [issues](https://github.com/bohdansusaiev/echium/issues?q=is%3Aissue), and it isn't there yet
+        - label: I searched the [issues](https://github.com/bohdansusaiev/fonola/issues?q=is%3Aissue), and it isn't there yet
           required: true
-        - label: It happens in the [latest version](https://github.com/bohdansusaiev/echium/releases/latest)
+        - label: It happens in the [latest version](https://github.com/bohdansusaiev/fonola/releases/latest)
           required: true

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "echium-dev": {
+    "fonola-dev": {
       "type": "http",
       "url": "http://127.0.0.1:47811/mcp"
     }

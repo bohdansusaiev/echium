@@ -92,7 +92,7 @@ public enum YTMError: Error, Sendable, Hashable, LocalizedError {
     case unplayable(String)
     /// YouTube Music has no page for it: a playlist deleted there, an album or artist taken down.
     case gone(String)
-    /// The player answered but listed nothing Echium can play.
+    /// The player answered but listed nothing Fonola can play.
     case noAudioStream
     /// Not signed in, or Google no longer takes the session (revoked, password changed, or
     /// answered as no one: `logged_in=0`). Sign in again.
@@ -102,11 +102,11 @@ public enum YTMError: Error, Sendable, Hashable, LocalizedError {
         switch self {
         case .http(let status, let message):
             "YouTube Music answered HTTP \(status)" + (message.isEmpty ? "." : ": \(message)")
-        case .badResponse(let what): "YouTube Music sent an answer Echium can't read (\(what))."
+        case .badResponse(let what): "YouTube Music sent an answer Fonola can't read (\(what))."
         case .loginRequired(let reason): "YouTube wants you to sign in to play this: \(reason)"
         case .ageRestricted:
             "This song is age-restricted. Age-restricted songs need a signed-in Premium account, "
-                + "and Echium doesn't support that yet."
+                + "and Fonola doesn't support that yet."
         case .premiumOnly: "This song is for YouTube Music Premium members only."
         case .unplayable(let reason): "This song can't be played: \(reason)"
         case .noAudioStream: "YouTube didn't offer a playable audio stream for this song."

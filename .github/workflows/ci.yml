@@ -46,12 +46,12 @@ jobs:
       # Apart: in one process, as Xcode 26 has them, the window tests keep the main thread from the player's, which go by
       # the clock.
       - name: Test
-        run: swift test --skip EchiumUITests
+        run: swift test --skip FonolaUITests
         timeout-minutes: 15
       # Whatever the step before said: the wait for a Mac is the long part, so a run tells it all.
       - name: Window tests
         if: ${{ !cancelled() }}
-        run: swift test --filter EchiumUITests
+        run: swift test --filter FonolaUITests
         timeout-minutes: 20
 
   lint:

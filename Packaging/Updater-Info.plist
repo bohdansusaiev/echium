@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>EchiumUpdater</string>
+    <string>FonolaUpdater</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.bohdansusaiev.echium.updater</string>
     <key>CFBundleExecutable</key>
-    <string>EchiumUpdater</string>
+    <string>FonolaUpdater</string>
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -25,7 +25,7 @@
     </dict>
     <!-- The public key releases are signed with (scripts/release-key.swift). Empty, there are no updates: package.sh leaves
          the updater out, and an updater without a key refuses everything. -->
-    <key>EchiumReleaseKey</key>
+    <key>FonolaReleaseKey</key>
     <string>MCzqqUx9eltUs/uZ3h8NBKNmlsUt7O5Iil0tU+QMvFU=</string>
 </dict>
 </plist>

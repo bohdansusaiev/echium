@@ -33,18 +33,18 @@ jobs:
       # architectures at once, in parallel; the second, --intel, only assembles. Each app gets a zip with a
       # stable name, so releases/latest/download/<zip> always resolves (the in-app updater), a
       # checksum it verifies, and a DMG.
-      - name: Package Echium.app for Apple silicon and Intel
+      - name: Package Fonola.app for Apple silicon and Intel
         run: |
           for kind in apple-silicon intel; do
-            if [ "$kind" = intel ]; then flag=--intel; zip=Echium-intel.zip; else flag=; zip=Echium.zip; fi
+            if [ "$kind" = intel ]; then flag=--intel; zip=Fonola-intel.zip; else flag=; zip=Fonola.zip; fi
             VERSION="${GITHUB_REF_NAME#v}" ./scripts/package.sh $flag
-            ditto -c -k --keepParent dist/Echium.app "dist/$zip"
+            ditto -c -k --keepParent dist/Fonola.app "dist/$zip"
             (cd dist && shasum -a 256 "$zip" > "$zip.sha256")
             STAGING="$(mktemp -d)"
-            cp -R dist/Echium.app "$STAGING/Echium.app"
+            cp -R dist/Fonola.app "$STAGING/Fonola.app"
             ln -s /Applications "$STAGING/Applications"   # drag-to-install layout
-            hdiutil create -volname "Echium" -srcfolder "$STAGING" -ov -format UDZO \
-              "dist/echium-${GITHUB_REF_NAME}-$kind.dmg"
+            hdiutil create -volname "Fonola" -srcfolder "$STAGING" -ov -format UDZO \
+              "dist/fonola-${GITHUB_REF_NAME}-$kind.dmg"
           done
 
       # The other people's actions here are pinned to a commit: they run beside the release key.
@@ -55,8 +55,8 @@ jobs:
 
       - name: Write the Homebrew cask
         run: |
-          ./scripts/cask.sh "${GITHUB_REF_NAME#v}" "dist/echium-${GITHUB_REF_NAME}-apple-silicon.dmg" \
-            "dist/echium-${GITHUB_REF_NAME}-intel.dmg" > dist/echium.rb
+          ./scripts/cask.sh "${GITHUB_REF_NAME#v}" "dist/fonola-${GITHUB_REF_NAME}-apple-silicon.dmg" \
+            "dist/fonola-${GITHUB_REF_NAME}-intel.dmg" > dist/fonola.rb
 
       - name: Ensure release notes are non-empty
         run: '[ -s RELEASE_NOTES.md ] || echo "Release ${GITHUB_REF_NAME}" > RELEASE_NOTES.md'
@@ -64,15 +64,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
-          name: Echium ${{ github.ref_name }}
+          name: Fonola ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           files: |
-            dist/echium-${{ github.ref_name }}-apple-silicon.dmg
-            dist/echium-${{ github.ref_name }}-intel.dmg
-            dist/Echium.zip
-            dist/Echium.zip.sha256
-            dist/Echium-intel.zip
-            dist/Echium-intel.zip.sha256
+            dist/fonola-${{ github.ref_name }}-apple-silicon.dmg
+            dist/fonola-${{ github.ref_name }}-intel.dmg
+            dist/Fonola.zip
+            dist/Fonola.zip.sha256
+            dist/Fonola-intel.zip
+            dist/Fonola-intel.zip.sha256
             ${{ hashFiles('dist/*.sig') != '' && 'dist/*.sha256.sig' || '' }}
-            dist/echium.rb
+            dist/fonola.rb
           fail_on_unmatched_files: true

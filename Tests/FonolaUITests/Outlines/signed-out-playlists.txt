@@ -1,0 +1,26 @@
+Button "Back"
+Button "Forward"
+CheckBox "Shuffle" = 0
+Button "Previous"
+Button "Play"
+Button "Next"
+Button "Repeat" = Off
+Button "Open Now Playing"
+Button "Fonola, Nothing playing"
+Button "Like"
+Button "Dislike"
+Unknown "Playback position"
+Button "Lyrics"
+CheckBox "Up Next" = 0
+Button "Volume"
+MenuButton
+Button "Sign In"
+Button "Search"
+Button "Home"
+Button "Explore"
+StaticText = Your library
+StaticText = Sign in to see your playlists, likes and history.
+Button "Sign In…"
+StaticText = Sign in to see your library
+StaticText = Use the account button in the toolbar.
+Heading "Playlists"

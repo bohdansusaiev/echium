@@ -208,7 +208,7 @@ actor ChallengeSolver {
     /// looks only beside the app and in the build folder of the Mac that built it, so a release built
     /// on CI crashed on every other Mac.
     static let resources = Bundle.main.resourceURL
-        .flatMap { Bundle(url: $0.appendingPathComponent("Echium_YTMKit.bundle")) } ?? .module
+        .flatMap { Bundle(url: $0.appendingPathComponent("Fonola_YTMKit.bundle")) } ?? .module
 
     static func resource(_ name: String) -> String? {
         guard let url = resources.url(forResource: name, withExtension: "js", subdirectory: "ejs") else {

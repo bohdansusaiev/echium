@@ -34,7 +34,7 @@ import Testing
         #expect(try JSONDecoder().decode(WebConfig.self, from: Data(saved.utf8)).visitorData == "v")
     }
 
-    /// One refused ID meant YouTube's HLS for every song until Echium was opened again.
+    /// One refused ID meant YouTube's HLS for every song until Fonola was opened again.
     @Test func aRefusedOneIsReplaced() async throws {
         Pretend.reset(refusing: ["visitor1"])
         let store = Kept(), client = client(store)

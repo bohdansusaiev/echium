@@ -3,8 +3,8 @@ import Foundation
 /// Made-up cases that can be made again: a test takes a seed as its argument, so a failure names it.
 ///
 ///     swift test --filter '[Ff]uzz'       # the same few cases every time, as in CI
-///     ECHIUM_FUZZ_ROUNDS=500 swift test --filter '[Ff]uzz'       # 500 new ones for each test
-///     ECHIUM_FUZZ_SEED=1234 swift test --filter '[Ff]uzz'       # the one a failure named
+///     FONOLA_FUZZ_ROUNDS=500 swift test --filter '[Ff]uzz'       # 500 new ones for each test
+///     FONOLA_FUZZ_SEED=1234 swift test --filter '[Ff]uzz'       # the one a failure named
 struct Fuzz: RandomNumberGenerator {
     private var state: UInt64
 
@@ -12,8 +12,8 @@ struct Fuzz: RandomNumberGenerator {
 
     static func seeds(_ count: Int) -> [UInt64] {
         let environment = ProcessInfo.processInfo.environment
-        if let seed = environment["ECHIUM_FUZZ_SEED"].flatMap(UInt64.init) { return [seed] }
-        if let rounds = environment["ECHIUM_FUZZ_ROUNDS"].flatMap(Int.init) {
+        if let seed = environment["FONOLA_FUZZ_SEED"].flatMap(UInt64.init) { return [seed] }
+        if let rounds = environment["FONOLA_FUZZ_ROUNDS"].flatMap(Int.init) {
             return (0..<rounds).map { _ in .random(in: 1000..<1_000_000_000) }
         }
         return (1...UInt64(count)).map(\.self)

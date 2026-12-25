@@ -3,14 +3,14 @@ import Foundation
 import Testing
 @testable import YTMKit
 
-/// Against the real YouTube Music, anonymously: `ECHIUM_LIVE=1 swift test`. About ten requests
+/// Against the real YouTube Music, anonymously: `FONOLA_LIVE=1 swift test`. About ten requests
 /// in all. Locale en/US and GMT, so nothing about this machine goes out but its address.
-let isLive = ProcessInfo.processInfo.environment["ECHIUM_LIVE"] == "1"
+let isLive = ProcessInfo.processInfo.environment["FONOLA_LIVE"] == "1"
 let live = YTMClient(timeZone: .gmt)
 /// Queen – Bohemian Rhapsody, the song (not the video).
 let liveSong = "BSTsnWoslP4"
 
-@Suite(.serialized, .enabled(if: isLive, "set ECHIUM_LIVE=1 to run against YouTube Music"))
+@Suite(.serialized, .enabled(if: isLive, "set FONOLA_LIVE=1 to run against YouTube Music"))
 struct Live {
     /// A channel, which YouTube Music's own search doesn't list; and an artist, whose page isn't a channel's.
     @Test func searchFindsAChannel() async throws {
@@ -133,13 +133,13 @@ struct Live {
     }
 }
 
-/// Signed in, against the real account: `ECHIUM_LIVE_AUTH=1 ECHIUM_COOKIES='<Cookie header>' swift test`.
+/// Signed in, against the real account: `FONOLA_LIVE_AUTH=1 FONOLA_COOKIES='<Cookie header>' swift test`.
 /// The cookies stay in this process: nothing here writes them anywhere. Rotation (which gives
-/// this copy new cookies the app's copy won't have) runs only with `ECHIUM_LIVE_ROTATE=1` too.
-let liveCookies = ProcessInfo.processInfo.environment["ECHIUM_COOKIES"] ?? ""
-let isLiveAuth = ProcessInfo.processInfo.environment["ECHIUM_LIVE_AUTH"] == "1" && !liveCookies.isEmpty
+/// this copy new cookies the app's copy won't have) runs only with `FONOLA_LIVE_ROTATE=1` too.
+let liveCookies = ProcessInfo.processInfo.environment["FONOLA_COOKIES"] ?? ""
+let isLiveAuth = ProcessInfo.processInfo.environment["FONOLA_LIVE_AUTH"] == "1" && !liveCookies.isEmpty
 
-@Suite(.serialized, .enabled(if: isLiveAuth, "set ECHIUM_LIVE_AUTH=1 and ECHIUM_COOKIES to run signed in"))
+@Suite(.serialized, .enabled(if: isLiveAuth, "set FONOLA_LIVE_AUTH=1 and FONOLA_COOKIES to run signed in"))
 struct LiveAuth {
     let session = YouTubeSession(cookies: liveCookies) { _ in }
 
@@ -171,7 +171,7 @@ struct LiveAuth {
         #expect(await stream.lateTracking?.value != nil)
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["ECHIUM_LIVE_ROTATE"] == "1"))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["FONOLA_LIVE_ROTATE"] == "1"))
     func rotation() async throws {
         let before = await session.cookieHeader
         try await session.rotateCookies()
@@ -179,8 +179,8 @@ struct LiveAuth {
     }
 }
 
-/// Links looked up as pasted: `ECHIUM_LIVE=1 swift test --filter LiveLinks`.
-@Suite(.serialized, .enabled(if: isLive, "set ECHIUM_LIVE=1 to run against YouTube Music"))
+/// Links looked up as pasted: `FONOLA_LIVE=1 swift test --filter LiveLinks`.
+@Suite(.serialized, .enabled(if: isLive, "set FONOLA_LIVE=1 to run against YouTube Music"))
 struct LiveLinks {
     func open(_ text: String) async throws -> LinkTarget { try await live.open(try #require(YouTubeLink(text))) }
 

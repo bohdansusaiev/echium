@@ -4,7 +4,7 @@
 [changelog]
 header = """
 # Changelog\n
-All notable changes to Echium are documented here.\n
+All notable changes to Fonola are documented here.\n
 """
 body = """
 {% if version %}\
@@ -17,7 +17,7 @@ body = """
     {% for commit in commits %}
         - {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
             {% if commit.breaking %}[**breaking**] {% endif %}\
-            {% if commit.message is starting_with("Echium") %}{{ commit.message }}{% else %}{{ commit.message | upper_first }}{% endif %}\
+            {% if commit.message is starting_with("Fonola") %}{{ commit.message }}{% else %}{{ commit.message | upper_first }}{% endif %}\
     {% endfor %}
 {% endfor %}\n
 """

@@ -7,8 +7,8 @@ public enum PlayerCommand: Sendable {
     case play(id: String)
 }
 
-/// The widgets' buttons. Each is an `AudioPlaybackIntent`, so the system runs it in Echium's process
-/// (launching Echium if need be), never in the widget extension's: Echium sets `handler` at launch.
+/// The widgets' buttons. Each is an `AudioPlaybackIntent`, so the system runs it in Fonola's process
+/// (launching Fonola if need be), never in the widget extension's: Fonola sets `handler` at launch.
 /// The widget reloads the moment `perform()` returns, so the handler returns only once the widgets'
 /// snapshot says what the button did.
 @MainActor
@@ -56,7 +56,7 @@ public struct ToggleLikeIntent: AudioPlaybackIntent {
     }
 }
 
-/// A song in the widget's Up Next. Its id means nothing outside this run of Echium, so Shortcuts doesn't offer it.
+/// A song in the widget's Up Next. Its id means nothing outside this run of Fonola, so Shortcuts doesn't offer it.
 public struct PlayQueuedIntent: AudioPlaybackIntent {
     public static let title: LocalizedStringResource = "Play Song from Up Next"
     public static let isDiscoverable = false

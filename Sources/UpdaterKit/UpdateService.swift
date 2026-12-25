@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Echium may ask of its updater (EchiumUpdater.xpc), which runs outside the sandbox. One request, so there's
+/// What Fonola may ask of its updater (FonolaUpdater.xpc), which runs outside the sandbox. One request, so there's
 /// little to misuse: it can't name a file to write, a program to run or the app to replace.
 @objc public protocol UpdateService {
     /// Replaces the app the updater sits in with the one in `archive`, and reopens it once the caller has quit.
@@ -14,24 +14,24 @@ import Foundation
 
 /// Why an update was refused. The installed app is as it was after any of them.
 public enum UpdateFailure: LocalizedError, Equatable, Sendable {
-    case noReleaseKey, notWritable(String), checksumMismatch, notFromEchium, badArchive, wrongApp
+    case noReleaseKey, notWritable(String), checksumMismatch, notFromFonola, badArchive, wrongApp
     case wrongVersion(String), notNewer(String), needsMacOS(String), badSignature, otherSigner
     case notReplaced(Int32)
 
     public var errorDescription: String? {
         switch self {
-        case .noReleaseKey: "Updates are off in this copy of Echium."
-        case .notWritable(let folder): "Echium can't replace itself in \(folder)."
+        case .noReleaseKey: "Updates are off in this copy of Fonola."
+        case .notWritable(let folder): "Fonola can't replace itself in \(folder)."
         case .checksumMismatch: "The download didn't match its checksum."
-        case .notFromEchium: "The download isn't signed by Echium's developer."
-        case .badArchive: "The download didn't contain Echium."
-        case .wrongApp: "The download wasn't Echium."
+        case .notFromFonola: "The download isn't signed by Fonola's developer."
+        case .badArchive: "The download didn't contain Fonola."
+        case .wrongApp: "The download wasn't Fonola."
         case .wrongVersion(let found): "The download was v\(found), not the expected version."
-        case .notNewer(let found): "The download, v\(found), isn't newer than this Echium."
+        case .notNewer(let found): "The download, v\(found), isn't newer than this Fonola."
         case .needsMacOS(let version): "The new version needs macOS \(version)."
         case .badSignature: "The downloaded app's signature is broken."
-        case .otherSigner: "The downloaded app was signed by someone else than this Echium."
-        case .notReplaced(let code): "Echium couldn't be replaced: \(String(cString: strerror(code)))."
+        case .otherSigner: "The downloaded app was signed by someone else than this Fonola."
+        case .notReplaced(let code): "Fonola couldn't be replaced: \(String(cString: strerror(code)))."
         }
     }
 }
@@ -39,9 +39,9 @@ public enum UpdateFailure: LocalizedError, Equatable, Sendable {
 public enum ReleaseFiles {
     /// The release's zip for this build: each kind of Mac has its own app (release.yml).
     #if arch(x86_64)
-    public static let archive = "Echium-intel.zip"
+    public static let archive = "Fonola-intel.zip"
     #else
-    public static let archive = "Echium.zip"
+    public static let archive = "Fonola.zip"
     #endif
     public static let checksum = archive + ".sha256"
     /// An Ed25519 signature of the `.sha256` file, in base64 (scripts/release-key.swift).

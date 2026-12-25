@@ -16,4 +16,4 @@ license notices are kept in that file's header comment.
 
 **Updating:** when YouTube ships a player the solver can't read, download both `.min.js` assets
 from the newest ejs release, replace them here, update this table, and run
-`ECHIUM_LIVE=1 swift test` (the live solver test fetches the current player and solves a real URL).
+`FONOLA_LIVE=1 swift test` (the live solver test fetches the current player and solves a real URL).

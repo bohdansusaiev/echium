@@ -3,7 +3,7 @@ import Synchronization
 import Testing
 @testable import YTMKit
 
-/// The Google session stays between Echium and YouTube: not on disk, and not at an address an answer names.
+/// The Google session stays between Fonola and YouTube: not on disk, and not at an address an answer names.
 @Suite(.serialized) struct YouTubeConnectionTests {
     @Test func keepsNothingOnDisk() {
         let configuration = YouTubeConnection.session.configuration

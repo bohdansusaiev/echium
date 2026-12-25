@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="Echium's icon: a white glass note over violet hills">
+<img src="docs/images/icon.png" width="128" alt="Fonola's icon: a white glass note over violet hills">
 
-# Echium
+# Fonola
 
 **Experience YouTube Music on the Mac as it should be.**
 
@@ -10,18 +10,18 @@ An extremely fast and reliable player for the Mac, built only with Apple's own t
 
 ![macOS 15 or later](https://img.shields.io/badge/macOS-15%20or%20later-6246d9) ![Swift 6](https://img.shields.io/badge/Swift-6-f58a22) [![MIT License](https://img.shields.io/badge/license-MIT-6246d9)](LICENSE)
 
-[Get Echium](#get-echium) · [First steps](#first-steps) · [Features](#features) · [Compare](#how-it-compares) · [Privacy](#privacy) · [Report a bug](https://github.com/bohdansusaiev/echium/issues)
+[Get Fonola](#get-fonola) · [First steps](#first-steps) · [Features](#features) · [Compare](#how-it-compares) · [Privacy](#privacy) · [Report a bug](https://github.com/bohdansusaiev/fonola/issues)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-album.png">
-  <img src="docs/images/light-album.png" width="900" alt="Echium's window: the sidebar, an album, and Up Next on the right">
+  <img src="docs/images/light-album.png" width="900" alt="Fonola's window: the sidebar, an album, and Up Next on the right">
 </picture>
 
 </div>
 
-## Why Echium
+## Why Fonola
 
-YouTube Music has no native Mac app, so you have to open a browser every time you want to listen. Echium gives you a
+YouTube Music has no native Mac app, so you have to open a browser every time you want to listen. Fonola gives you a
 native experience: a window that looks, feels and behaves like the rest of your Mac, and sometimes even better than
 Apple Music.
 
@@ -29,22 +29,22 @@ Apple Music.
 - **It stays out of the way.** A hidden window does no work, so your battery goes to the music.
 - **It belongs on macOS.** The play keys, Control Center, AirPlay and widgets work the way you expect.
 
-## Get Echium
+## Get Fonola
 
 You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 
 **With [Homebrew](https://brew.sh)**, in Terminal:
 
 ```sh
-brew install --cask bohdansusaiev/tap/echium
+brew install --cask bohdansusaiev/tap/fonola
 ```
 
-**Or download it** from the [latest release](https://github.com/bohdansusaiev/echium/releases/latest): `apple-silicon`
-for a Mac with an M chip, `intel` for an older one. Open the file and drag Echium to Applications.
+**Or download it** from the [latest release](https://github.com/bohdansusaiev/fonola/releases/latest): `apple-silicon`
+for a Mac with an M chip, `intel` for an older one. Open the file and drag Fonola to Applications.
 
-Apple hasn't checked Echium, because that takes a paid developer account. So the first time you open the downloaded
+Apple hasn't checked Fonola, because that takes a paid developer account. So the first time you open the downloaded
 app, macOS stops it. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You do this
-once. The Homebrew version skips this step by removing macOS's download mark from Echium.
+once. The Homebrew version skips this step by removing macOS's download mark from Fonola.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -52,8 +52,8 @@ once. The Homebrew version skips this step by removing macOS's download mark fro
 You need [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later.
 
 ```sh
-git clone https://github.com/bohdansusaiev/echium.git
-cd echium
+git clone https://github.com/bohdansusaiev/fonola.git
+cd fonola
 ./scripts/package.sh --open
 ```
 
@@ -65,8 +65,8 @@ The finished app is in the `dist` folder.
 1. Click **Sign In** and use your Google account, on Google's own page. Your playlists and likes appear in the sidebar.
    You can also skip this and just search.
 2. Press <kbd>⌘</kbd> <kbd>F</kbd>, type a song or an artist, and click a song to play it.
-3. Close the window whenever you like. The music goes on, and a click on Echium in the Dock brings it back.
-   For controls in the menu bar, turn on **Show Echium in the menu bar** in Settings.
+3. Close the window whenever you like. The music goes on, and a click on Fonola in the Dock brings it back.
+   For controls in the menu bar, turn on **Show Fonola in the menu bar** in Settings.
 4. Press <kbd>⌘</kbd> <kbd>,</kbd> for Settings: light or dark, where the player sits, lyrics and downloads.
 
 ## Features
@@ -90,7 +90,7 @@ The finished app is in the `dist` folder.
 
 ## How it compares
 
-| | Echium | [ytms](https://github.com/kasvith/ytms) | [Kaset](https://github.com/sozercan/kaset) | [YouTube Music web app](https://music.youtube.com) |
+| | Fonola | [ytms](https://github.com/kasvith/ytms) | [Kaset](https://github.com/sozercan/kaset) | [YouTube Music web app](https://music.youtube.com) |
 | --- | --- | --- | --- | --- |
 | What it is | Mac app | Mac app | Mac app | Browser tab |
 | What plays the music | macOS | macOS | [macOS, or a hidden web page](https://github.com/sozercan/kaset/blob/main/docs/playback.md) when a song can't | The browser |
@@ -108,16 +108,16 @@ The finished app is in the `dist` folder.
 
 <sub>A dash means we found no mention of it. Checked in December 2026 against each project's README and release notes
 (Kaset 0.16.1) and, for the web app, press reports. Something wrong? Tell us in
-[Issues](https://github.com/bohdansusaiev/echium/issues).</sub>
+[Issues](https://github.com/bohdansusaiev/fonola/issues).</sub>
 
-**Pick Echium** for speed, offline music and controls all over your Mac. **Pick Kaset** if you need an equaliser,
+**Pick Fonola** for speed, offline music and controls all over your Mac. **Pick Kaset** if you need an equaliser,
 Siri or another language today. **Stay with the web app** if you want YouTube's newest features first.
 
 ### Speed
 
-Echium grew out of ytms, so the two were timed side by side on one Mac:
+Fonola grew out of ytms, so the two were timed side by side on one Mac:
 
-| | ytms 0.0.26 | Echium |
+| | ytms 0.0.26 | Fonola |
 | --- | --- | --- |
 | Click to sound | 736 ms | **489 ms** |
 | Playlists in the sidebar after opening | 1.05 s | **0.48 s** |
@@ -130,9 +130,9 @@ haven't been timed.</sub>
 ## Privacy
 
 - Your Google session is kept in the macOS Keychain and sent only to Google and YouTube.
-- There are no analytics, and Echium has no server of its own.
-- To find lyrics, Echium sends the song's title, artist, album and length to [LRCLIB](https://lrclib.net), and nothing about you.
-- Echium runs in macOS's sandbox. It can use the internet and your Music folder, not your other files.
+- There are no analytics, and Fonola has no server of its own.
+- To find lyrics, Fonola sends the song's title, artist, album and length to [LRCLIB](https://lrclib.net), and nothing about you.
+- Fonola runs in macOS's sandbox. It can use the internet and your Music folder, not your other files.
 - Signing out deletes the session from your Mac.
 
 ## Keyboard shortcuts
@@ -157,11 +157,11 @@ No. Sign in to see your library and history. Songs that only Premium members can
 <details>
 <summary><b>Is this an official app?</b></summary>
 
-No. Echium is an independent project. It isn't made, endorsed or supported by YouTube or Google.
+No. Fonola is an independent project. It isn't made, endorsed or supported by YouTube or Google.
 </details>
 
 ## Credits
 
-Echium is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
+Fonola was called Echium until version 0.2.0. It is based on [ytms](https://github.com/kasvith/ytms) by Kasun Vithanage, and began as a fork of it. Thanks!
 
 Released under the [MIT License](LICENSE). YouTube Music is a trademark of Google LLC.

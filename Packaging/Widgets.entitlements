@@ -5,7 +5,7 @@
     <!-- macOS loads a widget extension only sandboxed. -->
     <key>com.apple.security.app-sandbox</key>
     <true/>
-    <!-- Where Echium writes the widgets' snapshot and covers (WidgetSnapshot.folder), read-only. Not an
+    <!-- Where Fonola writes the widgets' snapshot and covers (WidgetSnapshot.folder), read-only. Not an
          app group: a TEAMID-prefixed group works only for builds signed by that team, and CI signs ad hoc. -->
     <key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
     <array>

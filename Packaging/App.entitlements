@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- The sandbox: Echium reaches only what's listed here, whatever goes wrong in it. -->
+    <!-- The sandbox: Fonola reaches only what's listed here, whatever goes wrong in it. -->
     <key>com.apple.security.app-sandbox</key>
     <true/>
     <!-- YouTube, and the lyrics. -->
@@ -18,12 +18,12 @@
     <true/>
     <key>com.apple.security.files.bookmarks.app-scope</key>
     <true/>
-    <!-- Echium's own folder outside its container, where the widgets read what's playing (WidgetSnapshot.folder). -->
+    <!-- Fonola's own folder outside its container, where the widgets read what's playing (WidgetSnapshot.folder). -->
     <key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
     <array>
         <string>/Library/Application Support/Echium/</string>
     </array>
-    <!-- The hardened runtime (package.sh) keeps other programs from putting code in Echium or reading its memory, where
+    <!-- The hardened runtime (package.sh) keeps other programs from putting code in Fonola or reading its memory, where
          the Google session is. JavaScriptCore, which solves YouTube's challenges, needs this one exception to be fast. -->
     <key>com.apple.security.cs.allow-jit</key>
     <true/>
