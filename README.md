@@ -33,8 +33,23 @@ Apple Music.
 
 You need a Mac with **macOS 15 or later**. The glass look needs macOS 26.
 
-There is no ready-made download yet, so for now you build it yourself. Install
-[Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, open Terminal and paste this:
+**With [Homebrew](https://brew.sh)**, in Terminal:
+
+```sh
+brew install --cask bohdansusaiev/tap/echium
+```
+
+**Or download it** from the [latest release](https://github.com/bohdansusaiev/echium/releases/latest): `apple-silicon`
+for a Mac with an M chip, `intel` for an older one. Open the file and drag Echium to Applications.
+
+Apple hasn't checked Echium, because that takes a paid developer account. So the first time you open the downloaded
+app, macOS stops it. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You do this
+once. The Homebrew version skips this step by removing macOS's download mark from Echium.
+
+<details>
+<summary><b>Build it yourself</b></summary>
+
+You need [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later.
 
 ```sh
 git clone https://github.com/bohdansusaiev/echium.git
@@ -42,8 +57,8 @@ cd echium
 ./scripts/package.sh --open
 ```
 
-The first two lines download Echium. The last one builds it and opens it, which takes a few minutes the first time. The
-finished app is in the `dist` folder: drag it to Applications to keep it.
+The finished app is in the `dist` folder.
+</details>
 
 ## First steps
 
@@ -89,7 +104,7 @@ finished app is in the `dist` folder: drag it to Applications to keep it.
 | Podcast library | ✅ | – | ✅ | ✅ |
 | Siri and Shortcuts | Not yet | – | ✅ | – |
 | Languages | English | English | 18 | Many |
-| To get it | Build it yourself, for now | Download | Download | Nothing to install |
+| To get it | Download or Homebrew | Download | Download or Homebrew | Nothing to install |
 
 <sub>A dash means we found no mention of it. Checked in December 2026 against each project's README and release notes
 (Kaset 0.16.1) and, for the web app, press reports. Something wrong? Tell us in
