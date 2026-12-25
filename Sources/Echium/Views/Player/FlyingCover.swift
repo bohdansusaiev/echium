@@ -16,6 +16,15 @@ struct FlyingCover: View {
                 .overlay { ArtworkView(url: player.current?.artworkURL) }
                 .clipShape(.rect(cornerRadius: cornerRadius))
                 .matchedGeometryEffect(id: "cover", in: cover, properties: reduceMotion ? [] : .frame)
+                // Solid all the way, under Now Playing's own, which fades with the rest of it: fading as well, the
+                // cover was see-through for most of its flight.
+                .transition(reduceMotion ? .opacity : .modifier(active: Solid(by: 0), identity: Solid(by: 1)))
         }
+    }
+
+    /// Looks the same at both ends, so that the cover stays for the whole flight.
+    private struct Solid: ViewModifier {
+        let by: Double
+        func body(content: Content) -> some View { content.opacity(0.999 + 0.001 * by) }
     }
 }

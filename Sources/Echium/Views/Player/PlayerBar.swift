@@ -44,6 +44,8 @@ struct PlayerBar: View {
         .padding(.bottom, 6)
         .frame(minWidth: 0, maxWidth: .infinity)   // the room there is, not what's in it
         .background { BarFill(scrub: scrub).clipShape(.rect(cornerRadius: 20)) }
+        // The page scrolls on under the bar, and through glass alone its words could be read between the bar's own.
+        .background(Color(nsColor: .windowBackgroundColor).opacity(0.72), in: .rect(cornerRadius: 20))
         .coordinateSpace(.named(BarScrub.space))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         .modifier(PlayerSurface(cornerRadius: 20))

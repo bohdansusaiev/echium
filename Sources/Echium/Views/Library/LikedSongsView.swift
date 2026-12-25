@@ -196,12 +196,17 @@ struct CollectionHeader: View {
                     }
                 }
             } label: {
-                Label("More", systemImage: "ellipsis")
+                Label {
+                    Text("More")
+                } icon: {   // the circle goes by the icon's height, and three dots have next to none
+                    Image(systemName: "pencil").hidden().overlay { Image(systemName: "ellipsis") }
+                }
             }
             .menuStyle(.button)
             .buttonStyle(.bordered)
             .pointingHand()
             .buttonBorderShape(.circle)
+            .tint(.primary)
             .menuIndicator(.hidden)
             .labelStyle(.iconOnly)
             .confirmsDeletion(of: own?.playlist, isPresented: $confirmingDelete) { _ in

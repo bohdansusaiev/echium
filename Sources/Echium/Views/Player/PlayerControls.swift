@@ -85,28 +85,6 @@ struct UpNextToggle: View {
     }
 }
 
-/// The speaker, filling with the volume; click it for the slider.
-struct VolumeButton: View {
-    /// The edge the slider opens over: the top in the floating bar, the bottom in the toolbar.
-    var arrowEdge = Edge.bottom
-    @Environment(Player.self) private var player
-    @State private var showsVolume = false
-
-    var body: some View {
-        Button(action: toggle) {
-            Label {
-                Text("Volume")
-            } icon: {
-                Image(systemName: "speaker.wave.3.fill", variableValue: Double(player.volume))
-            }
-        }
-        .help("Volume")
-        .popover(isPresented: $showsVolume, arrowEdge: arrowEdge) { VerticalVolume() }
-    }
-
-    private func toggle() { showsVolume.toggle() }
-}
-
 /// Quiet to loud, with a speaker at each end.
 struct VolumeSlider: View {
     @Environment(Player.self) private var player

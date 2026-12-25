@@ -117,7 +117,6 @@ struct NowPlayingMoreMenu: View {
                             }
                         } else {
                             Button("Dislike", systemImage: "hand.thumbsdown") {
-                                player.next()
                                 Task { await account.rate(item.videoID, .dislike) }
                             }
                         }

@@ -259,6 +259,7 @@ private struct PlayerColumn: View {
         VStack(spacing: layout.stackSpacing) {
             FlippableArtwork(art: art, cover: cover, size: layout.coverSize, extras: extras,
                              systemColorScheme: systemColorScheme)
+                .zIndex(1)   // over the title as it flies
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(player.current?.title ?? "Nothing playing")

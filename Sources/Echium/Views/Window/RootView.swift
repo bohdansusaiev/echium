@@ -182,6 +182,9 @@ struct RootView: View {
                             ) { savedUpNextWidth = Double(WindowChrome.panelWidth) }
                         }
                         .padding(.bottom, WindowChrome.sideInset)
+                        // On its way out too: SwiftUI puts what's leaving at the back, where the blur under the top
+                        // bar smeared the panel's top.
+                        .zIndex(1)
                         .transition(.slide(reduceMotion: reduceMotion)
                             .animation(reduceMotion ? nil : Self.panelAnimation))
                 }
@@ -302,6 +305,7 @@ struct RootView: View {
             back.removeAll()
             forward.removeAll()
         }
+        .modifier(HoldsVolumePanel())
         .overlay {
             if showsNowPlaying {
                 // A quick fade, while the cover flies between the bar and its place here.

@@ -17,19 +17,20 @@ struct FlippableArtwork: View {
     @State private var hovering = false
 
     var body: some View {
-        ZStack {
-            front
-                .opacity(flipped ? 0 : 1)
-                .allowsHitTesting(!flipped)
-                .accessibilityHidden(flipped)
-            ArtworkInfoSheet(extras: extras, systemColorScheme: systemColorScheme, isPresented: flipped) {
-                flipped = false
+        front
+            .opacity(flipped ? 0 : 1)
+            .allowsHitTesting(!flipped)
+            .accessibilityHidden(flipped)
+            // Over the cover, not beside it in a stack: too wide for a small one, it held the cover wide as it flew.
+            .overlay {
+                ArtworkInfoSheet(extras: extras, systemColorScheme: systemColorScheme, isPresented: flipped) {
+                    flipped = false
+                }
+                .rotation3DEffect(.degrees(reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
+                .opacity(flipped ? 1 : 0)
+                .allowsHitTesting(flipped)
+                .accessibilityHidden(!flipped)
             }
-            .rotation3DEffect(.degrees(reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
-            .opacity(flipped ? 1 : 0)
-            .allowsHitTesting(flipped)
-            .accessibilityHidden(!flipped)
-        }
         .rotation3DEffect(.degrees(reduceMotion ? 0 : (flipped ? 180 : 0)),
                           axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         // Before the frame, so the cover takes the size it's flying through.

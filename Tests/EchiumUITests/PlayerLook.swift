@@ -57,4 +57,57 @@ extension WindowTests {
     private func png(_ image: CGImage) -> Data {
         NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
     }
+
+    /// The players' animations frame by frame, each frame named by its milliseconds: Now Playing and Up Next opening and
+    /// closing, and the volume. `MOTION=<folder> swift test --filter playerMotion`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MOTION"] != nil))
+    func playerMotion() async throws {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        let capture = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage"), to: Capture.self)
+        let folder = ProcessInfo.processInfo.environment["MOTION"]!
+        try await TestWindow.with(Self.small, scrollBars: .overlay, animates: true, player: .bar) { echium in
+            let window = echium.window
+            let cover = png(NSImage(size: NSSize(width: 226, height: 226), flipped: false) { rect in
+                NSGradient(colors: [.systemOrange, .systemPink, .systemIndigo])?.draw(in: rect, angle: -45)
+                return true
+            }.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+            FakeYouTube.covers.withLock { $0["motion"] = cover }
+            var item = QueueItem(videoID: "song1", title: "Don't Be so Serious", artist: "Low Roar")
+            (item.artworkURL, item.duration) = (URL(string: "https://lh3.googleusercontent.com/motion"), 373)
+            echium.player.restore(SavedQueue(items: [item], index: 0, position: 120, source: "Chill Mix"))
+            try await echium.open("VLOWN")
+            window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+            window.ignoresMouseEvents = true
+            window.setFrame(NSRect(x: 100, y: 100, width: 1200, height: 700), display: true)
+            window.orderBack(nil)
+            try await echium.settle()
+            try await Task.sleep(for: .seconds(1))
+            @MainActor func film(_ name: String, _ act: () async throws -> Void) async throws {
+                let start = ContinuousClock.now
+                var frames: [(ms: Int, image: CGImage)] = []
+                try await act()
+                while start.duration(to: .now) < .milliseconds(900) {
+                    let ms = Int(start.duration(to: .now) / .milliseconds(1))
+                    if let image = capture(.null, 8, UInt32(window.windowNumber), 1 << 4)?.takeRetainedValue() {
+                        frames.append((ms, image))
+                    }
+                    try await Task.sleep(for: .milliseconds(8))
+                }
+                for frame in frames {
+                    let time = String(format: "%04d", frame.ms)
+                    try png(frame.image).write(to: URL(filePath: "\(folder)/\(name)-\(time).png"))
+                }
+                try await Task.sleep(for: .milliseconds(300))
+            }
+            @MainActor func tell(_ what: [String: Any]) {
+                NotificationCenter.default.post(name: .devUI, object: nil, userInfo: what)
+            }
+            try await film("1-open") { tell(["nowPlaying": true]) }
+            try await film("2-close") { tell(["nowPlaying": false]) }
+            try await film("3-next") { tell(["upNext": true]) }
+            try await film("4-nextclose") { tell(["upNext": false]) }
+            try await film("5-volume") { try await echium.elements.control("Volume").press() }
+            try await film("6-volumeclose") { try await echium.elements.control("Close Volume").press() }
+        }
+    }
 }
