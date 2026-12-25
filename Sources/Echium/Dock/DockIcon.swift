@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The Dock icon while a song plays, as picked in Settings › Appearance (`PlayingIcon`): nothing changes, or
-/// its bars move. Nothing moves with Reduce Motion or Low Power Mode on, or while the display sleeps.
+/// its note moves. Nothing moves with Reduce Motion or Low Power Mode on, or while the display sleeps.
 /// The app's own icon is back when paused.
 @MainActor
 enum DockIcon {
@@ -10,12 +10,12 @@ enum DockIcon {
     static func watch(_ player: Player) {
         guard PlayingIcon.ground(isDark: false) != nil else { return }
         Task {
-            var bars: Task<Void, Never>?
+            var motion: Task<Void, Never>?
             await observeChanges { player.isPlaying } _: { isPlaying in
-                bars?.cancel()
-                bars = nil
+                motion?.cancel()
+                motion = nil
                 if isPlaying {
-                    bars = Task { await show() }
+                    motion = Task { await show() }
                 } else {
                     showOwnIcon()
                 }
@@ -29,19 +29,19 @@ enum DockIcon {
         NSApp.dockTile.display()
     }
 
-    /// Shows the picked icon until it's cancelled. Still, it looks once a second for a new pick, or bars that may move
-    /// again. The Dock only shows pictures it's handed, so every frame costs it work: see `DockBars.frameCount`.
+    /// Shows the picked icon until it's cancelled. Still, it looks once a second for a new pick, or for leave to move
+    /// again. The Dock only shows pictures it's handed, so every frame costs it work: see `DockNote.frameCount`.
     private static func show() async {
         guard !Task.isCancelled else { return }   // paused again before it began
         let tile = NSImageView()
         tile.imageScaling = .scaleProportionallyUpOrDown
-        let frameTime = Duration.seconds(DockBars.loopTime / Double(DockBars.frameCount))
+        let frameTime = Duration.seconds(DockNote.loopTime / Double(DockNote.frameCount))
         let start = ContinuousClock.now
         var shown: Look?
         var frames: [NSImage] = []
         while !Task.isCancelled {
             let isDark = PlayingIcon.isDark()
-            let picked = mayMove ? PlayingIcon.chosen() : .stillBars
+            let picked = mayMove ? PlayingIcon.chosen() : .still
             let look = Look(icon: picked, isDark: isDark)
             if look != shown {
                 shown = look
@@ -52,7 +52,7 @@ enum DockIcon {
                 try? await Task.sleep(for: .seconds(1))
                 continue
             }
-            // By the clock, so a late frame is skipped and the bars keep their pace.
+            // By the clock, so a late frame is skipped and the note keeps its pace.
             let frame = Int((ContinuousClock.now - start) / frameTime)
             let next = frames[frame % frames.count]
             if NSApp.dockTile.contentView !== tile || tile.image !== next {
@@ -80,10 +80,10 @@ enum DockIcon {
 
     private static func frames(of look: Look) -> [NSImage] {
         switch look.icon {
-        case .stillBars: []
-        case .movingBars:
+        case .still: []
+        case .moving:
             PlayingIcon.ground(isDark: look.isDark).map {
-                DockBars.loop(on: $0, isDark: look.isDark, size: 128).compactMap(\.nsImage)
+                DockNote.loop(on: $0, isDark: look.isDark, size: 128).compactMap(\.nsImage)
             } ?? []
         }
     }

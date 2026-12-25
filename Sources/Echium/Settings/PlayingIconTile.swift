@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Dock icon this choice shows while a song plays. The moving bars move here as they do in the Dock.
+/// The Dock icon this choice shows while a song plays. The moving note moves here as it does in the Dock.
 struct PlayingIconTile: View {
     let icon: PlayingIcon
     let isSelected: Bool
@@ -16,9 +16,9 @@ struct PlayingIconTile: View {
                 .resizable()
                 // Over the picture, not in place of it: the form would line the row up by the AppKit view's baseline.
                 .overlay {
-                    if icon == .movingBars, !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled,
+                    if icon == .moving, !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled,
                        let ground = PlayingIcon.ground(isDark: isDark) {
-                        MovingBars(ground: ground, isDark: isDark, size: size.width)
+                        MovingIcon(ground: ground, isDark: isDark, size: size.width)
                     }
                 }
         }

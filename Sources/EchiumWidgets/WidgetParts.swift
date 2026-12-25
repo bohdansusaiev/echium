@@ -203,18 +203,20 @@ struct SquareCover: View {
     }
 }
 
-/// The app icon's bars, on the 18-point grid the menu bar's `AppMark` draws them on.
+/// The app icon's note over a hill, on the 18-point grid the menu bar's `AppMark` draws it on.
 struct AppMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let scale = rect.width / 18
-        var path = Path()
-        for (x, height) in [(1.0, 8.0), (7, 14), (13, 10)] {
-            let bar = CGRect(
-                x: rect.minX + x * scale, y: rect.minY + (9 - height / 2) * scale,
-                width: 4 * scale, height: height * scale)
-            path.addRoundedRect(in: bar, cornerSize: CGSize(width: 2 * scale, height: 2 * scale))
-        }
-        return path
+        var mark = Path(roundedRect: CGRect(x: 9, y: 0, width: 2, height: 10), cornerRadius: 1)
+        let head = Path(ellipseIn: CGRect(x: -3.6, y: -2.7, width: 7.2, height: 5.4))
+            .applying(CGAffineTransform(translationX: 7.5, y: 9.6).rotated(by: -20 * .pi / 180))
+        var hill = Path()
+        hill.move(to: CGPoint(x: 1.5, y: 16.5))
+        hill.addCurve(
+            to: CGPoint(x: 16.5, y: 16.5), control1: CGPoint(x: 6, y: 14), control2: CGPoint(x: 12, y: 14))
+        // One outline: a widget fills it see-through, and parts laid over each other would show.
+        mark = mark.union(head).union(hill.strokedPath(StrokeStyle(lineWidth: 1.5, lineCap: .round)))
+        return mark.applying(
+            CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width / 18, y: rect.width / 18))
     }
 }
 

@@ -1,20 +1,29 @@
 import AppKit
 
-/// The app icon's three bars as a template image for the menu bar (it takes the bar's colour, light or dark). Apart
-/// from each other: this small, and in one colour, bars that overlap would be one blot.
+/// The app icon's note over a hill as a template image for the menu bar (it takes the bar's colour, light or dark).
+/// One hill, apart from the note: this small, and in one colour, three would be one blot.
 @MainActor
 enum AppMark {
-    /// The mark, its last bar a play triangle while a song plays, and a dot at its top right for an update the user
+    /// The mark, a play triangle beside the note while a song plays, and a dot at its top right for an update the user
     /// hasn't looked at. Both are drawn into the image because the status item shows only the label's image, never a
     /// SwiftUI overlay. Always the same size, so nothing beside it shifts.
     static func image(isPlaying: Bool, badged: Bool) -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             NSColor.black.set()
-            // Whole points at 18, so that their edges are sharp.
-            for (x, height) in [(1.0, 8.0), (7, 14), (13, 10)].prefix(isPlaying ? 2 : 3) {
-                let bar = NSRect(x: x, y: 9 - height / 2, width: 4, height: height)
-                NSBezierPath(roundedRect: bar, xRadius: 2, yRadius: 2).fill()
-            }
+            // The stem on whole points at 18, so that its edges are sharp.
+            NSBezierPath(roundedRect: NSRect(x: 9, y: 0, width: 2, height: 10), xRadius: 1, yRadius: 1).fill()
+            let head = NSBezierPath(ovalIn: NSRect(x: -3.6, y: -2.7, width: 7.2, height: 5.4))
+            head.transform(using: AffineTransform(rotationByDegrees: -20))
+            head.transform(using: AffineTransform(translationByX: 7.5, byY: 9.6))
+            head.fill()
+            let hill = NSBezierPath()
+            hill.move(to: NSPoint(x: 1.5, y: 16.5))
+            hill.curve(
+                to: NSPoint(x: 16.5, y: 16.5), controlPoint1: NSPoint(x: 6, y: 14),
+                controlPoint2: NSPoint(x: 12, y: 14))
+            hill.lineWidth = 1.5
+            hill.lineCapStyle = .round
+            hill.stroke()
             if isPlaying {
                 let triangle = NSBezierPath()
                 triangle.move(to: NSPoint(x: 13, y: 6))

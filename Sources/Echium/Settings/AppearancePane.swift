@@ -8,7 +8,7 @@ struct AppearancePane: View {
     @AppStorage("livingArtwork") private var livingArtwork = true
     /// Off once, by hand: only then is the switch still here. Reduce Transparency does the same for every app.
     @State private var offersGlass = !(UserDefaults.standard.object(forKey: "liquidGlass") as? Bool ?? true)
-    @AppStorage(PlayingIcon.key) private var playingIcon = PlayingIcon.stillBars
+    @AppStorage(PlayingIcon.key) private var playingIcon = PlayingIcon.still
 
     var body: some View {
         Form {
@@ -66,7 +66,7 @@ struct AppearancePane: View {
                     }
                 } label: {
                     Text("Dock icon while a song plays")
-                    Text("Moving bars stop in Low Power Mode, or if your Mac is set to reduce motion.")
+                    Text("The note stops in Low Power Mode, or if your Mac is set to reduce motion.")
                 }
             }
         }

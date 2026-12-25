@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="Echium's icon: three violet glass bars of an equaliser">
+<img src="docs/images/icon.png" width="128" alt="Echium's icon: a white glass note over violet hills">
 
 # Echium
 
