@@ -3,29 +3,45 @@ import Testing
 @testable import Echium
 
 @MainActor struct PagePlaceTests {
-    /// macOS 26 scrolls a page 58 pt further than asked, as far as the page goes: Back ended that much too low.
+    /// macOS 26 puts the page where it was, then scrolls it again, counting from under the bar: Back ended 58 pt too low.
     @Test(arguments: [(60, 100), (9674, 20_000), (30, 40), (87, 146)], [0, 58] as [CGFloat])
     func backEndsWhereItWas(_ page: (left: CGFloat, end: CGFloat), further: CGFloat) {
         let place = PagePlace()
-        _ = place.moved(to: page.left, grew: false)
+        _ = place.moved(to: page.left, inset: 58, grew: false)
         place.comeBack()
-        var asked: CGFloat? = place.goal, at: CGFloat = 0, tries = 0
-        while let y = asked, tries < 10 {
+        #expect(place.moved(to: page.left, inset: 58, grew: true) == nil)
+        #expect(place.moved(to: 0, inset: 0, grew: false) == nil, "not laid out yet: no scrolling away")
+        var at = min(page.left + further, page.end)   // macOS's second go
+        for _ in 0..<10 {
+            guard let y = place.moved(to: at, inset: 58, grew: false) else { break }
             at = min(max(0, y + further), page.end)
-            asked = place.moved(to: at, grew: false)
-            tries += 1
         }
-        #expect(abs(at - page.left) <= 1, "left at \(page.left), back at \(at) after \(tries)")
+        #expect(abs(at - page.left) <= 1, "left at \(page.left), back at \(at)")
+        #expect(abs(place.offset - page.left) <= 1)
     }
 
     /// A page still coming in is shorter than where it was left: it's tried again as it grows.
     @Test func aPageThatGrowsIsTriedAgain() {
         let place = PagePlace()
-        _ = place.moved(to: 900, grew: false)
+        _ = place.moved(to: 900, inset: 58, grew: false)
         place.comeBack()
-        #expect(place.moved(to: 400, grew: false) == nil)
-        #expect(place.moved(to: 400, grew: true) == 900)
-        #expect(place.moved(to: 900, grew: true) == nil)
-        #expect(place.goal == nil && place.offset == 900)
+        #expect(place.moved(to: 400, inset: 58, grew: false) == nil)
+        #expect(place.moved(to: 400, inset: 58, grew: true) == 900)
+        #expect(place.moved(to: 900, inset: 58, grew: true) == nil)
+        #expect(place.offset == 900)
+    }
+
+    /// Scrolled on right after Back, it stays where it was put.
+    @Test func aPageScrolledOnIsLeftAlone() {
+        let place = PagePlace()
+        _ = place.moved(to: 900, inset: 58, grew: false)
+        place.comeBack()
+        _ = place.moved(to: 900, inset: 58, grew: true)
+        place.isScrolledByHand()
+        #expect(place.moved(to: 940, inset: 58, grew: false) == nil)
+        place.comeBack()
+        _ = place.moved(to: 940, inset: 58, grew: true)
+        #expect(place.moved(to: 1300, inset: 58, grew: false) == nil, "a page down, by a key")
+        #expect(place.offset == 1300 && place.goal == nil)
     }
 }
