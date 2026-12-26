@@ -58,6 +58,7 @@ struct SearchablePage<Content: View>: View {
             .topBar(spacing: 12, fades: true) {
                 VStack(alignment: .leading, spacing: 10) {
                     field(sections)
+                        .background { titleBar }
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { fieldTop = $0 }
                         .zIndex(1)
                     // ⌘F on Albums or Liked Songs looks there first, and says so. The results have their own.
@@ -78,6 +79,14 @@ struct SearchablePage<Content: View>: View {
     /// Up beside the window's buttons, on their line, where there's a sidebar for them to be on. In full screen it's
     /// clear of the menu bar and those buttons, which came down over it and took its clicks.
     private static var lift: CGFloat { WindowChrome.buttonsLine - SearchPanel.fieldHeight / 2 - WindowChrome.pageTop }
+
+    /// Above the field and beside it, the window's title bar: a drag there moves the window.
+    private var titleBar: some View {
+        Color.clear.titleBarArea()
+            .padding(.top, SearchPanel.fieldHeight / 2 - WindowChrome.buttonsLine)
+            .padding(.leading, -margins.leading - 4)
+            .padding(.trailing, -margins.trailing - 4)
+    }
 
     // MARK: The field
 
@@ -112,6 +121,7 @@ struct SearchablePage<Content: View>: View {
                         maxHeight: pageBottom - fieldTop - 12, choose: choose,
                         remove: { search in withMotion(.smooth(duration: 0.25)) { remove(search) } },
                         removeAll: { withMotion(.smooth(duration: 0.25)) { account.searches.removeAll() } })
+                .background { PressOutside(isOn: hasCursor) { if hasCursor { leave() } } }
         }
     }
 

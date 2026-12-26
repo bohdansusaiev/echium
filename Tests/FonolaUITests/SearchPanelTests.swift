@@ -60,4 +60,53 @@ extension WindowTests {
             #expect(fonola.searchField?.stringValue == "queen")
         }
     }
+
+    /// A click anywhere else in the window closes the search, as in Music: only one on the page did. It does its own job too.
+    @Test func aClickOutsideClosesTheSearch() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            fonola.looksLikeTheApp()
+            looksActive()
+            // On the screen, or SwiftUI passes clicks over; seen by nobody.
+            fonola.window.alphaValue = 0
+            fonola.window.orderBack(nil)
+            try await fonola.press("Song 1", on: "songs")
+            try await fonola.open("home")
+            let window = fonola.window.frame
+            @MainActor func middle(_ name: String) async throws -> NSPoint {
+                let frame = try await fonola.elements.control(name).frame
+                return NSPoint(x: frame.midX - window.minX, y: frame.midY - window.minY)
+            }
+            let account = try await middle("Account"), like = try await middle("Shuffle")
+            let places = [("the sidebar, under its rows", NSPoint(x: account.x, y: account.y + 60)),
+                          ("the sidebar, above its rows", NSPoint(x: 160, y: window.height - 5)),
+                          ("the player, between its buttons", NSPoint(x: like.x - 40, y: like.y))]
+            for (name, place) in places {
+                try await fonola.type("song")
+                #expect(try await isSearching(fonola), "\(name): it opened")
+                try await fonola.clickHeardBySearch(place, sends: name != "the sidebar, above its rows")
+                #expect(try await !isSearching(fonola), "\(name)")
+                #expect(fonola.searchField?.currentEditor() == nil, "\(name): the cursor's still in the field")
+            }
+            try await fonola.type("song")
+            try await fonola.clickHeardBySearch(try await middle("Explore"))
+            #expect(try await fonola.pageElements.all.contains { $0.role == "Heading" && $0.label == "Explore" })
+            #expect(try await !isSearching(fonola))
+        }
+    }
+
+    /// One in it doesn't: the rows are there for a click.
+    @Test func aClickInTheSearchKeepsIt() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            fonola.looksLikeTheApp()
+            try await fonola.open("home")
+            try await fonola.type("song")
+            let field = try #require(fonola.searchField), frame = field.convert(field.bounds, to: nil)
+            try await fonola.clickHeardBySearch(NSPoint(x: frame.midX, y: frame.minY - 24))   // the first heading
+            #expect(try await isSearching(fonola))
+        }
+    }
+
+    private func isSearching(_ fonola: TestWindow) async throws -> Bool {
+        try await fonola.elements.all.contains { $0.label == "Search suggestions" }
+    }
 }

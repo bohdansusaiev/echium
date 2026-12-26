@@ -30,6 +30,19 @@ struct DevWindowHooks: ViewModifier {
         "albums": .albums, "artists": .artists, "podcasts": .podcasts,
     ]
 
+    /// A click as the mouse makes one: through the app's own events, past whatever watches them.
+    static func click(x: Double, y: Double) {
+        let window = NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true }
+        guard let main = window else { return }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: x, y: main.frame.height - y), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: main.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1)
+            if let event { NSApp.postEvent(event, atStart: false) }
+        }
+    }
+
     private func handle(_ ask: [AnyHashable: Any]) {
         if let name = ask["page"] as? String {
             if let page = Self.pages[name] {

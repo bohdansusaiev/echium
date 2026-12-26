@@ -83,6 +83,18 @@ struct E2ETests {
         }
     }
 
+    /// A click on the search field opens the search; one on the sidebar's empty space, above its rows or below, closes it.
+    @Test func aClickOnTheSidebarClosesTheSearch() async throws {
+        try await signedIn { fonola in
+            for place in [[150, 8], [200, 26], [20, 990]] {
+                try await fonola.call("ui", ["click": [900, 26]])
+                try await fonola.wait(for: "the search opens", seconds: 5) { $0.isSearching }
+                try await fonola.call("ui", ["click": place])
+                try await fonola.wait(for: "a click at \(place) closes it", seconds: 5) { !$0.isSearching }
+            }
+        }
+    }
+
     // MARK: Playing
 
     /// Searches for songs, as typed in the search field, and plays what it finds.

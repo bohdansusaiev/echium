@@ -217,6 +217,8 @@ extension DevHarness {
                         + "(MPREb_…), playlist (VL…), podcast (MPSP…) or artist (UC…) id"],
             "upNext": ["type": "boolean"], "nowPlaying": ["type": "boolean"],
             "query": ["type": "string", "description": "Search for this, as typing it in the search field and Return"],
+            "click": ["type": "array", "items": ["type": "number"],
+                      "description": "A click in the main window: x and y from its top left"],
             "zoom": ["type": "boolean", "description": "Zoom the main window as its green button does, or back"],
             "tab": ["type": "string", "enum": ["upNext", "lyrics", "related"], "description": "Now Playing's panel"],
             "menuBar": ["type": "boolean", "description": "Click the menu bar item: opens or closes its panel"],
@@ -297,6 +299,9 @@ extension DevHarness {
 
     private func ui(_ arguments: [String: Any]) -> Any {
         if arguments["menuBar"] != nil { Self.clickStatusItem() }
+        if let place = arguments["click"] as? [Double], place.count == 2 {
+            DevWindowHooks.click(x: place[0], y: place[1])
+        }
         if arguments["zoom"] as? Bool == true,   // as the green button or a double-click on the title bar
            let main = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true }) {
             WindowZoom.shared.zoom(main)

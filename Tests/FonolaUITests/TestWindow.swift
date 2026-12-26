@@ -154,6 +154,20 @@ import Testing
         }
     }
 
+    /// A click that the search hears of too. In the app it does so from the app's own events, which end a test's
+    /// process; so does a press on the title bar, which waits for the next event: `sends` is false there.
+    func clickHeardBySearch(_ place: NSPoint, sends: Bool = true) async throws {
+        func watchers(in view: NSView) -> [PressOutside.WatchView] {
+            [view as? PressOutside.WatchView].compactMap(\.self) + view.subviews.flatMap(watchers)
+        }
+        let press = NSEvent.mouseEvent(
+            with: .leftMouseDown, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+        window.contentView.map(watchers)?.forEach { $0.look(at: press) }
+        if sends { click(place) }
+        try await settle()
+    }
+
     /// ⌘[ or ⌘], as the Go menu has them: the window has a button only on a page opened from another.
     func goBack() async throws { try await ask(["go": "back"]) }
     func goForward() async throws { try await ask(["go": "forward"]) }

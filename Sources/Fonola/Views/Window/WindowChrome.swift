@@ -36,7 +36,9 @@ struct Sidebar: View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear
                 .frame(height: 34)   // the window's buttons sit here
-                .titleBarArea()
+                .background {   // to the sidebar's edges
+                    Color.clear.titleBarArea().padding(EdgeInsets(top: -14, leading: -10, bottom: 0, trailing: -10))
+                }
             ScrollView {
                 // Only the playlists are lazy, in a stack of their own, where every row is as tall as the next. With
                 // the headings among them SwiftUI guessed the height, and changed its guess every frame: the end of

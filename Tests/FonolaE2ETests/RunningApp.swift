@@ -101,7 +101,9 @@ import Testing
             let queue: [String], lastError: String?
         }
         struct Account: Decodable { let signedIn: Bool, playlists: Int, liked: Int?, problem: String? }
-        let player: Player, account: Account, events: [String], log: [String]
+        let player: Player, account: Account, events: [String], log: [String], focus: [String]
+        /// Whether the cursor is in the main window's search field.
+        var isSearching: Bool { focus.contains { $0.hasPrefix("main") && $0.contains("NSTextView") } }
     }
 
     /// Calls one of the dev harness's tools; its answer, as JSON or plain words. It answers on the main thread, so an app
