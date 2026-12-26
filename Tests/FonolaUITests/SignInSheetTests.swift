@@ -99,7 +99,7 @@ extension WindowTests {
     }
 
     /// What the sheet over the window says; it comes in on its own time.
-    private func sheet(of fonola: TestWindow) async throws -> String {
+    func sheet(of fonola: TestWindow) async throws -> String {
         // SwiftUI brings a sheet in only on a window that's shown: behind everything, and off the screen.
         if !fonola.window.isVisible {
             fonola.window.setFrameOrigin(NSPoint(x: -9000, y: -9000))

@@ -24,16 +24,39 @@ struct LibraryView: View {
     /// The order last picked here, by its title; empty for YouTube Music's own. The page opens in
     /// it: YouTube Music doesn't reliably keep a pick (it can keep a stray one instead).
     @AppStorage private var picked: String
+    /// The order it was in last time, and those there were to choose from, a line each: what goes by them (Sort by,
+    /// Group by date, how many songs) is there from the start, not once YouTube Music has said them again.
+    @AppStorage private var lastOrder: String
+    @AppStorage private var lastOrders: String
 
     init(section: LibrarySection, title: LocalizedStringResource) {
         self.section = section
         self.title = title
         _filterSaved = State(initialValue: section == .albums)
         _picked = AppStorage(wrappedValue: "", "librarySort." + section.rawValue)
+        _lastOrder = AppStorage(wrappedValue: "", "librarySortShown." + section.rawValue)
+        _lastOrders = AppStorage(wrappedValue: "", "librarySortsShown." + section.rawValue)
     }
 
     private var activeSortTitle: String? {
-        sort?.title ?? page?.sort?.title
+        sort?.title ?? page?.sort?.title ?? (lastOrder.isEmpty ? nil : lastOrder)
+    }
+
+    private var orders: [String] {
+        if let page { return page.sorts.map(\.title) }
+        return account.isSignedIn ? lastOrders.split(separator: "\n").map(String.init) : []
+    }
+
+    /// The order Sort by shows. One picked before the page has come is what it's loaded in.
+    private var order: Binding<String?> {
+        Binding { activeSortTitle } set: { title in
+            guard let title else { return }
+            if let known = page?.sorts.first(where: { $0.title == title }) {
+                sort = known
+            } else {
+                (picked, lastOrder, resorted) = (title, title, true)
+            }
+        }
     }
 
     private var hidesArtistSubtitle: Bool {
@@ -112,9 +135,7 @@ struct LibraryView: View {
                 }
             }
             Spacer(minLength: 0)
-            if let sorts = page?.sorts, !sorts.isEmpty {
-                LibrarySortPicker(sorts: sorts, title: \.title, selection: $sort)
-            }
+            if !orders.isEmpty { LibrarySortPicker(sorts: orders, title: \.self, selection: order) }
         }
     }
 
@@ -175,6 +196,8 @@ struct LibraryView: View {
         error = nil
         page = first
         sort = first.sort
+        lastOrder = first.sort?.title ?? ""
+        lastOrders = first.sorts.map(\.title).joined(separator: "\n")
         guard account.library.edits[section] == edits else { return }
         // What's kept from last time shows until all of it has come: cut to its first page, a page that's scrolled down
         // would jump up.

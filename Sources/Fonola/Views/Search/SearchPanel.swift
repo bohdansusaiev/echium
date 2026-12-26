@@ -28,6 +28,7 @@ struct SearchPanel: View {
     let remove: (RecentSearch) -> Void
     let removeAll: () -> Void
     @State private var lastHeight: CGFloat = 0
+    @AppStorage("liquidGlass") private var liquidGlass = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -98,13 +99,16 @@ struct SearchPanel: View {
         .accessibilityHidden(!isOpen)
     }
 
-    /// Solid at once as it opens, and until it's nearly shut: the page never shows through the names.
+    /// Frosted at once as it opens, and until it's nearly shut: the page's colors come through, its words don't.
     private func ground(_ shape: RoundedRectangle) -> some View {
         ZStack {
-            shape.fill(.fill.tertiary)
+            shape.fill(.fill.tertiary).opacity(isOpen && liquidGlass ? 0 : 1)
             Group {
                 if reduceTransparency {
                     shape.fill(.windowBackground)
+                } else if liquidGlass {
+                    // Material, not glass: covers behind it show as their colors alone, never as shapes under names.
+                    shape.fill(.ultraThinMaterial).overlay { shape.fill(.windowBackground).opacity(0.5) }
                 } else {
                     shape.fill(.regularMaterial).overlay { shape.fill(.windowBackground).opacity(0.8) }
                 }

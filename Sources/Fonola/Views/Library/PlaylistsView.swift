@@ -42,6 +42,7 @@ struct PlaylistsView: View {
                         ForEach(LibraryFilter.sorted(playlists.map { .playlist($0) }, by: sort)) { item in
                             if case .playlist(let playlist) = item { card(playlist) }
                         }
+                        NewPlaylistCard(make: makePlaylist)
                     }
                 }
             }
@@ -53,21 +54,12 @@ struct PlaylistsView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text("Playlists")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            if account.isSignedIn {
-                Button("New Playlist", systemImage: "plus") { newPlaylist?.wrappedValue = NewPlaylistRequest() }
-                    .buttonStyle(.bordered)
-                    .pointingHand()
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-                    .fontWeight(.semibold)
-            }
-        }
+        Text("Playlists")
+            .font(.largeTitle.bold())
+            .accessibilityAddTraits(.isHeader)
     }
+
+    private func makePlaylist() { newPlaylist?.wrappedValue = NewPlaylistRequest() }
 
     private func controls(count: Int) -> some View {
         HStack(spacing: 16) {
@@ -92,8 +84,9 @@ struct PlaylistsView: View {
                 ContentUnavailableView {
                     Label("No playlists yet", systemImage: "music.note.list")
                 } description: {
-                    Text("Make one with New Playlist. Made one on your phone or the web? Refresh to see it here.")
+                    Text("Made one on your phone or the web? Refresh to see it here.")
                 } actions: {
+                    Button("New Playlist", action: makePlaylist)
                     Button("Refresh Playlists") { Task { await account.refreshPlaylists() } }
                 }
             }

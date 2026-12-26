@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Where to search: everywhere, or a part of what's on this Mac or in the account.
+/// "Search in [Everywhere ⌃⌄]": everywhere, or a part of what's on this Mac or in the account. At the end of its row,
+/// as Sort by is on a library page.
 struct SearchScopePicker: View {
     @Binding var context: SearchContext
     @Environment(Account.self) private var account
@@ -9,17 +10,23 @@ struct SearchScopePicker: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            picker.pickerStyle(.segmented).fixedSize()
-            picker.pickerStyle(.menu).fixedSize()   // a narrow window, Up Next open
+            HStack(spacing: 10) {
+                Text("Search in")
+                    .fixedSize()
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)   // the menu's own label says it
+                menu
+            }
+            menu   // a narrow window, Up Next open
         }
         .onChange(of: context.scope, initial: true) { if context.scope == .liked { offersLiked = true } }
     }
 
-    private var picker: some View {
-        Picker("Scope", selection: $context.scope) {
-            ForEach(scopes, id: \.self) { Text($0.label).tag($0) }
-        }
-        .labelsHidden()
+    private var menu: some View {
+        let scopes = scopes
+        return PopUpMenu(label: String(localized: "Search in"), choices: scopes.map(\.label),
+                         picked: scopes.firstIndex(of: context.scope)) { context.scope = scopes[$0] }
+            .fixedSize()
     }
 
     private var scopes: [SearchScope] {

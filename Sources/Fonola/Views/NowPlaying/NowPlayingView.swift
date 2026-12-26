@@ -69,6 +69,8 @@ struct NowPlayingView: View {
     /// Taken on opening: left on the page under it, keyboard focus fell to the toolbar's Shuffle,
     /// whose ring then showed through Now Playing.
     @FocusState private var hasFocus: Bool
+    /// The panel coming and going, the song moving over for it: one motion, without a bounce.
+    static let panelMotion = Animation.smooth(duration: 0.42)
 
     var body: some View {
         let isVideo = player.current?.isVideo ?? false
@@ -92,8 +94,7 @@ struct NowPlayingView: View {
                 .zIndex(1)   // the cover flies over the panel
                 if showsPanel { sidePanel(layout) }
             }
-            .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(duration: 0.35, bounce: 0.15),
-                       value: showsPanel)
+            .animation(reduceMotion ? .easeInOut(duration: 0.15) : Self.panelMotion, value: showsPanel)
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .foregroundStyle(.white)

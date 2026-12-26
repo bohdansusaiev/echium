@@ -66,7 +66,7 @@ private struct ShelfColumns: ViewModifier {
 /// window's edges, the page beside it up to the window's top, the player along the bottom, and
 /// Up Next at the other side, as the sidebar is at this one.
 struct RootView: View {
-    private static let panelAnimation = Animation.snappy(duration: 0.3)
+    private static let panelAnimation = Animation.smooth(duration: 0.4)
     private static let minSidebarWidth: CGFloat = 244
     private static let maxSidebarWidth: CGFloat = 420
     private static let collapsedLeadingInset = WindowChrome.sideInset
@@ -128,7 +128,9 @@ struct RootView: View {
             // On its way out too: SwiftUI puts what's leaving at the back.
             .zIndex(1)
             // As far as the player beside it moves, and in step with it.
-            .transition(reduceMotion ? .opacity : .move(edge: .trailing).animation(Self.panelAnimation))
+            // By its own width: `.move` took it the window's, and most of the way was out of sight.
+            .transition(reduceMotion ? .opacity
+                : .offset(x: effectiveUpNextWidth + 2 * WindowChrome.sidebarInset).animation(Self.panelAnimation))
     }
 
     @State private var selection = SidebarItem.atLaunch
@@ -273,7 +275,8 @@ struct RootView: View {
                                     : SidebarFitsWindow.roomForSidebar, showsSidebar: $showsSidebar))
         .animation(reduceMotion ? nil : Self.panelAnimation, value: showsUpNext)
         .animation(reduceMotion ? nil : Self.panelAnimation, value: showsSidebar)
-        .background { WindowWash() }
+        // Not on the page itself: a view of AppKit's there had VoiceOver read the page before the sidebar.
+        .background { WindowWash().crossfadesPage(on: showsUpNext, duration: 0.24) }
         .background {
             Button("Search") { openSearch(in: SearchContext(for: selection)) }
             .keyboardShortcut("f")

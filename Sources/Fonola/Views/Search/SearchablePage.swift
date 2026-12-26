@@ -28,6 +28,7 @@ struct SearchablePage<Content: View>: View {
     @State private var picked: String?
     @State private var fieldTop: CGFloat = 0
     @State private var pageBottom: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isFullScreen) private var isFullScreen
     @Environment(Account.self) private var account
     @Environment(Downloads.self) private var downloads
@@ -62,10 +63,13 @@ struct SearchablePage<Content: View>: View {
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { fieldTop = $0 }
                         .zIndex(1)
                     // ⌘F on Albums or Liked Songs looks there first, and says so. The results have their own.
-                    if submitted == nil, context.scope != .everywhere { SearchScopePicker(context: $context) }
+                    if submitted == nil, context.scope != .everywhere {
+                        SearchScopePicker(context: $context).frame(maxWidth: .infinity, alignment: .trailing)
+                    }
                 }
                 .padding(.horizontal, 4)
                 .padding(margins)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: margins.trailing)   // with Up Next
                 .padding(.top, isFullScreen ? 16 : WindowChrome.pageTop < pageTop ? 0 : Self.lift)
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageBottom = $0 }

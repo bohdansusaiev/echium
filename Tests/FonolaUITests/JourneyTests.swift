@@ -137,6 +137,24 @@ extension WindowTests {
         }
     }
 
+    /// What goes by the page's order was missing until YouTube Music had said it again: Group by date and Sort by came
+    /// late, and the artists' names moved up for how many songs.
+    @Test func theLibrarysControlsAreThereBeforeItsAnswer() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            for (page, id) in [("albums", "FEmusic_liked_albums"), ("artists", "FEmusic_library_corpus_track_artists")] {
+                try await fonola.open(page)
+                let there = try await fonola.pageElements.outline()
+                try await fonola.open("downloads")
+                FakeYouTube.hold("browse " + id)
+                try await fonola.open(page)
+                #expect(FakeYouTube.asked.last == "browse " + id)
+                #expect(try await fonola.pageElements.outline() == there)
+                FakeYouTube.hold(nil)
+                try await fonola.settle()
+            }
+        }
+    }
+
     /// What a save did, with its Undo, is said over Now Playing too.
     @Test func undoIsThereInNowPlaying() async throws {
         try await TestWindow.with(Self.small) { fonola in

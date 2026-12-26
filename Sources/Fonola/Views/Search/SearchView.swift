@@ -82,9 +82,7 @@ struct SearchView: View {
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SearchScopePicker(context: $context)
-
+        HStack(spacing: 16) {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     categoryChip(nil, title: String(localized: "All"))
@@ -96,6 +94,9 @@ struct SearchView: View {
             }
             .contentMargins(.horizontal, 0, for: .scrollContent)
             .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            SearchScopePicker(context: $context)
+                .layoutPriority(1)   // the kinds scroll, in a narrow window
         }
     }
 

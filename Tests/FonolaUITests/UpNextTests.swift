@@ -39,6 +39,22 @@ extension WindowTests {
         }
     }
 
+    /// What to look for and where are one row, the menu at its end, also where the kinds have no room and scroll.
+    @Test func searchFiltersAreOneRow() async throws {
+        for width in [980.0, 1300] {
+            try await TestWindow.with(Self.small, size: NSSize(width: width, height: 800), player: .sidebar) { fonola in
+                try await fonola.ask(["upNext": true])
+                try await fonola.ask(["query": "song"])
+                let menu = try await fonola.elements.control("Search in").frame
+                let all = try await fonola.elements.control("All").frame
+                let clear = try await fonola.elements.control("Clear Search").frame
+                let autoplay = try await fonola.elements.control("Autoplay").frame
+                #expect(abs(menu.midY - all.midY) < 2, "\(width): \(menu), \(all)")
+                #expect(menu.minX > all.maxX && menu.maxX > clear.minX && menu.maxX < autoplay.minX, "\(width): \(menu)")
+            }
+        }
+    }
+
     /// Its switches and Clear do what they say.
     @Test func upNextsSwitchesAndClear() async throws {
         try await TestWindow.with(Self.small) { fonola in
