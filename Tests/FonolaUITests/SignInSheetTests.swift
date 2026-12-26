@@ -53,6 +53,15 @@ extension WindowTests {
         }
     }
 
+    /// ⌘Q did nothing while the tour was up: macOS doesn't quit an app with a sheet over its window, unless told to.
+    @Test func theWelcomeLetsFonolaQuit() async throws {
+        try await TestWindow.with(FakeYouTube.Library(), signedIn: false) { fonola in
+            await fonola.account.restore()
+            try await self.expect("Welcome to Fonola", in: fonola)
+            #expect(fonola.window.attachedSheet?.preventsApplicationTerminationWhenModal == false)
+        }
+    }
+
     /// The tour goes on to its last page and back; what's picked in it is Settings' own, and it leads to signing in.
     @Test func theTourLeadsToSigningIn() async throws {
         try await TestWindow.with(FakeYouTube.Library(), signedIn: false) { fonola in

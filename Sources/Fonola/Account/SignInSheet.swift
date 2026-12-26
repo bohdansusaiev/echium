@@ -49,6 +49,7 @@ struct SignInSheet: View {
             }
         }
         .modifier(SignInSurface(isSolid: step == .google))
+        .background { QuittableSheet() }
         // Google turned the new session down after all.
         .onChange(of: account.sessionEnded) { if account.sessionEnded, step == .done { step = .again } }
         .onDisappear { if step == .again { account.showsProblem = false } }   // Not Now, or Escape: it's been said
@@ -90,6 +91,19 @@ private struct SignInSurface: ViewModifier {
         } else {
             content.presentationBackground(glass && !isSolid ? AnyShapeStyle(.regularMaterial)
                                                              : AnyShapeStyle(.windowBackground))
+        }
+    }
+}
+
+/// Lets ⌘Q quit with the sheet up. macOS refuses to otherwise, and the tour is the first thing a new person sees.
+private struct QuittableSheet: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Finder() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Finder: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.preventsApplicationTerminationWhenModal = false
         }
     }
 }
