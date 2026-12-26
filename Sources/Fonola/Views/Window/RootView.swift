@@ -14,6 +14,8 @@ enum SidebarItem: Hashable, Codable {
 
     /// What a search found shows on Home, under the same field.
     var sharedPage: SidebarItem { self == .search ? .home : self }
+    /// The search field is on it.
+    var hasSearchField: Bool { sharedPage == .home || self == .explore }
 }
 
 extension EnvironmentValues {
@@ -216,7 +218,7 @@ struct RootView: View {
             .topBar(spacing: WindowChrome.panelGap) {
                 TopBar(goBack: showsBack ? { travel(from: &back, to: &forward) } : nil,
                        showsSidebar: showsSidebar, showSidebar: { showsSidebar = true },
-                       movesWindow: selection.sharedPage != .home || !showsSidebar)
+                       movesWindow: !selection.hasSearchField || !showsSidebar)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsBack)
                     // Full screen: below the menu bar; with the window's buttons over the page, on a sheet of blur.
                     .background(alignment: .bottom) {
@@ -378,7 +380,8 @@ private extension RootView {
                      context: $searchContext, focusRequest: searchFocusRequest, search: search,
                      close: { selection = .home }, leaveField: { pageHasFocus = true })
         case .explore:
-            ExploreView(pages: account.pages)
+            SearchablePage(query: $query, context: $searchContext, focusRequest: searchFocusRequest, search: search,
+                           leaveField: { pageHasFocus = true }) { ExploreView(pages: account.pages) }
         case .playlists:
             PlaylistsView()
         case .allSongs:
@@ -433,10 +436,10 @@ private extension RootView {
         selection = .home
     }
 
-    /// ⌘F: Home's field, looking where the page it's pressed on is from (Liked Songs, Albums). On Home already, the
-    /// cursor goes in the field.
+    /// ⌘F: Home's field, looking where the page it's pressed on is from (Liked Songs, Albums). On Home or
+    /// Explore already, the cursor goes in the field there.
     func openSearch(in context: SearchContext) {
-        guard selection.sharedPage != .home else { return searchFocusRequest += 1 }
+        guard !selection.hasSearchField else { return searchFocusRequest += 1 }
         query = ""
         searchContext = context
         opensToSearch = true
@@ -445,14 +448,14 @@ private extension RootView {
 
     /// Away from what was searched for, the next search starts afresh.
     func leaveSearch(from old: SidebarItem, to new: SidebarItem) {
-        guard old.sharedPage == .home, new != .search else { return }
+        guard old.hasSearchField, new != .search else { return }
         query = ""
         searchContext = SearchContext()
     }
 
     func search() {
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if selection.sharedPage != .home { searchContext = SearchContext(for: selection) }
+        if !selection.hasSearchField { searchContext = SearchContext(for: selection) }
         submittedQuery = query
         selection = .search
     }

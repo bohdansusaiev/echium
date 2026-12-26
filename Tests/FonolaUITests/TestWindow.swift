@@ -117,7 +117,25 @@ import Testing
         try await settle()
     }
 
-    /// Home's search field.
+    /// Types in the search field, as by hand: the list under it opens.
+    func type(_ words: String) async throws {
+        try await pressFind()
+        let field = try #require(searchField)
+        field.stringValue = words
+        field.delegate?.controlTextDidChange?(Notification(name: NSControl.textDidChangeNotification, object: field))
+        // YouTube Music is asked a moment after the last letter.
+        let asks = "music/get_search_suggestions " + words, limit = Date.now.addingTimeInterval(5)
+        while !words.isEmpty, FakeYouTube.asked.last != asks, Date.now < limit { try await Task.sleep(for: .milliseconds(10)) }
+        try await settle()
+    }
+
+    /// A key pressed in the search field.
+    func press(key: Selector) async throws {
+        (searchField?.currentEditor() as? NSTextView)?.doCommand(by: key)
+        try await settle()
+    }
+
+    /// The page's search field.
     var searchField: NSTextField? {
         func field(in view: NSView) -> NSTextField? {
             if let field = view as? NSTextField, field.isEditable { return field }

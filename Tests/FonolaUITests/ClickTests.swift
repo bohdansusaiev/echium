@@ -32,7 +32,7 @@ extension WindowTests {
             fonola.click(NSPoint(x: text.maxX - 20, y: text.minY - 200))
             try await fonola.settle()
             #expect(field.currentEditor() == nil)
-            #expect(try await !fonola.elements.all.contains { $0.label == "Clear All" })
+            #expect(try await !fonola.elements.all.contains { $0.label == "Clear Recent Searches" })
             _ = try await fonola.pageElements.control("Energize")   // the card under the click didn't open
             fonola.click(NSPoint(x: text.midX, y: text.midY))
             try await fonola.settle()

@@ -307,6 +307,10 @@ public struct SearchSuggestions: Sendable, Hashable {
     public let queries: [String]
     /// What the typed text most likely means: artists, albums, songs, videos.
     public let hits: [ShelfItem]
+
+    public init(queries: [String], hits: [ShelfItem]) {
+        (self.queries, self.hits) = (queries, hits)
+    }
 }
 
 /// A stream AVFoundation can play directly.

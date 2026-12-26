@@ -49,7 +49,7 @@ extension WindowTests {
     /// them. ↑, ↓, Return and Escape go through them; each can go.
     @Test func recentSearchesHangUnderTheField() async throws {
         try await TestWindow.with(Self.small) { fonola in
-            let list = { try await fonola.elements.all.contains { $0.label == "Clear All" } }
+            let list = { try await fonola.elements.all.contains { $0.label == "Clear Recent Searches" } }
             try await fonola.open("home")
             fonola.account.searches.add("daft punk")
             try await fonola.settle()
@@ -79,7 +79,7 @@ extension WindowTests {
             #expect(try await !list())
             #expect(field.currentEditor() == nil, "Escape leaves the field")
             try await fonola.pressFind()
-            try await fonola.press("Clear All")
+            try await fonola.press("Clear Recent Searches")
             #expect(fonola.account.searches.all.isEmpty)
             #expect(try await !list())
         }
