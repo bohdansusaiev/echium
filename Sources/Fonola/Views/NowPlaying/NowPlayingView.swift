@@ -61,8 +61,6 @@ struct NowPlayingView: View {
     @Environment(\.isFullScreen) private var isFullScreen
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(FullScreenReveal.self) private var reveal: FullScreenReveal?
     @Environment(\.showsNowPlaying) private var showsNowPlaying
     @State private var extras = SongExtras()
@@ -75,52 +73,28 @@ struct NowPlayingView: View {
     var body: some View {
         let isVideo = player.current?.isVideo ?? false
         let art = player.current.flatMap { $0.isVideo ? $0.videoArtwork : $0.artworkURL?.artwork(size: 1200) }
-        VStack(spacing: 0) {
-            header
-                .modifier(FadesAroundCover())
-                .zIndex(1)   // full screen: moved down by the menu bar, over the panel's top
-            GeometryReader { geo in
-                let requested = savedPanelWidth > 0 ? CGFloat(savedPanelWidth) : nil
-                let layout = NowPlayingLayout.fit(in: geo.size, isVideo: isVideo, panelWidth: requested)
-                HStack(spacing: showsPanel ? layout.columnSpacing : 0) {
+        GeometryReader { geo in
+            let bar = WindowChrome.topInset + WindowChrome.toolbarHeight
+            let layout = NowPlayingLayout.fit(in: CGSize(width: geo.size.width, height: geo.size.height - bar),
+                                              isVideo: isVideo,
+                                              panelWidth: savedPanelWidth > 0 ? CGFloat(savedPanelWidth) : nil)
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    header
+                        .modifier(FadesAroundCover())
+                        .zIndex(1)   // full screen: moved down by the menu bar, over the cover
                     PlayerColumn(art: art, cover: cover, layout: layout, extras: extras,
                                  systemColorScheme: systemColorScheme)
-                        .frame(maxWidth: .infinity)
-                        .zIndex(1)   // the cover flies over the panel
-                    if showsPanel {
-                        panel
-                            .frame(width: layout.panelWidth)
-                            .frame(maxHeight: .infinity)
-                            .background(panelFill, in: .rect(cornerRadius: WindowChrome.panelCornerRadius))
-                            .overlay {
-                                if contrast == .increased {
-                                    RoundedRectangle(cornerRadius: WindowChrome.panelCornerRadius)
-                                        .strokeBorder(.white.opacity(0.3))
-                                }
-                            }
-                            .clipShape(.rect(cornerRadius: WindowChrome.panelCornerRadius))
-                            .overlay(alignment: .leading) {
-                                PanelResizeEdge(
-                                    width: Binding(get: { Double(layout.panelWidth) },
-                                                   set: { savedPanelWidth = $0 }),
-                                    range: Double(WindowChrome.panelWidth)...Double(layout.maxPanelWidth),
-                                    edge: .leading
-                                ) {
-                                    savedPanelWidth = Double(WindowChrome.panelWidth)
-                                }
-                            }
-                            .modifier(FadesAroundCover())
-                            .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
-                    }
+                        .padding(EdgeInsets(top: layout.topPadding, leading: layout.leadingPadding,
+                                            bottom: layout.bottomPadding, trailing: layout.columnSpacing))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(duration: 0.35, bounce: 0.15),
-                           value: showsPanel)
-                .padding(.top, layout.topPadding)
-                .padding(.leading, layout.leadingPadding)
-                .padding(.trailing, layout.trailingPadding)
-                .padding(.bottom, layout.bottomPadding)
-                .frame(width: geo.size.width, height: geo.size.height)
+                .zIndex(1)   // the cover flies over the panel
+                if showsPanel { sidePanel(layout) }
             }
+            .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(duration: 0.35, bounce: 0.15),
+                       value: showsPanel)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
@@ -145,61 +119,59 @@ struct NowPlayingView: View {
         }
     }
 
-    private var panelFill: Color {
-        if reduceTransparency { return Color(white: 0.12) }
-        return contrast == .increased ? .black.opacity(0.55) : .black.opacity(0.24)
+    /// What's beside the song: at the window's side from its top to its bottom, as Up Next is in the window.
+    private func sidePanel(_ layout: NowPlayingLayout) -> some View {
+        panel
+            .followsMenuBar(WindowChrome.sidebarFloats ? nil : reveal)
+            .frame(width: layout.panelWidth)
+            .frame(maxHeight: .infinity)
+            .modifier(NowPlayingPanelGround())
+            .overlay(alignment: .leading) {
+                PanelResizeEdge(
+                    width: Binding(get: { Double(layout.panelWidth) }, set: { savedPanelWidth = $0 }),
+                    range: Double(WindowChrome.panelWidth)...Double(layout.maxPanelWidth), edge: .leading
+                ) { savedPanelWidth = Double(WindowChrome.panelWidth) }
+            }
+            .padding(.vertical, WindowChrome.sidebarInset)
+            .padding(.trailing, WindowChrome.sidebarInset)
+            .followsMenuBar(WindowChrome.sidebarFloats ? reveal : nil)
+            .modifier(FadesAroundCover())
+            .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
     }
 
     /// In the title bar: the panel's tabs, AirPlay, Mini Player. Close is the window toolbar's one
     /// button, just after the window's own (RootView): the toolbar takes clicks there. In full screen,
     /// where the toolbar only comes down with the menu bar, Close is here too, stepping back while the
     /// menu bar brings the toolbar's down beside the window's buttons.
+    /// From the window's left edge to past its buttons and Close.
+    private static let windowButtons: CGFloat = 142
+
     private var header: some View {
-        HStack(spacing: 10) {
-            if isFullScreen {
-                Button("Close Now Playing", systemImage: "chevron.down") { showsNowPlaying?.wrappedValue = false }
-                    .keyboardShortcut(.cancelAction)
-                    .opacity(reveal?.isShown == true ? 0 : 1)
-                    .allowsHitTesting(reveal?.isShown != true)
-                    .accessibilityHidden(reveal?.isShown == true)
-                    .animation(.easeOut(duration: 0.12), value: reveal?.isShown)
+        // The tabs in the middle, but clear of the buttons: in a narrow window they move over for them.
+        HStack(spacing: 8) {
+            HStack(spacing: 0) {
+                if isFullScreen {
+                    Button("Close Now Playing", systemImage: "chevron.down") { showsNowPlaying?.wrappedValue = false }
+                        .keyboardShortcut(.cancelAction)
+                        .opacity(reveal?.isShown == true ? 0 : 1)
+                        .allowsHitTesting(reveal?.isShown != true)
+                        .accessibilityHidden(reveal?.isShown == true)
+                        .animation(.easeOut(duration: 0.12), value: reveal?.isShown)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer()
-            AirPlayButton(size: 36, onGlass: true)
-            MiniPlayerButton()
+            .frame(minWidth: Self.windowButtons - WindowChrome.sideInset, maxWidth: .infinity)
+            NowPlayingTabs(tab: $tab, showsPanel: $showsPanel)
+                .fixedSize()
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                AirPlayButton(size: 36, onGlass: true)
+                MiniPlayerButton()
+            }
+            .frame(minWidth: 78, maxWidth: .infinity)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(GlyphButtonStyle(size: 36, onGlass: true))   // plain glass: .glass takes the accent
-        .overlay {
-            HStack(spacing: 2) {
-                ForEach(NowPlayingTab.allCases) { item in
-                    let selected = showsPanel && tab == item
-                    Button {
-                        withMotion(.snappy(duration: 0.35)) {
-                            if selected {
-                                showsPanel = false
-                            } else {
-                                tab = item
-                                showsPanel = true
-                            }
-                        }
-                    } label: {
-                        Text(item.title)
-                            .font(.system(size: 13, weight: selected ? .semibold : .medium))
-                            .foregroundStyle(selected ? .white : .white.opacity(0.75))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 6)
-                            .background(selected ? .white.opacity(0.22) : .clear, in: .capsule)
-                            .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .pointingHand()
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
-            }
-            .padding(3)
-            .background(.white.opacity(0.1), in: .capsule)
-        }
         .padding(.horizontal, WindowChrome.sideInset)
         .frame(height: WindowChrome.toolbarHeight)
         .background { Color.clear.titleBarArea() }   // the window moves only by our drag (TitleBarArea)
@@ -217,23 +189,7 @@ struct NowPlayingView: View {
     @ViewBuilder private var panel: some View {
         switch tab {
         case .upNext:
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    if let source = player.source {
-                        Text("Playing from \(source)")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 8)
-                    UpNextMenu(onGlass: true)
-                }
-                .padding(.leading, 20)
-                .padding(.trailing, 14)
-                .padding(.top, 10)
-                UpcomingList().padding(.horizontal, 14)   // the window's Up Next list: one list, one behaviour
-                AutoplayToggle().padding(.horizontal, 14).padding(.bottom, 14)
-            }
+            UpNextQueue()
         case .lyrics:
             LyricsPanel(extras: extras)
         case .comments:

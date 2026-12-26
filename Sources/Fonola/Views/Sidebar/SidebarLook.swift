@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// The sidebar's ground. On macOS 27 it's glass from the window's top to its bottom, the page still going by under it,
-/// with a line where the page begins, as the system's own sidebars are; before that, and while it peeks out over the
-/// page, a panel floating just inside the window's edges.
+/// The ground of what stands at the window's side, the sidebar and Up Next. On macOS 27 it's glass from the
+/// window's top to its bottom, the page still going by under it, with a line where the page begins, as the system's
+/// own sidebars are; before that, and while the sidebar peeks out over the page, a panel floating just inside the
+/// window's edges.
 struct SidebarSurface: ViewModifier {
-    let floats: Bool
+    var floats = WindowChrome.sidebarFloats
+    /// Where the page is.
+    var pageEdge = Alignment.trailing
     @AppStorage("liquidGlass") private var liquidGlass = true
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -17,10 +20,10 @@ struct SidebarSurface: ViewModifier {
                     // Glass draws a bright rim all round itself: out of sight here, as the system's sidebars have none.
                     Color.clear.glassEffect(.regular, in: .rect).padding(-Self.rim).clipShape(.rect)
                 }
-                .overlay(alignment: .trailing) { SidebarEdge() }
+                .overlay(alignment: pageEdge) { SidebarEdge() }
         } else {
             content.background(.windowBackground)
-                .overlay(alignment: .trailing) { SidebarEdge() }
+                .overlay(alignment: pageEdge) { SidebarEdge() }
         }
     }
 
@@ -29,7 +32,7 @@ struct SidebarSurface: ViewModifier {
 }
 
 /// The line where the page begins: a pixel wide, as the system's is.
-private struct SidebarEdge: View {
+struct SidebarEdge: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -116,14 +119,17 @@ struct SidebarFitsWindow: ViewModifier {
     /// The narrowest window with room for the sidebar, and without it: the page has about as much either
     /// way.
     static let roomForSidebar: CGFloat = 980
+    /// With Up Next at the other side as well, and the floating bar between them.
+    static let roomBesideUpNext: CGFloat = 1090
     static let minWindowWidth: CGFloat = 880
 
     let windowWidth: CGFloat
+    var room = Self.roomForSidebar
     @Binding var showsSidebar: Bool
     /// Hidden by the window, not by the person: it comes back on its own.
     @State private var wentForRoom = false
 
-    private var isNarrow: Bool { windowWidth < Self.roomForSidebar }
+    private var isNarrow: Bool { windowWidth < room }
 
     func body(content: Content) -> some View {
         content
@@ -139,7 +145,7 @@ struct SidebarFitsWindow: ViewModifier {
             .onChange(of: showsSidebar) {
                 guard showsSidebar else { return }
                 wentForRoom = false
-                if isNarrow { MainWindow.widen(to: Self.roomForSidebar) }
+                if isNarrow { MainWindow.widen(to: room) }
             }
     }
 }

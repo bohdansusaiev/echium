@@ -16,7 +16,7 @@ struct RelatedPanel: View {
                     ForEach(shelves) { RelatedShelf(shelf: $0) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)   // the width a lazy stack took
-                .padding(14)
+                .padding(16)
             }
         }
         .contentMargins(.top, 46, for: .scrollIndicators)

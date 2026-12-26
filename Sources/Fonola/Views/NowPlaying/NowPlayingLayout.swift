@@ -54,8 +54,8 @@ struct NowPlayingLayout: Equatable, Sendable {
         let topPadding = WindowChrome.panelGap
         let bottomPadding = WindowChrome.sideInset
         let leadingPadding = lerp(36, 56, wScale).rounded()
-        let trailingPadding = WindowChrome.sideInset
-        let columnSpacing = lerp(32, 48, wScale).rounded()
+        let trailingPadding = WindowChrome.sidebarInset   // the panel is at the window's edge
+        let columnSpacing = leadingPadding   // the song in the middle of what's left
         let maxPanelWidth = max(WindowChrome.panelWidth,
                                 min(640, width - leadingPadding - trailingPadding - columnSpacing - 340))
 

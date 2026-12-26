@@ -121,6 +121,12 @@ extension WindowTests {
                 UserDefaults.standard.set(width, forKey: "sidebarWidth")
                 try await fonola.ask(["upNext": upNext])
                 let window = fonola.window.frame
+                if upNext {   // no room for both, and the bar between them: the sidebar steps aside until it goes
+                    _ = try await fonola.elements.control("Show Sidebar")
+                    let more = try await fonola.elements.control("Volume").frame
+                    #expect(try await fonola.elements.control("Autoplay").frame.minX > more.maxX, "sidebar \(width)")
+                    continue
+                }
                 let row = try await fonola.elements.control("Liked Songs").frame
                 #expect(row.minX == window.minX + (WindowChrome.sidebarFloats ? 18 : 10), "sidebar \(width), Up Next \(upNext)")
                 let next = try await fonola.elements.control("Next").frame

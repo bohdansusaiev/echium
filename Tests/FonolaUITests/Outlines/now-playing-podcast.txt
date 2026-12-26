@@ -5,7 +5,11 @@ Button "Related"
 Button "AirPlay"
   Button (no name)
 Button "Switch to Mini Player"
-StaticText = Playing from Podcasts
+CheckBox "Autoplay" = 1
+CheckBox "Crossfade" = 0
+Heading "Up Next"
+StaticText = From Podcasts
+Button "Clear"
 MenuButton
 Button "Track Info"
 StaticText = The clock that lied
@@ -22,8 +26,6 @@ Button "Play"
 Button "Forward 30 Seconds"
 Button "Next Episode"
 Slider "Volume" = 1
-Heading "Up Next"
 Button "Why we sleep badly, Night Shift"
 Button "The smell of rain, Night Shift"
 Button "The longest experiment, Night Shift"
-CheckBox "Autoplay" = 1

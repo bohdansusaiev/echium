@@ -64,21 +64,22 @@ private struct ShelfColumns: ViewModifier {
 
 /// The main window, laid out as in the design: the sidebar as a glass panel inset from the
 /// window's edges, the page beside it up to the window's top, the player along the bottom, and
-/// Up Next as a glass panel beside the page.
+/// Up Next at the other side, as the sidebar is at this one.
 struct RootView: View {
     private static let panelAnimation = Animation.snappy(duration: 0.3)
     private static let minSidebarWidth: CGFloat = 244
     private static let maxSidebarWidth: CGFloat = 420
-    private static let sidebarInset: CGFloat = WindowChrome.sidebarFloats ? 8 : 0
     private static let collapsedLeadingInset = WindowChrome.sideInset
 
     private var effectiveSidebarWidth: CGFloat {
-        let cap = min(Self.maxSidebarWidth, max(Self.minSidebarWidth, windowWidth * 0.35))
+        let room = barIsBetween ? windowWidth - Self.minUpNextRoom - Self.minBarRoom : windowWidth
+        let cap = min(Self.maxSidebarWidth, max(Self.minSidebarWidth, min(windowWidth * 0.35, room)))
         return min(max(CGFloat(savedSidebarWidth), Self.minSidebarWidth), cap)
     }
 
     private var maxUpNextWidth: CGFloat {
-        max(WindowChrome.panelWidth, min(640, windowWidth - contentLeading - WindowChrome.sideInset - 360))
+        let page: CGFloat = style == .bar || !showsSidebar ? Self.minBarRoom : 360
+        return max(WindowChrome.panelWidth, min(640, windowWidth - contentLeading - WindowChrome.sideInset - page))
     }
 
     private var effectiveUpNextWidth: CGFloat {
@@ -90,13 +91,46 @@ struct RootView: View {
 
     private var contentLeading: CGFloat {
         guard showsSidebar else { return Self.collapsedLeadingInset }
-        return effectiveSidebarWidth + 2 * Self.sidebarInset + (WindowChrome.sidebarFloats ? 8 : 16)
+        return effectiveSidebarWidth + Self.besidePanel
     }
+
+    private var contentTrailing: CGFloat {
+        showsUpNext ? effectiveUpNextWidth + Self.besidePanel : WindowChrome.sideInset
+    }
+
+    /// What a panel at the window's side takes besides its own width.
+    private static let besidePanel = 2 * WindowChrome.sidebarInset + (WindowChrome.sidebarFloats ? 8 : 16)
+    private static let minUpNextRoom = WindowChrome.panelWidth + 2 * besidePanel
+    /// The narrowest the floating bar shows its song in, with the space around it.
+    private static let minBarRoom: CGFloat = 504
+    /// The floating bar has both the sidebar and Up Next beside it.
+    private var barIsBetween: Bool { style == .bar && showsUpNext }
 
     private var pageReach: CGFloat { 4 + contentLeading }
 
-    private var pageTrailingReach: CGFloat {
-        4 + WindowChrome.sideInset + (showsUpNext ? effectiveUpNextWidth + 16 : 0)
+    private var pageTrailingReach: CGFloat { 4 + contentTrailing }
+
+    /// At the window's other side, from its top to its bottom, as the sidebar is.
+    private var upNext: some View {
+        let floats = WindowChrome.sidebarFloats
+        // The card in the sidebar has no button for it, so nor a way to close it.
+        return UpNextView(close: style == .sidebar && showsSidebar && !cardIsDetailed ? { showsUpNext = false } : nil,
+                          reveal: floats ? nil : reveal)
+            .linkDrop(.addToQueue, cornerRadius: floats ? WindowChrome.sidebarCornerRadius : 14)
+            .frame(width: effectiveUpNextWidth)
+            .overlay(alignment: .leading) {
+                PanelResizeEdge(
+                    width: Binding(get: { Double(effectiveUpNextWidth) }, set: { savedUpNextWidth = $0 }),
+                    range: Double(WindowChrome.panelWidth)...Double(maxUpNextWidth), edge: .leading
+                ) { savedUpNextWidth = Double(WindowChrome.panelWidth) }
+            }
+            .padding(WindowChrome.sidebarInset)
+            .followsMenuBar(floats ? reveal : nil)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // On its way out too: SwiftUI puts what's leaving at the back.
+            .zIndex(1)
+            // As far as the player beside it moves, and in step with it.
+            .transition(reduceMotion ? .opacity : .move(edge: .trailing).animation(Self.panelAnimation))
     }
 
     @State private var selection = SidebarItem.atLaunch
@@ -127,6 +161,7 @@ struct RootView: View {
     /// ⌘F on another page: Home opens with the cursor in its field.
     @State private var opensToSearch = false
     @AppStorage("playerStyle") private var style = PlayerStyle.standard
+    @AppStorage(SidebarPlayerCard.detailedKey) private var cardIsDetailed = false
     @AppStorage("sidebarWidth") private var savedSidebarWidth = Double(RootView.minSidebarWidth)
     @AppStorage("upNextPanelWidth") private var savedUpNextWidth = 0.0
     @State private var measuredWidth: CGFloat = 1280
@@ -137,83 +172,64 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            HStack(alignment: .top, spacing: 16) {
-                page
-                    // Clear of Back, on the page itself so that the one on its way out stays where it is.
-                    .contentMargins(.top, startsUnderBack ? WindowChrome.barHeight - WindowChrome.stripHeight : 0,
-                                    for: .scrollContent)
-                    .environment(\.pagePlace, places.place(of: placeID(selection)))
-                    .id(selection.sharedPage)
-                    .transition(.rise(reduceMotion: reduceMotion))
-                    // Its scroll view runs on under the sidebar and Up Next to the window's edges, its content
-                    // where it was (pageMargins): the blur macOS draws under the top bar spans a scroll view.
-                    .contentMargins(.leading, pageReach, for: .scrollContent)
-                    .contentMargins(.trailing, pageTrailingReach, for: .scrollContent)
-                    .environment(\.pageMargins,
-                                 EdgeInsets(top: 0, leading: pageReach, bottom: 0, trailing: pageTrailingReach))
-                    .environment(\.pageTop, showsSidebar ? WindowChrome.pageTop
-                                 : WindowChrome.topInset + WindowChrome.toolbarHeight + WindowChrome.panelGap)
-                    .padding(.leading, -pageReach)
-                    .padding(.trailing, -pageTrailingReach)
-                    .padding(.horizontal, 4)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .holdsWhileZooming(sides: contentLeading + pageTrailingReach - 4)
-                    .scrollBounceBehavior(.basedOnSize)
-                    // Up Next or Sidebar coming or going: the page takes its new width at once without
-                    // wobbling/reflowing mid-way, while the outer container shifts smoothly with the panel.
-                    .transaction(value: showsUpNext) { $0.animation = nil }
-                    .transaction(value: showsSidebar) { $0.animation = nil }
-                    // The window's first focus, and again on each new page (its old one going
-                    // took focus with it): not the search field (Space would type into it) nor,
-                    // with keyboard navigation on, Shuffle. defaultFocus alone loses.
-                    .holdsFocus($pageHasFocus)
-                    // Again when it's built anew (Home, signing in at launch: its old one going took focus
-                    // with it, to the sidebar's first row). A moment after: asked for at once, it's ignored
-                    // when the deployment target is macOS 15, and focus stays where macOS put it.
-                    .task(id: pageIdentity) {
-                        await Task.yield()
-                        if opensToSearch {
-                            opensToSearch = false
-                            searchFocusRequest += 1
-                        } else {
-                            pageHasFocus = true
-                        }
+            page
+                // Clear of Back, on the page itself so that the one on its way out stays where it is.
+                .contentMargins(.top, startsUnderBack ? WindowChrome.barHeight - WindowChrome.stripHeight : 0,
+                                for: .scrollContent)
+                .environment(\.pagePlace, places.place(of: placeID(selection)))
+                .id(selection.sharedPage)
+                .transition(.rise(reduceMotion: reduceMotion))
+                // Its scroll view runs on under the sidebar and Up Next to the window's edges, its content
+                // where it was (pageMargins): the blur macOS draws under the top bar spans a scroll view.
+                .contentMargins(.leading, pageReach, for: .scrollContent)
+                .contentMargins(.trailing, pageTrailingReach, for: .scrollContent)
+                .environment(\.pageMargins,
+                             EdgeInsets(top: 0, leading: pageReach, bottom: 0, trailing: pageTrailingReach))
+                .environment(\.pageTop, showsSidebar ? WindowChrome.pageTop
+                             : WindowChrome.topInset + WindowChrome.toolbarHeight + WindowChrome.panelGap)
+                .padding(.leading, -pageReach)
+                .padding(.trailing, -pageTrailingReach)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .holdsWhileZooming(sides: contentLeading + contentTrailing)
+                .scrollBounceBehavior(.basedOnSize)
+                // Up Next or Sidebar coming or going: the page takes its new width at once without
+                // wobbling/reflowing mid-way, while the outer container shifts smoothly with the panel.
+                .transaction(value: showsUpNext) { $0.animation = nil }
+                .transaction(value: showsSidebar) { $0.animation = nil }
+                // The window's first focus, and again on each new page (its old one going
+                // took focus with it): not the search field (Space would type into it) nor,
+                // with keyboard navigation on, Shuffle. defaultFocus alone loses.
+                .holdsFocus($pageHasFocus)
+                // Again when it's built anew (Home, signing in at launch: its old one going took focus
+                // with it, to the sidebar's first row). A moment after: asked for at once, it's ignored
+                // when the deployment target is macOS 15, and focus stays where macOS put it.
+                .task(id: pageIdentity) {
+                    await Task.yield()
+                    if opensToSearch {
+                        opensToSearch = false
+                        searchFocusRequest += 1
+                    } else {
+                        pageHasFocus = true
                     }
-                    .linkDrop(.play, cornerRadius: 16)
-                    .overlay {
-                        PageSwipe(canGoBack: !back.isEmpty, canGoForward: !forward.isEmpty,
-                                  goBack: { travel(from: &back, to: &forward) },
-                                  goForward: { travel(from: &forward, to: &back) })
-                    }
-                if showsUpNext {
-                    UpNextView { showsUpNext = false }
-                        .linkDrop(.addToQueue, cornerRadius: WindowChrome.panelCornerRadius)
-                        .frame(width: effectiveUpNextWidth)
-                        .overlay(alignment: .leading) {
-                            PanelResizeEdge(
-                                width: Binding(get: { Double(effectiveUpNextWidth) }, set: { savedUpNextWidth = $0 }),
-                                range: Double(WindowChrome.panelWidth)...Double(maxUpNextWidth), edge: .leading
-                            ) { savedUpNextWidth = Double(WindowChrome.panelWidth) }
-                        }
-                        .padding(.bottom, WindowChrome.sideInset)
-                        // On its way out too: SwiftUI puts what's leaving at the back, where the blur under the top
-                        // bar smeared the panel's top.
-                        .zIndex(1)
-                        .transition(.slide(reduceMotion: reduceMotion)
-                            .animation(reduceMotion ? nil : Self.panelAnimation))
                 }
-            }
+                .linkDrop(.play, cornerRadius: 16)
+                .overlay {
+                    PageSwipe(canGoBack: !back.isEmpty, canGoForward: !forward.isEmpty,
+                              goBack: { travel(from: &back, to: &forward) },
+                              goForward: { travel(from: &forward, to: &back) })
+                }
             .animation(.spring(duration: 0.4, bounce: 0.2), value: selection)
             .overlay(alignment: .bottom) {   // above the floating bar, centred under the page
                 if !showsNowPlaying { PlaylistChangeBanner().padding(.bottom, 22) }
             }
-            // As in the design, the floating bar runs the whole width, under Up Next too.
+            // Between the sidebar and Up Next.
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // The sidebar's player card hides with the sidebar: the floating bar has the player meanwhile.
                 if style == .bar || !showsSidebar { PlayerBar(showsUpNext: $showsUpNext, cover: cover) }
             }
             .padding(.leading, contentLeading)
-            .padding(.trailing, WindowChrome.sideInset)
+            .padding(.trailing, contentTrailing)
             // The strip over the page: the page scrolls on under it, its content starting below.
             .topBar(spacing: WindowChrome.panelGap) {
                 TopBar(goBack: showsBack ? { travel(from: &back, to: &forward) } : nil,
@@ -230,7 +246,7 @@ struct RootView: View {
                     }
                     .followsMenuBar(reveal)
                     .padding(.leading, contentLeading)
-                    .padding(.trailing, WindowChrome.sideInset)
+                    .padding(.trailing, contentTrailing)
                     // The window's buttons are over the page then.
                     .background(alignment: .top) { if !showsSidebar { TopBarBackdrop(reveal: reveal) } }
             }
@@ -243,19 +259,21 @@ struct RootView: View {
                                         range: Double(Self.minSidebarWidth)...Double(Self.maxSidebarWidth),
                                         edge: .trailing)
                     }
-                    .padding(Self.sidebarInset)
+                    .padding(WindowChrome.sidebarInset)
                     // Full screen: the window buttons land in its top row.
                     .followsMenuBar(WindowChrome.sidebarFloats ? reveal : nil)
                     .zIndex(1)   // over the page while the cover flies back into its player card
                     .transition(.slide(from: .leading, reduceMotion: reduceMotion)
                         .animation(reduceMotion ? nil : Self.panelAnimation))
             }
+            if showsUpNext { upNext }
         }
         // The window's width, whatever is in it: something too wide for a narrow window runs out on the right. Centred,
         // it pushed the sidebar off the left edge, and the sidebar's limit grew with it.
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measuredWidth = $0 }
-        .modifier(SidebarFitsWindow(windowWidth: windowWidth, showsSidebar: $showsSidebar))
+        .modifier(SidebarFitsWindow(windowWidth: windowWidth, room: barIsBetween ? SidebarFitsWindow.roomBesideUpNext
+                                    : SidebarFitsWindow.roomForSidebar, showsSidebar: $showsSidebar))
         .animation(reduceMotion ? nil : Self.panelAnimation, value: showsUpNext)
         .animation(reduceMotion ? nil : Self.panelAnimation, value: showsSidebar)
         .background { WindowWash() }

@@ -72,7 +72,7 @@ struct Sidebar: View {
         .padding(.bottom, 10)
         .frame(maxHeight: .infinity, alignment: .top)
         .followsMenuBar(reveal)
-        .modifier(SidebarSurface(floats: WindowChrome.sidebarFloats))
+        .modifier(SidebarSurface())
         .confirmsDeletion(of: doomed, isPresented: $confirmingDelete) { gone in
             if selection == .collection(gone.browseID) { selection = .home }
         }
@@ -240,6 +240,8 @@ enum WindowChrome {
         if #available(macOS 27, *) { 14 } else if #available(macOS 26, *) { 24 } else { 10 }
     /// macOS 27's sidebars reach the window's edges; macOS 26's float inside them.
     static let sidebarFloats = if #available(macOS 27, *) { false } else { true }
+    /// How far inside the window's edges they float.
+    static let sidebarInset: CGFloat = sidebarFloats ? 8 : 0
     static let sidebarCornerRadius: CGFloat = if #available(macOS 26, *) { 22 } else { 10 }
 }
 

@@ -5,7 +5,11 @@ Button "Related"
 Button "AirPlay"
   Button (no name)
 Button "Switch to Mini Player"
-StaticText = Playing from Songs
+CheckBox "Autoplay" = 1
+CheckBox "Crossfade" = 0
+Heading "Up Next"
+StaticText = From Songs
+Button "Clear"
 MenuButton
 Button "Track Info"
 StaticText = Song 1
@@ -22,9 +26,7 @@ Button "Play"
 Button "Next"
 Button "Repeat" = Off
 Slider "Volume" = 1
-Heading "Up Next"
 Button "Song 2, Artist 0"
 Button "Song 3, Artist 1"
 Button "Song 4, Artist 0"
 Button "Song 5, Artist 1"
-CheckBox "Autoplay" = 1

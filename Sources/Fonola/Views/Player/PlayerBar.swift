@@ -11,7 +11,8 @@ struct PlayerBar: View {
     @Environment(\.showsNowPlaying) private var showsNowPlaying
     @State private var barWidth: CGFloat = 0
     @State private var scrub = BarScrub()
-    private var isCompact: Bool { barWidth > 0 && barWidth < 770 }
+    @State private var isCompact = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,8 +31,10 @@ struct PlayerBar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) { TransportButtons(playSize: 23, compact: isCompact) }
                     .fixedSize()
+                    .geometryGroup()   // Shuffle and Repeat come in at their places while it moves
                 extras
                     .fixedSize()
+                    .geometryGroup()
                     .frame(maxWidth: isCompact ? nil : .infinity, alignment: .trailing)
             }
             .frame(height: 54)
@@ -48,10 +51,18 @@ struct PlayerBar: View {
         // The page scrolls on under the bar, and through glass alone its words could be read between the bar's own.
         .background(Color(nsColor: .windowBackgroundColor).opacity(0.72), in: .rect(cornerRadius: 20))
         .coordinateSpace(.named(BarScrub.space))
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { fit($0) }
         .modifier(PlayerSurface(cornerRadius: 20))
         .contextMenu { PlayingSongMenu() }
         .padding(12)
+    }
+
+    /// It folds before it narrows and unfolds once it has widened: the width told here is the one it's on its way to.
+    private func fit(_ width: CGFloat) {
+        barWidth = width
+        let folds = width < 770
+        guard folds != isCompact else { return }
+        withAnimation(folds || reduceMotion ? nil : .snappy(duration: 0.3).delay(0.12)) { isCompact = folds }
     }
 
     /// In pairs: to read, to rate, and the sound with the rest.

@@ -5,10 +5,14 @@ import YTMKit
 /// place among them, or out onto a sidebar playlist. (A List's rows wouldn't lift off with a drag of their own.)
 struct UpcomingList: View {
     /// A QueueRow's: its 34 pt cover and padding. One height, so the pointer's height says which gap it's over.
-    private static let rowHeight: CGFloat = 48
+    static let rowHeight: CGFloat = 48
+    /// Whether something is above what shows, for the line under what's over the list.
+    @Binding var isScrolled: Bool
     @Environment(Player.self) private var player
     /// The gap a dragged row is over.
     @State private var gap: Int?
+
+    init(isScrolled: Binding<Bool> = .constant(false)) { _isScrolled = isScrolled }
 
     var body: some View {
         let currentIndex = player.index ?? 0
@@ -26,12 +30,11 @@ struct UpcomingList: View {
                         Text("History")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .padding(EdgeInsets(top: 4, leading: 6, bottom: 2, trailing: 6))
+                            .padding(EdgeInsets(top: 6, leading: 8, bottom: 2, trailing: 8))
                         LazyVStack(spacing: 0) {
                             ForEach(previous, id: \.element.id) { i, item in
                                 Button { player.start(i) } label: {
                                     QueueRow(item: item, showsHandle: false)
-                                        .frame(height: Self.rowHeight)
                                         .opacity(0.6)
                                 }
                                 .buttonStyle(.plain)
@@ -41,22 +44,19 @@ struct UpcomingList: View {
                         }
                     }
                     if !upcoming.isEmpty {
-                        if !previous.isEmpty {
-                            Divider()
-                                .padding(.horizontal, 6)
-                                .padding(.top, 6)
+                        if !previous.isEmpty {   // seen by scrolling back: the list opens under it
+                            Text("Up Next")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(EdgeInsets(top: 12, leading: 8, bottom: 4, trailing: 8))
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        Text("Up Next")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(EdgeInsets(top: 12, leading: 6, bottom: 4, trailing: 6))
-                            .accessibilityAddTraits(.isHeader)
-                            .id("up-next-anchor")
+                        Color.clear.frame(height: 4).id("up-next-anchor")
                     }
                     LazyVStack(spacing: 0) {
                         ForEach(upcoming, id: \.element.id) { i, item in
                             Button { player.start(i) } label: {
-                                QueueRow(item: item, showsHandle: true).frame(height: Self.rowHeight)
+                                QueueRow(item: item, showsHandle: true)
                             }
                             .buttonStyle(.plain)
                             .focusEffectDisabled()
@@ -93,6 +93,9 @@ struct UpcomingList: View {
                     }
                 }
             }
+            .onScrollGeometryChange(for: Bool.self) {
+                $0.contentOffset.y + $0.contentInsets.top > 1
+            } action: { isScrolled = $1 }
             .overlay {
                 if upcoming.isEmpty, previous.isEmpty, !player.queue.isEmpty {
                     ContentUnavailableView("Nothing next", systemImage: "list.bullet",
