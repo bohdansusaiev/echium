@@ -24,6 +24,21 @@ extension WindowTests {
         }
     }
 
+    /// The search's scopes were wider than the page in a narrow window: they pushed the field's × under the panel.
+    @Test func searchEndsAtUpNext() async throws {
+        for width in [980.0, 1300] {
+            try await TestWindow.with(Self.small, size: NSSize(width: width, height: 800), player: .sidebar) { fonola in
+                try await fonola.open("liked")   // Liked Songs is a scope too then
+                try await fonola.ask(["upNext": true])
+                try await fonola.pressFind()
+                try await fonola.ask(["query": "song"])
+                let clear = try await fonola.elements.control("Clear Search").frame
+                let autoplay = try await fonola.elements.control("Autoplay").frame
+                #expect(clear.maxX < autoplay.minX, "\(width): \(clear), \(autoplay)")
+            }
+        }
+    }
+
     /// Its switches and Clear do what they say.
     @Test func upNextsSwitchesAndClear() async throws {
         try await TestWindow.with(Self.small) { fonola in

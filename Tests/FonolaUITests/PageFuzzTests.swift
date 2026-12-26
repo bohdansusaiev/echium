@@ -98,7 +98,7 @@ extension WindowTests {
             #expect(window.contains(control.frame), "\(control.label) sticks out of the window: \(control.frame)")
             for other in bar.dropFirst(n + 1) {
                 let shared = control.frame.intersection(other.frame)
-                #expect(shared.width < 1 || shared.height < 1, "\(control.label) is over \(other.label)")
+                #expect(shared.width < 1 || shared.height < 1, "\(control.label) is over \(other.label): \(control.frame), \(other.frame), window \(window)")
             }
         }
     }

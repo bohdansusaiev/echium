@@ -8,13 +8,18 @@ struct SearchScopePicker: View {
     @State private var offersLiked = false
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented).fixedSize()
+            picker.pickerStyle(.menu).fixedSize()   // a narrow window, Up Next open
+        }
+        .onChange(of: context.scope, initial: true) { if context.scope == .liked { offersLiked = true } }
+    }
+
+    private var picker: some View {
         Picker("Scope", selection: $context.scope) {
             ForEach(scopes, id: \.self) { Text($0.label).tag($0) }
         }
-        .pickerStyle(.segmented)
         .labelsHidden()
-        .fixedSize()
-        .onChange(of: context.scope, initial: true) { if context.scope == .liked { offersLiked = true } }
     }
 
     private var scopes: [SearchScope] {
