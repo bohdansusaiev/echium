@@ -1,10 +1,11 @@
 import SwiftUI
 import Testing
+import WidgetShared
 @testable import Fonola
 
 /// The Dock icon while a song plays: the still one unless the moving one is picked.
 struct DockIconTests {
-    @Test func theNotesMoveOnlyWhenPicked() {
+    @Test func theRecordTurnsOnlyWhenPicked() {
         let defaults = MemoryDefaults()
         #expect(PlayingIcon.chosen(in: defaults) == .still)
         for icon in PlayingIcon.allCases {
@@ -15,20 +16,38 @@ struct DockIconTests {
         #expect(PlayingIcon.chosen(in: defaults) == .still)
     }
 
-    /// Through the whole loop, and at every strength on the way in and out.
-    @Test(arguments: [0, 0.3, 0.7, 1])
-    func theNotesNeverTouchEachOtherOrTheEdge(strength: Double) {
-        let inside = CGRect(x: 40, y: 40, width: 944, height: 944)
-        for step in 0..<DockNotes.frameCount {
-            let moment = Double(step) / Double(DockNotes.frameCount)
-            let notes = zip(DockNotes.places, DockNotes.shifts(at: moment, strength: strength)).map { place, shift in
-                DockNotes.outline(of: place).applying(DockNotes.move(place, by: shift))
-            }
-            #expect(notes.allSatisfy { inside.contains($0.boundingRect) })
-            // 16 of the grid's points apart, at least: two pixels in the Dock.
-            let wide = notes.map { $0.union($0.strokedPath(StrokeStyle(lineWidth: 16))) }
-            for (one, other) in [(0, 1), (1, 2), (0, 2)] {
-                #expect(!wide[one].cgPath.intersects(wide[other].cgPath), "\(one) and \(other) at \(moment)")
+    /// The light is drawn in the record alone, which leaves the arm its gap all the way along.
+    @Test func theRecordStaysClearOfTheArm() {
+        let record = RecordPlayer.cutRecord()
+        #expect(!record.cgPath.intersects(RecordPlayer.arm(wider: 39).cgPath))
+        #expect(record.cgPath.intersects(RecordPlayer.arm(wider: 41).cgPath))
+        #expect(CGRect(x: 155, y: 155, width: 714, height: 714).contains(record.boundingRect))
+    }
+
+    /// Off the record, the arm takes nothing out of it, nor does the dot for an update: a full circle, the same
+    /// whichever way it's turned.
+    @MainActor
+    @Test(arguments: [false, true])
+    func theMenuBarsRecordIsRound(badged: Bool) throws {
+        let image = AppMark.image(isPlaying: false, badged: badged)
+        let picture = try #require(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 36, pixelsHigh: 36, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+            isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        picture.size = image.size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: picture)
+        image.draw(in: NSRect(origin: .zero, size: image.size))
+        NSGraphicsContext.restoreGraphicsState()
+        func ink(_ across: Int, _ down: Int) -> Double {
+            Double(picture.colorAt(x: across, y: down + 6)?.alphaComponent ?? 0)
+        }
+        #expect(ink(5, 14) > 0.99 && ink(14, 14) > 0.99 && ink(11, 14) < 0.01)   // the record, its dot, its hole
+        for down in 0..<28 {
+            for across in 0..<28 where hypot(Double(across) - 13.5, Double(down) - 13.5) < 14.5 {
+                let here = ink(across, down)
+                for other in [ink(27 - across, down), ink(across, 27 - down), ink(down, across)] {
+                    #expect(abs(here - other) < 0.03, "\(across), \(down)")
+                }
             }
         }
     }
@@ -52,18 +71,19 @@ struct DockIconTests {
     }
 
     @Test func theLoopEndsWhereItStarts() {
-        for (first, last) in zip(DockNotes.shifts(at: 0), DockNotes.shifts(at: 1)) {
-            #expect(abs(first.down - last.down) < 0.001 && abs(first.lean - last.lean) < 0.001)
+        for angle in stride(from: 0.0, to: 180, by: 7) {
+            #expect(abs(DockRecord.glow(at: angle) - DockRecord.glow(at: angle + 180)) < 0.001)
         }
+        #expect(DockRecord.glow(at: 0) == 1 && DockRecord.glow(at: 90) == 0)
     }
 
-    @Test func theNotesEaseInAndBackToRest() {
-        #expect(DockNotes.shifts(at: 0.4, strength: 0).allSatisfy { abs($0.down) < 0.001 && abs($0.lean) < 0.001 })
-        var strength = 0.0
-        for goal in [1.0, 0] {
-            for _ in 0..<7 { strength = DockIcon.eased(strength, towards: goal) }
-            #expect(strength == goal)
-            #expect(DockIcon.eased(strength, towards: goal) == goal)
+    @Test func theRecordPicksUpSpeedAndSlowsToAStop() {
+        var speed = 0.0
+        for (goal, frames) in [(1.0, 12), (0, 25)] {
+            for _ in 0...frames { speed = DockIcon.eased(speed, towards: goal) }
+            #expect(speed == goal)
+            #expect(DockIcon.eased(speed, towards: goal) == goal)
+            #expect(DockIcon.smooth(goal) == goal)
         }
     }
 }

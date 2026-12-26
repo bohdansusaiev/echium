@@ -176,7 +176,7 @@ struct TourGlow: View {
     }
 }
 
-/// The icon, its notes floating as they do in the Dock.
+/// The icon, its record turning as it does in the Dock.
 struct TourIcon: View {
     let size: Double
     @Environment(\.tourMoves) private var moves
@@ -187,8 +187,8 @@ struct TourIcon: View {
         if let art = PlayingIcon.art(isDark: colorScheme == .dark) {
             TimelineView(.animation(paused: !moves)) { time in
                 let passed = max(0, time.date.timeIntervalSince(start))
-                DockNotes(shifts: moves ? DockNotes.shifts(at: passed / DockNotes.loopTime, strength: min(1, passed))
-                                        : DockNotes.atRest, art: art, size: size)
+                DockRecord(moment: passed / DockRecord.loopTime, light: moves ? min(1, passed) : 0,
+                           art: art, size: size)
             }
             .onChange(of: moves) { start = .now }
         } else {

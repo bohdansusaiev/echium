@@ -203,25 +203,13 @@ struct SquareCover: View {
     }
 }
 
-/// One of the app icon's notes, on the 18-point grid the menu bar's `AppMark` draws it on, two points to the right:
-/// there's no play triangle beside it here.
+/// The menu bar's small record and arm, its middle in the middle.
 struct AppMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
-        var note = Path()
-        note.move(to: CGPoint(x: 9, y: 13.5))
-        note.addLine(to: CGPoint(x: 9, y: 2))
-        note.addCurve(to: CGPoint(x: 11, y: 2), control1: CGPoint(x: 9, y: 0.7), control2: CGPoint(x: 11, y: 0.7))
-        note.addCurve(
-            to: CGPoint(x: 14.4, y: 9.6), control1: CGPoint(x: 11.3, y: 4.2), control2: CGPoint(x: 16.6, y: 5))
-        note.addCurve(to: CGPoint(x: 11, y: 6.6), control1: CGPoint(x: 14.2, y: 7.6), control2: CGPoint(x: 12.8, y: 7))
-        note.addLine(to: CGPoint(x: 11, y: 13.5))
-        note.closeSubpath()
-        let head = Path(ellipseIn: CGRect(x: -3.7, y: -2.9, width: 7.4, height: 5.8))
-            .applying(CGAffineTransform(translationX: 7.5, y: 13.7).rotated(by: -26 * .pi / 180))
-        // One outline: a widget fills it see-through, and parts laid over each other would show.
-        let mark = note.union(head)
-        return mark.applying(
-            CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width / 18, y: rect.width / 18))
+        let mark = RecordPlayer.mark()
+        let box = mark.boundingRect
+        return mark.applying(CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .scaledBy(x: rect.width / 18, y: rect.width / 18).translatedBy(x: -box.midX, y: -box.midY))
     }
 }
 

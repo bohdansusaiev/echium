@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Dock icon this choice shows while a song plays. The notes move here as they do in the Dock.
+/// The Dock icon this choice shows while a song plays. The record turns here as it does in the Dock.
 struct PlayingIconTile: View {
     let icon: PlayingIcon
     let isSelected: Bool

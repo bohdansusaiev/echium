@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 /// The Dock icon while a song plays, as picked in Settings › Appearance (`PlayingIcon`): nothing changes, or
-/// its notes move. Nothing moves with Reduce Motion or Low Power Mode on, or while the display sleeps.
-/// The notes ease in, and back to rest when paused, where the app's own icon takes over.
+/// its record turns. Nothing moves with Reduce Motion or Low Power Mode on, or while the display sleeps.
+/// The record picks up speed, and slows to a stop when paused, where the app's own icon takes over.
 @MainActor
 enum DockIcon {
     private static var isShowing = false
@@ -27,44 +27,50 @@ enum DockIcon {
         NSApp.dockTile.display()
     }
 
-    /// Moves the notes until the player has paused and they're back at rest. While they may not move, it looks once a
+    /// Turns the record until the player has paused and it has slowed to a stop. While it may not turn, it looks once a
     /// second for a new pick, or for leave to. The Dock only shows pictures it's handed, so every frame costs it work:
-    /// see `DockNotes.frameCount`.
+    /// see `DockRecord.frameCount`.
     private static func show(while player: Player) async {
         defer { isShowing = false }
         let tile = NSImageView()
         tile.imageScaling = .scaleProportionallyUpOrDown
-        let frameTime = Duration.seconds(DockNotes.loopTime / Double(DockNotes.frameCount))
-        let start = ContinuousClock.now
+        let frameTime = Duration.seconds(DockRecord.loopTime / Double(DockRecord.frameCount))
+        var last = ContinuousClock.now
         var loop: Loop?
-        var strength = 0.0
-        while player.isPlaying || strength > 0 {
-            let moves = player.isPlaying && mayMove && PlayingIcon.chosen() == .moving
-            strength = eased(strength, towards: moves ? 1 : 0)
-            guard strength > 0 else {
-                loop = nil   // its frames are 12 MB
+        var speed = 0.0, moment = 0.0
+        while player.isPlaying || speed > 0 {
+            let now = ContinuousClock.now
+            let turns = player.isPlaying && mayMove && PlayingIcon.chosen() == .moving
+            speed = eased(speed, towards: turns ? 1 : 0)
+            guard speed > 0 else {
+                loop = nil   // its frames are 10 MB
                 showOwnIcon()
                 if player.isPlaying { try? await Task.sleep(for: .seconds(1)) }
+                last = .now
                 continue
             }
             let isDark = PlayingIcon.isDark()
             if loop?.isDark != isDark { loop = Loop(isDark: isDark) }
-            // By the clock, so a late frame is skipped and the notes keep their pace.
-            let frame = Int((ContinuousClock.now - start) / frameTime)
-            if let next = loop?.picture(frame, strength: strength) {
+            // By the clock, so that after a late frame the record is where it would have been.
+            moment = (moment + (now - last) / frameTime * smooth(speed) / Double(DockRecord.frameCount))
+                .truncatingRemainder(dividingBy: 1)
+            last = now
+            if let next = loop?.picture(moment, light: smooth(speed)) {
                 NSApp.dockTile.contentView = tile
                 tile.image = next
                 NSApp.dockTile.display()
             }
-            try? await Task.sleep(until: start + frameTime * (frame + 1), tolerance: .zero)
+            try? await Task.sleep(until: now + frameTime, tolerance: .zero)
         }
     }
 
-    /// One frame nearer: a third of a second all the way.
-    nonisolated static func eased(_ strength: Double, towards goal: Double) -> Double {
-        let step = 1.0 / 7
-        return abs(goal - strength) <= step * 1.001 ? goal : strength + (goal > strength ? step : -step)
+    /// One frame nearer: half a second to full speed, and a second to a stop.
+    nonisolated static func eased(_ speed: Double, towards goal: Double) -> Double {
+        goal > speed ? min(goal, speed + 1.0 / 12) : max(goal, speed - 1.0 / 25)
     }
+
+    /// Slow to leave and slow to land.
+    nonisolated static func smooth(_ speed: Double) -> Double { speed * speed * (3 - 2 * speed) }
 
     private static var mayMove: Bool {
         !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -74,7 +80,7 @@ enum DockIcon {
     /// The frames for one look of the Dock, drawn once. Easing in and out, they're drawn as they're needed.
     private struct Loop {
         let isDark: Bool
-        private let art: DockNotes.Art
+        private let art: DockRecord.Art
         private let frames: [NSImage]
         private static let size = 128.0
 
@@ -83,18 +89,14 @@ enum DockIcon {
             guard let art = PlayingIcon.art(isDark: isDark) else { return nil }
             self.isDark = isDark
             self.art = art
-            frames = DockNotes.loop(art, size: Self.size).map(Self.image)
+            frames = DockRecord.loop(art, size: Self.size).map(Self.image)
             guard !frames.isEmpty else { return nil }
         }
 
         @MainActor
-        func picture(_ frame: Int, strength: Double) -> NSImage? {
-            let index = frame % frames.count
-            guard strength < 1 else { return frames[index] }
-            // Slow to leave and slow to land.
-            let part = strength * strength * (3 - 2 * strength)
-            let shifts = DockNotes.shifts(at: Double(index) / Double(frames.count), strength: part)
-            return DockNotes.frame(shifts, art: art, size: Self.size).map(Self.image)
+        func picture(_ moment: Double, light: Double) -> NSImage? {
+            guard light < 1 else { return frames[Int(moment * Double(frames.count)) % frames.count] }
+            return DockRecord.frame(moment, light: light, art: art, size: Self.size).map(Self.image)
         }
 
         private static func image(_ picture: CGImage) -> NSImage {
