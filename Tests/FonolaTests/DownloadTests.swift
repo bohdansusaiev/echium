@@ -62,7 +62,7 @@ struct DownloadTests {
             DownloadItem(id: "b", kind: .song, title: "Deleted", subtitle: "Marsh", videoIDs: ["b"]),
             DownloadItem(id: "VLPL1", kind: .playlist, title: "Late night", subtitle: "", videoIDs: ["c"]),
         ]
-        let url = folder.appending(path: "Echium/downloads.json")
+        let url = folder.appending(path: "Fonola/downloads.json")
         try index.write(to: url)
         #expect(DownloadIndex.read(from: url) == index)
 

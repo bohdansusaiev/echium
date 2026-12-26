@@ -2,7 +2,7 @@
 #
 # The end-to-end tests (Tests/FonolaE2ETests): packages fonola-e2e.app, then launches it as a person would, against a pretend
 # YouTube Music. It's an app of its own, with its own settings, data and port, so it can run beside an installed Fonola
-# and an fonola-dev. It's a background app, its window behind all others and deaf to the mouse, and silent, so it doesn't get
+# and a fonola-dev. It's a background app, its window behind all others and deaf to the mouse, and silent, so it doesn't get
 # in the way of whoever is at this Mac; a run fails if it ever comes to the front. Afterwards it's gone, with all it made but
 # for its container, which macOS keeps for it: the next run empties that.
 # Usage: scripts/e2e.sh [name of a test]
@@ -27,7 +27,7 @@ cleanup() {
         mkdir -p "$LOGS"
         mv "$FONOLA_E2E_FOLDER"/*.sample.txt "$LOGS" 2>/dev/null || true
         mv ~/Library/Logs/DiagnosticReports/fonola-e2e-*.ips "$LOGS" 2>/dev/null || true
-        cp ~/Library/Containers/"$ID"/Data/Library/"Application Support"/Fonola/Logs/*.log "$LOGS" 2>/dev/null || true
+        cp ~/Library/Containers/"$ID"/Data/Library/"Application Support"/Echium/Logs/*.log "$LOGS" 2>/dev/null || true
         echo "✗ The app's logs: $LOGS" >&2
     fi
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" >/dev/null 2>&1 || true

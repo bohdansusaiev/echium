@@ -65,7 +65,7 @@ import YTMKit
 
     /// A database 0.0.25 left opens with everything still in it, whatever steps came after.
     @Test func database() throws {
-        let file = URL.temporaryDirectory.appending(path: "fonola-\(UUID().uuidString)/echium.sqlite")
+        let file = URL.temporaryDirectory.appending(path: "fonola-\(UUID().uuidString)/fonola.sqlite")
         defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         var handle: OpaquePointer?

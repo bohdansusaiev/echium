@@ -49,11 +49,11 @@ import YTMKit
     @Test func aDamagedDatabaseIsPutAside() throws {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appending(path: "echium.sqlite"), broken = Data(repeating: 7, count: 9000)
+        let file = folder.appending(path: "fonola.sqlite"), broken = Data(repeating: 7, count: 9000)
         try broken.write(to: file)
         try AppDatabase.open(file).addSearch(.words("queen"), for: "", keeping: 5)
         #expect(try AppDatabase.open(file).searches(for: "", limit: 5) == [.words("queen")], "the next launch has it")
-        #expect(try Data(contentsOf: folder.appending(path: "echium.sqlite.damaged")) == broken)
+        #expect(try Data(contentsOf: folder.appending(path: "fonola.sqlite.damaged")) == broken)
     }
 
     private func folder() throws -> URL {
