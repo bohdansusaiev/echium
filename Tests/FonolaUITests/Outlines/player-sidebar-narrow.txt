@@ -15,6 +15,7 @@ Button "Playlist 3"
 Button "Playlist 4"
 Button "Open Now Playing"
 Button "Song 1, Artist 1"
+CheckBox "Up Next" = 0
 StaticText = 0:00
 Unknown "Playback position"
 StaticText = 3:01

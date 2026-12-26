@@ -53,6 +53,30 @@ extension WindowTests {
         }
     }
 
+    /// The tour goes on to its last page and back; what's picked in it is Settings' own, and it leads to signing in.
+    @Test func theTourLeadsToSigningIn() async throws {
+        try await TestWindow.with(FakeYouTube.Library(), signedIn: false) { fonola in
+            await fonola.account.restore()
+            try await self.expect("YouTube Music on your Mac", in: fonola)
+            try await self.press("Continue", in: fonola)
+            try await self.expect("Find anything", in: fonola)
+            try await self.press("Continue", in: fonola)
+            try await self.expect("Keep it playing", in: fonola)
+            try await self.press("Back", in: fonola)
+            try await self.expect("Find anything", in: fonola)
+            try await self.press("Continue", in: fonola)
+            try await self.expect("Keep it playing", in: fonola)
+            try await self.press("Continue", in: fonola)
+            try await self.expect("Make it yours", in: fonola)
+            try await self.press("Player in the sidebar", in: fonola)
+            #expect(UserDefaults.standard.string(forKey: "playerStyle") == "sidebar")
+            try await self.press("Continue", in: fonola)
+            try await self.expect("Your password goes only to Google, and your sign-in stays on this Mac", in: fonola)
+            try await self.press("Sign In…", in: fonola)
+            try await self.expect("Our promise", in: fonola)
+        }
+    }
+
     /// The page before Google's leads to everything Fonola connects to, and back.
     @Test func thePromiseLeadsToTheList() async throws {
         try await TestWindow.with(FakeYouTube.Library(), signedIn: false) { fonola in
@@ -66,7 +90,11 @@ extension WindowTests {
     }
 
     private func expect(_ words: String, in fonola: TestWindow) async throws {
-        let said = try await sheet(of: fonola)
+        var said = try await sheet(of: fonola)
+        for _ in 0..<100 where !said.contains(words) {   // a page of the tour turns
+            try await Task.sleep(for: .milliseconds(20))
+            said = try await sheet(of: fonola)
+        }
         #expect(said.contains(words))
     }
 
@@ -79,6 +107,7 @@ extension WindowTests {
         }
         for _ in 0..<100 where fonola.window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(20)) }
         try await fonola.settle()
+        _ = try await fonola.elements   // SwiftUI makes a sheet's elements once something has asked for the window's
         let sheet = try #require(fonola.window.attachedSheet)
         return Element(object: sheet.contentView!).outline().joined(separator: "\n")
     }

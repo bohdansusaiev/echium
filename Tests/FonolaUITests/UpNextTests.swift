@@ -18,10 +18,8 @@ extension WindowTests {
             #expect(abs(window.maxY - autoplay.midY - WindowChrome.buttonsLine) < 1, "in line with the window's buttons")
             #expect(abs(autoplay.width - crossfade.width) < 1 && autoplay.midY == crossfade.midY)
             #expect(try await fonola.elements.control("Volume").frame.maxX < autoplay.minX)
-            // Closed by the player's button, or its own where the player has none.
-            let closes = try await fonola.elements.all.contains { $0.label == "Close Up Next" }
-            #expect(closes == (style == .sidebar))
-            try await fonola.press(closes ? "Close Up Next" : "Up Next")
+            // Every player has a button for it, which closes it too.
+            try await fonola.press("Up Next")
             #expect(try await !fonola.elements.all.contains { $0.label == "Crossfade" })
         }
     }

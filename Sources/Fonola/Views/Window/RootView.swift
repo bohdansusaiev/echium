@@ -113,9 +113,7 @@ struct RootView: View {
     /// At the window's other side, from its top to its bottom, as the sidebar is.
     private var upNext: some View {
         let floats = WindowChrome.sidebarFloats
-        // The card in the sidebar has no button for it, so nor a way to close it.
-        return UpNextView(close: style == .sidebar && showsSidebar && !cardIsDetailed ? { showsUpNext = false } : nil,
-                          reveal: floats ? nil : reveal)
+        return UpNextView(reveal: floats ? nil : reveal)
             .linkDrop(.addToQueue, cornerRadius: floats ? WindowChrome.sidebarCornerRadius : 14)
             .frame(width: effectiveUpNextWidth)
             .overlay(alignment: .leading) {
@@ -161,7 +159,6 @@ struct RootView: View {
     /// ⌘F on another page: Home opens with the cursor in its field.
     @State private var opensToSearch = false
     @AppStorage("playerStyle") private var style = PlayerStyle.standard
-    @AppStorage(SidebarPlayerCard.detailedKey) private var cardIsDetailed = false
     @AppStorage("sidebarWidth") private var savedSidebarWidth = Double(RootView.minSidebarWidth)
     @AppStorage("upNextPanelWidth") private var savedUpNextWidth = 0.0
     @State private var measuredWidth: CGFloat = 1280

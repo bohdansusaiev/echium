@@ -87,6 +87,7 @@ struct AccountSheets: ViewModifier {
         @Bindable var account = account
         content
             .environment(\.signIn, $signingIn)
+            .focusedSceneValue(\.signInSheet, $signingIn)
             .task(id: account.accounts) { await AvatarImages.load(for: account.accounts) }
             .sheet(item: $signingIn) { SignInSheet($0) }
             .onChange(of: account.hasRestored, initial: true, welcome)

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A page of the sign-in sheet.
 enum SignInStep: String, Identifiable, CaseIterable {
-    /// The first time Fonola opens, with nobody signed in: no account is needed.
+    /// The tour, the first time Fonola opens with nobody signed in: no account is needed.
     case welcome
     /// What signing in means, before Google's page.
     case before
@@ -20,6 +20,9 @@ enum SignInStep: String, Identifiable, CaseIterable {
 struct SignInSheet: View {
     @Environment(Account.self) private var account
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.tourMoves) private var tourMoves
     @State private var step: SignInStep
     /// Where Google's page goes back to.
     @State private var beforeGoogle = SignInStep.before
@@ -29,7 +32,7 @@ struct SignInSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             switch step {
-            case .welcome: SignInWelcome(signIn: { step = .before }, close: close)
+            case .welcome: WelcomeTour(signIn: { step = .before }, close: close)
             case .before: SignInPromise(next: openGoogle, connections: { step = .connections }, close: close)
             case .connections: SignInConnections { step = .before }
             case .google: SignInView(onSignedIn: signIn) { step = beforeGoogle }
@@ -37,7 +40,8 @@ struct SignInSheet: View {
             case .again: SignInAgain(next: openGoogle, close: close)
             }
         }
-        .frame(width: 480)
+        .frame(width: step == .welcome ? WelcomeTour.size.width : 480)
+        .environment(\.tourMoves, tourMoves && appearsActive && !reduceMotion)
         .background {   // Escape, on the pages whose only way on is their main button
             if step == .welcome || step == .done {
                 Button("Close", action: close).keyboardShortcut(.cancelAction).opacity(0)

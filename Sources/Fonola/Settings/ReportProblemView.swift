@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 /// Help › Report a Problem…: the diagnostic report, to copy or look at before pasting it where you ask for help.
 struct ReportProblemView: View {
+    static let window = "report"
     @Environment(Player.self) private var player
     @Environment(Account.self) private var account
     @AppStorage(DiagnosticReport.titlesKey) private var includesTitles = true
@@ -116,16 +117,4 @@ struct ReportProblemView: View {
 private struct CopiedReport: Equatable {
     let bytes: Int
     let at = Date.now
-}
-
-/// Help › Report a Problem…, where macOS would say there's no help book.
-struct ReportProblemCommands: Commands {
-    static let window = "report"
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some Commands {
-        CommandGroup(replacing: .help) {
-            Button("Report a Problem…") { openWindow(id: Self.window) }
-        }
-    }
 }

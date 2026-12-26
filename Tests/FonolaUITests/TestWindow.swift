@@ -74,6 +74,7 @@ import Testing
         let host = NSHostingView(rootView: AnyView(RootView().environment(player).environment(account)
             .environment(downloads)
             .environment(Self.updates)
+            .environment(\.tourMoves, animates)   // it never settles else
             .tint(AccentChoice.standard.tint)
             .transaction {
                 if !animates { ($0.animation, $0.disablesAnimations) = (nil, true) }

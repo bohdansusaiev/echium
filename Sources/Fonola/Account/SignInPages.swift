@@ -1,24 +1,5 @@
 import SwiftUI
 
-/// The first time Fonola opens: it plays at once, and an account can come later.
-struct SignInWelcome: View {
-    let signIn: () -> Void
-    let close: () -> Void
-
-    var body: some View {
-        SignInPage(title: "Welcome to Fonola", detail: "Play something right away. No account needed.",
-                   showsIcon: true) {
-            SignInFact(icon: "music.note", title: "Without an account",
-                       text: "Search, play, albums, artists and lyrics.")
-            SignInFact(icon: "person", title: "With your Google account",
-                       text: "Your playlists, likes and history too. You can add it any time.")
-        } buttons: {
-            SignInSecondButton(title: "Sign In with Google…", action: signIn)
-            Button("Start Listening", action: close).keyboardShortcut(.defaultAction).buttonStyle(.prominent)
-        }
-    }
-}
-
 /// Before Google's page: who sees the password, where the session stays, and why there's no Touch ID.
 struct SignInPromise: View {
     let next: () -> Void
@@ -26,7 +7,7 @@ struct SignInPromise: View {
     let close: () -> Void
 
     var body: some View {
-        SignInPage(title: "Bring in your music", detail: "Google’s own sign-in page opens next.") {
+        SignInPage(title: "Before you sign in", detail: "Google’s own sign-in page opens next.") {
             SignInFact(icon: "lock", title: "Your password is for Google alone",
                        text: "Fonola never reads it and never saves it.")
             SignInFact(icon: "laptopcomputer", title: "Your session stays on this Mac",

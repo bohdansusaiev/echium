@@ -92,7 +92,7 @@ struct SidebarIcon: View {
 }
 
 /// A ring and its needle, on a 20-point grid; to be filled even-odd.
-private struct Compass: Shape {
+struct Compass: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path(ellipseIn: CGRect(x: 1.6, y: 1.6, width: 16.8, height: 16.8))
             .strokedPath(StrokeStyle(lineWidth: 1.5))

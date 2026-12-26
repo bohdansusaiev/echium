@@ -139,7 +139,7 @@ struct FonolaApp: App {
             OpenLinkCommands()
             GoCommands()
             UpdateCommands(updates: updates)
-            ReportProblemCommands()
+            HelpCommands()
         }
         // Its level and Spaces follow its ⋯ menu (MiniPlayerWindowStyle). Back at launch if it was open
         // at quit (AppDelegate); Window › Switch to Mini Player stands in for the menu item it would add.
@@ -170,7 +170,7 @@ struct FonolaApp: App {
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.suppressed)
         .commandsRemoved()
-        Window("Report a Problem", id: ReportProblemCommands.window) {
+        Window("Report a Problem", id: ReportProblemView.window) {
             ReportProblemView().environment(player).environment(account).tint(accent.tint)
         }
         .windowResizability(.contentSize)

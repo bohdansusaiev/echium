@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Style C, as drawn: a card docked near the bottom of the sidebar, the floating bar's little sister. The song has
-/// the whole width, then the progress line between its times, and Shuffle to Repeat with the volume. Detailed, by a
-/// switch in Settings, it has a row more: Lyrics, Up Next, Like, Dislike, the volume and ⋯; else those but ⋯ are in
-/// its context menu. It fills with the cover's colors as the song goes on.
+/// the width, with Up Next at its end, then the progress line between its times, and Shuffle to Repeat with the volume.
+/// Detailed, by a switch in Settings, it has a row more: Lyrics, Up Next, Like, Dislike, the volume and ⋯; else the
+/// other ones are in its context menu. It fills with the cover's colors as the song goes on.
 struct SidebarPlayerCard: View {
     static let detailedKey = "sidebarPlayerDetailed"
 
@@ -27,6 +27,7 @@ struct SidebarPlayerCard: View {
                 .accessibilityLabel("Open Now Playing")
                 PlayingSongButton(spacing: 1, fills: true, onColor: true)
                     .help(songHelp)   // a long title is cut short here
+                if !isDetailed { UpNextToggle(showsUpNext: $showsUpNext).buttonStyle(GlyphButtonStyle(size: 28)) }
             }
             BarTimeline(scrub: scrub).frame(height: 16)
             HStack(spacing: 0) {
@@ -50,8 +51,6 @@ struct SidebarPlayerCard: View {
         .modifier(PlayerSurface(cornerRadius: 16))
         .modifier(SavePopover(song: player.current, arrowEdge: .top,
                               answersShortcut: !isDetailed && answersShortcut, saving: $saving))
-        // Up Next's shortcut, the button itself being in the menu.
-        .background { if !isDetailed { UpNextToggle(showsUpNext: $showsUpNext).opacity(0).accessibilityHidden(true) } }
         .contextMenu {
             if !isDetailed {
                 Group {

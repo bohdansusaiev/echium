@@ -66,7 +66,8 @@ extension WindowTests {
                 try await fonola.settle()
                 let labels = try await fonola.elements.all.map(\.label)
                 #expect(labels.count { $0 == "Volume" } == 1)
-                for name in ["Lyrics", "Up Next", "Dislike"] { #expect(labels.contains(name) == detailed, "\(name)") }
+                #expect(labels.count { $0 == "Up Next" } == 1)
+                for name in ["Lyrics", "Dislike"] { #expect(labels.contains(name) == detailed, "\(name)") }
             }
         }
     }
