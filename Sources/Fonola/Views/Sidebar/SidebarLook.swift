@@ -51,9 +51,9 @@ struct SidebarRowMetrics {
 
     init(_ size: SidebarRowSize) {
         (height, text, icon, iconWidth) = switch size {
-        case .small: (26, 12, 14, 18)
-        case .large: (42, 16, 20, 26)
-        default: (34, 14, 17, 22)
+        case .small: (26, 11.6, 13.5, 18)
+        case .large: (42, 15.6, 19.5, 26)
+        default: (34, 13.6, 16.5, 22)
         }
     }
 }
