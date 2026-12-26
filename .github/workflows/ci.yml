@@ -51,7 +51,7 @@ jobs:
       # Whatever the step before said: the wait for a Mac is the long part, so a run tells it all.
       - name: Window tests
         if: ${{ !cancelled() }}
-        run: swift test --filter FonolaUITests
+        run: ./scripts/window-tests.sh
         timeout-minutes: 20
 
   lint:
