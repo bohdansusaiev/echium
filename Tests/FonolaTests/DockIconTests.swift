@@ -1,10 +1,10 @@
-import Foundation
+import SwiftUI
 import Testing
 @testable import Fonola
 
 /// The Dock icon while a song plays: the still one unless the moving one is picked.
 struct DockIconTests {
-    @Test func theNoteMovesOnlyWhenPicked() {
+    @Test func theNotesMoveOnlyWhenPicked() {
         let defaults = MemoryDefaults()
         #expect(PlayingIcon.chosen(in: defaults) == .still)
         for icon in PlayingIcon.allCases {
@@ -15,11 +15,21 @@ struct DockIconTests {
         #expect(PlayingIcon.chosen(in: defaults) == .still)
     }
 
-    @Test func theNoteStaysInsideTheIconAndTheHillsUnderIt() {
-        for step in 0..<100 {
-            let pose = DockNote.pose(at: Double(step) / 100)
-            #expect((-61...0.001).contains(pose.note))
-            #expect(pose.hills.allSatisfy { abs($0) < 33 })
+    /// Through the whole loop, and at every strength on the way in and out.
+    @Test(arguments: [0, 0.3, 0.7, 1])
+    func theNotesNeverTouchEachOtherOrTheEdge(strength: Double) {
+        let inside = CGRect(x: 40, y: 40, width: 944, height: 944)
+        for step in 0..<DockNotes.frameCount {
+            let moment = Double(step) / Double(DockNotes.frameCount)
+            let notes = zip(DockNotes.places, DockNotes.shifts(at: moment, strength: strength)).map { place, shift in
+                DockNotes.outline(of: place).applying(DockNotes.move(place, by: shift))
+            }
+            #expect(notes.allSatisfy { inside.contains($0.boundingRect) })
+            // 16 of the grid's points apart, at least: two pixels in the Dock.
+            let wide = notes.map { $0.union($0.strokedPath(StrokeStyle(lineWidth: 16))) }
+            for (one, other) in [(0, 1), (1, 2), (0, 2)] {
+                #expect(!wide[one].cgPath.intersects(wide[other].cgPath), "\(one) and \(other) at \(moment)")
+            }
         }
     }
 
@@ -41,11 +51,19 @@ struct DockIconTests {
         }
     }
 
-    @Test func theLoopStartsAndEndsAsTheIconIs() {
-        for moment in [0.0, 1] {
-            let pose = DockNote.pose(at: moment)
-            #expect(abs(pose.note) < 0.001)
-            #expect(pose.hills.allSatisfy { abs($0) < 0.001 })
+    @Test func theLoopEndsWhereItStarts() {
+        for (first, last) in zip(DockNotes.shifts(at: 0), DockNotes.shifts(at: 1)) {
+            #expect(abs(first.down - last.down) < 0.001 && abs(first.lean - last.lean) < 0.001)
+        }
+    }
+
+    @Test func theNotesEaseInAndBackToRest() {
+        #expect(DockNotes.shifts(at: 0.4, strength: 0).allSatisfy { abs($0.down) < 0.001 && abs($0.lean) < 0.001 })
+        var strength = 0.0
+        for goal in [1.0, 0] {
+            for _ in 0..<7 { strength = DockIcon.eased(strength, towards: goal) }
+            #expect(strength == goal)
+            #expect(DockIcon.eased(strength, towards: goal) == goal)
         }
     }
 }

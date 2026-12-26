@@ -1,7 +1,7 @@
 import AppKit
 
-/// The app icon's note over a hill as a template image for the menu bar (it takes the bar's colour, light or dark).
-/// One hill, apart from the note: this small, and in one colour, three would be one blot.
+/// One of the app icon's notes as a template image for the menu bar (it takes the bar's colour, light or dark).
+/// One: this small, three would be specks.
 @MainActor
 enum AppMark {
     /// The mark, a play triangle beside the note while a song plays, and a dot at its top right for an update the user
@@ -11,24 +11,29 @@ enum AppMark {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             NSColor.black.set()
             // The stem on whole points at 18, so that its edges are sharp.
-            NSBezierPath(roundedRect: NSRect(x: 9, y: 0, width: 2, height: 10), xRadius: 1, yRadius: 1).fill()
-            let head = NSBezierPath(ovalIn: NSRect(x: -3.6, y: -2.7, width: 7.2, height: 5.4))
-            head.transform(using: AffineTransform(rotationByDegrees: -20))
-            head.transform(using: AffineTransform(translationByX: 7.5, byY: 9.6))
+            let note = NSBezierPath()
+            note.move(to: NSPoint(x: 7, y: 13.5))
+            note.line(to: NSPoint(x: 7, y: 2))
+            note.curve(
+                to: NSPoint(x: 9, y: 2), controlPoint1: NSPoint(x: 7, y: 0.7), controlPoint2: NSPoint(x: 9, y: 0.7))
+            note.curve(
+                to: NSPoint(x: 12.4, y: 9.6), controlPoint1: NSPoint(x: 9.3, y: 4.2),
+                controlPoint2: NSPoint(x: 14.6, y: 5))
+            note.curve(
+                to: NSPoint(x: 9, y: 6.6), controlPoint1: NSPoint(x: 12.2, y: 7.6),
+                controlPoint2: NSPoint(x: 10.8, y: 7))
+            note.line(to: NSPoint(x: 9, y: 13.5))
+            note.close()
+            note.fill()
+            let head = NSBezierPath(ovalIn: NSRect(x: -3.7, y: -2.9, width: 7.4, height: 5.8))
+            head.transform(using: AffineTransform(rotationByDegrees: -26))
+            head.transform(using: AffineTransform(translationByX: 5.5, byY: 13.7))
             head.fill()
-            let hill = NSBezierPath()
-            hill.move(to: NSPoint(x: 1.5, y: 16.5))
-            hill.curve(
-                to: NSPoint(x: 16.5, y: 16.5), controlPoint1: NSPoint(x: 6, y: 14),
-                controlPoint2: NSPoint(x: 12, y: 14))
-            hill.lineWidth = 1.5
-            hill.lineCapStyle = .round
-            hill.stroke()
             if isPlaying {
                 let triangle = NSBezierPath()
-                triangle.move(to: NSPoint(x: 13, y: 6))
-                triangle.line(to: NSPoint(x: 17.2, y: 9))
-                triangle.line(to: NSPoint(x: 13, y: 12))
+                triangle.move(to: NSPoint(x: 13, y: 11))
+                triangle.line(to: NSPoint(x: 17.2, y: 14))
+                triangle.line(to: NSPoint(x: 13, y: 17))
                 triangle.close()
                 triangle.lineWidth = 1   // rounds its corners
                 triangle.lineJoinStyle = .round

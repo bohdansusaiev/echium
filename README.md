@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="Fonola's icon: a white glass note over violet hills">
+<img src="docs/images/icon.png" width="128" alt="Fonola's icon: three white glass notes on violet">
 
 # Fonola
 

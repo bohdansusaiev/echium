@@ -203,18 +203,23 @@ struct SquareCover: View {
     }
 }
 
-/// The app icon's note over a hill, on the 18-point grid the menu bar's `AppMark` draws it on.
+/// One of the app icon's notes, on the 18-point grid the menu bar's `AppMark` draws it on, two points to the right:
+/// there's no play triangle beside it here.
 struct AppMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
-        var mark = Path(roundedRect: CGRect(x: 9, y: 0, width: 2, height: 10), cornerRadius: 1)
-        let head = Path(ellipseIn: CGRect(x: -3.6, y: -2.7, width: 7.2, height: 5.4))
-            .applying(CGAffineTransform(translationX: 7.5, y: 9.6).rotated(by: -20 * .pi / 180))
-        var hill = Path()
-        hill.move(to: CGPoint(x: 1.5, y: 16.5))
-        hill.addCurve(
-            to: CGPoint(x: 16.5, y: 16.5), control1: CGPoint(x: 6, y: 14), control2: CGPoint(x: 12, y: 14))
+        var note = Path()
+        note.move(to: CGPoint(x: 9, y: 13.5))
+        note.addLine(to: CGPoint(x: 9, y: 2))
+        note.addCurve(to: CGPoint(x: 11, y: 2), control1: CGPoint(x: 9, y: 0.7), control2: CGPoint(x: 11, y: 0.7))
+        note.addCurve(
+            to: CGPoint(x: 14.4, y: 9.6), control1: CGPoint(x: 11.3, y: 4.2), control2: CGPoint(x: 16.6, y: 5))
+        note.addCurve(to: CGPoint(x: 11, y: 6.6), control1: CGPoint(x: 14.2, y: 7.6), control2: CGPoint(x: 12.8, y: 7))
+        note.addLine(to: CGPoint(x: 11, y: 13.5))
+        note.closeSubpath()
+        let head = Path(ellipseIn: CGRect(x: -3.7, y: -2.9, width: 7.4, height: 5.8))
+            .applying(CGAffineTransform(translationX: 7.5, y: 13.7).rotated(by: -26 * .pi / 180))
         // One outline: a widget fills it see-through, and parts laid over each other would show.
-        mark = mark.union(head).union(hill.strokedPath(StrokeStyle(lineWidth: 1.5, lineCap: .round)))
+        let mark = note.union(head)
         return mark.applying(
             CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width / 18, y: rect.width / 18))
     }

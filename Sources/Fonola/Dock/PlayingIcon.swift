@@ -15,7 +15,7 @@ enum PlayingIcon: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: LocalizedStringResource {
         switch self {
-        case .moving: "Moving note"
+        case .moving: "Moving notes"
         case .still: "No change"
         }
     }
@@ -23,16 +23,16 @@ enum PlayingIcon: String, CaseIterable, Identifiable {
     /// The icon as it is.
     @MainActor
     static func picture(isDark: Bool, size: Double) -> NSImage? {
-        guard let ground = ground(isDark: isDark) else { return nil }
-        let icon = DockNote(pose: DockNote.Pose(), ground: ground, isDark: isDark, size: size)
-        let renderer = ImageRenderer(content: icon)
-        renderer.scale = 2
-        return renderer.nsImage
+        art(isDark: isDark).flatMap { DockNotes.frame(DockNotes.atRest, art: $0, size: size) }
+            .map { NSImage(cgImage: $0, size: NSSize(width: size, height: size)) }
     }
 
-    /// The icon's background alone. From the app bundle, where package.sh puts it: nil unbundled (`swift run`).
-    static func ground(isDark: Bool) -> NSImage? {
-        Bundle.main.image(forResource: isDark ? "DockIcon-dark" : "DockIcon-light")
+    /// What the moving icon is made of. From the app bundle, where package.sh puts it: nil unbundled (`swift run`).
+    static func art(isDark: Bool) -> DockNotes.Art? {
+        let look = isDark ? "DockIcon-dark" : "DockIcon-light"
+        guard let ground = Bundle.main.image(forResource: look),
+              let notes = Bundle.main.image(forResource: look + "-notes") else { return nil }
+        return DockNotes.Art(ground: ground, notes: notes)
     }
 
     /// Whether the Dock shows dark icons: System Settings › Appearance › Icon & widget style, which macOS 15 hasn't

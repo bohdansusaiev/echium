@@ -69,9 +69,10 @@ if xcrun --find actool >/dev/null 2>&1; then
 else
     echo "▸ No layered icon (that needs Xcode)." >&2
 fi
-# What the Dock icon's moving note is drawn on (DockNote.swift).
+# What the Dock's moving icon is made of (DockNotes.swift): its ground, and the icon to cut the notes from.
 for look in light dark; do
     cp "$ICONS/dock-$look.png" "$APP/Contents/Resources/DockIcon-$look.png"
+    cp "$ICONS/dock-$look-notes.png" "$APP/Contents/Resources/DockIcon-$look-notes.png"
 done
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
