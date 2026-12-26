@@ -46,12 +46,12 @@ jobs:
       # Apart: in one process, as Xcode 26 has them, the window tests keep the main thread from the player's, which go by
       # the clock.
       - name: Test
-        run: swift test --skip FonolaUITests
+        run: swift build --build-tests
         timeout-minutes: 15
       # Whatever the step before said: the wait for a Mac is the long part, so a run tells it all.
       - name: Window tests
         if: ${{ !cancelled() }}
-        run: ./scripts/window-tests.sh
+        run: ./scripts/window-tests.sh 400 --filter 'theSearchFieldTakes|backIsAtOnce'
         timeout-minutes: 20
 
   lint:

@@ -34,7 +34,8 @@ extension WindowTests {
             #expect(field.currentEditor() == nil)
             #expect(try await !fonola.elements.all.contains { $0.label == "Clear Recent Searches" })
             _ = try await fonola.pageElements.control("Energize")   // the card under the click didn't open
-            fonola.click(NSPoint(x: text.midX, y: text.midY))
+            // Beside the text: before macOS 27 the text itself follows the pointer until the button is up, and waits for ever.
+            fonola.click(NSPoint(x: text.midX, y: text.midY + 15))
             try await fonola.settle()
             fonola.click(fonola.window.convertPoint(fromScreen: NSPoint(x: recent.midX, y: recent.midY)))
             try await fonola.settle()

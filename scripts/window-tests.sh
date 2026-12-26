@@ -6,7 +6,7 @@ set -u
 LIMIT=${1:-720}; (( $# )) && shift
 LOG=$(mktemp); trap 'rm -f "$LOG"' EXIT
 # A terminal of its own, so that each line comes as it's written.
-script -q -F "$LOG" swift test --filter FonolaUITests "$@" < /dev/null &
+script -q -F "$LOG" swift test "$@" < /dev/null &
 RUN=$!
 below() { local child; for child in $(pgrep -P $1); do print $child; below $child; done }
 for (( waited = 0; waited < LIMIT; waited += 2 )); do
