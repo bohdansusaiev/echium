@@ -89,6 +89,6 @@ import YTMKit
         let database = try AppDatabase(at: file)
         #expect(try database.savedQueue()?.items.count == 1)
         #expect(try database.recentlyPlayed(for: "me", limit: 9).count == 1)
-        #expect(try database.searches(for: "me", limit: 9) == ["marsh"])
+        #expect(try database.searches(for: "me", limit: 9) == [.words("marsh")])
     }
 }

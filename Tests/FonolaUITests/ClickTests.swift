@@ -15,7 +15,7 @@ extension WindowTests {
             fonola.window.alphaValue = 0
             fonola.window.orderBack(nil)
             fonola.account.searches.add("queen")
-            try await fonola.press("Search")
+            try await fonola.press("Home")
             let field = try #require(fonola.searchField)
             let text = field.convert(field.bounds, to: nil)
             #expect(text.width > fonola.window.frame.width - 420, "the field is as wide as the page")
@@ -27,10 +27,18 @@ extension WindowTests {
                 try await fonola.settle()
                 #expect(field.currentEditor() != nil, "a click at \(place), the text at \(text)")
             }
-            let chip = try await fonola.pageElements.control("queen").frame
-            fonola.click(fonola.window.convertPoint(fromScreen: NSPoint(x: chip.midX, y: chip.midY)))
+            // The list hangs over the page, and takes the clicks there; one beside it only closes it.
+            let recent = try await fonola.elements.control("queen").frame
+            fonola.click(NSPoint(x: text.maxX - 20, y: text.minY - 200))
             try await fonola.settle()
-            #expect(try await !fonola.pageElements.all.contains { $0.label == "Recent searches" })
+            #expect(field.currentEditor() == nil)
+            #expect(try await !fonola.elements.all.contains { $0.label == "Clear All" })
+            _ = try await fonola.pageElements.control("Energize")   // the card under the click didn't open
+            fonola.click(NSPoint(x: text.midX, y: text.midY))
+            try await fonola.settle()
+            fonola.click(fonola.window.convertPoint(fromScreen: NSPoint(x: recent.midX, y: recent.midY)))
+            try await fonola.settle()
+            #expect(field.stringValue == "queen")
         }
     }
 }

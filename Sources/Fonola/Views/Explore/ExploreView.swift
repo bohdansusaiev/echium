@@ -1,22 +1,20 @@
 import SwiftUI
 import YTMKit
 
-/// Search before anything's searched for: the last few searches in a row, then what's new, as in
-/// YouTube Music's Explore.
-struct SearchStart: View {
-    @Binding var context: SearchContext
-    let recent: [String]
+extension SidebarItem {
+    /// YouTube Music's Explore, a page of its own in the sidebar. An older Fonola opens it from where it was left.
+    static let explore = SidebarItem.browse("FEmusic_explore", params: nil)
+}
+
+/// What's new, as in YouTube Music's Explore.
+struct ExploreView: View {
     let pages: PageStore
-    let again: (String) -> Void
     @State private var shelves: [ExploreShelf]
     @State private var columns = 6
-    @State private var loading = false
+    @State private var loading = true
 
-    init(context: Binding<SearchContext>, recent: [String], pages: PageStore, again: @escaping (String) -> Void) {
-        _context = context
-        self.recent = recent
+    init(pages: PageStore) {
         self.pages = pages
-        self.again = again
         _shelves = State(initialValue: Explore(pages).shelves)
     }
 
@@ -34,20 +32,28 @@ struct SearchStart: View {
             .padding(.bottom, 24)
         }
         .shelfColumns($columns)
-        .pageStatus { if shelves.isEmpty, loading { ProgressView() } }
+        .pageStatus {
+            if shelves.isEmpty {
+                if loading {
+                    ProgressView()
+                } else {
+                    ContentUnavailableView("Couldn't load Explore", systemImage: "wifi.exclamationmark",
+                                           description: Text("Check your internet connection, then try again."))
+                }
+            }
+        }
+        .navigationTitle("Explore")
         .task { await load() }
     }
 
     @ViewBuilder private var content: some View {
-        // ⌘F on Albums or Liked Songs looks there first, and says so.
-        if context.scope != .everywhere { SearchScopePicker(context: $context) }
-        if !recent.isEmpty { RecentSearchesRow(recent: recent, again: again) }
+        Text("Explore").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
         ForEach(shelves) { item in
             BrowseShelf(shelf: item.shelf, columns: columns, opens: item.opens)
         }
     }
 
-    /// Kept from last time, or read once. Without a connection there are none: the library can still be searched.
+    /// Kept from last time, or read once.
     private func load() async {
         loading = true
         defer { loading = false }
@@ -56,42 +62,14 @@ struct SearchStart: View {
     }
 }
 
-/// The last searches, one click from being run again. As many as fit.
-private struct RecentSearchesRow: View {
-    let recent: [String]
-    let again: (String) -> Void
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(recent, id: \.self) { query in
-                    Button { again(query) } label: {
-                        Label(query, systemImage: "clock")
-                            .lineLimit(1)
-                            .frame(maxWidth: 220)
-                            .fixedSize()
-                            .padding(.horizontal, 12)
-                            .frame(height: 30)
-                    }
-                    .buttonStyle(ChipButtonStyle(cornerRadius: 14))
-                }
-            }
-        }
-        .contentMargins(.horizontal, 0, for: .scrollContent)
-        .scrollIndicators(.never)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Recent searches")
-    }
-}
-
-/// A shelf of Search's first page, and the page its See all opens.
+/// A shelf of Explore, and the page its See all opens.
 struct ExploreShelf: Identifiable {
     let shelf: Shelf
     var opens: SidebarItem?
     var id: UUID { shelf.id }
 }
 
-/// YouTube Music's Explore as Search shows it: the pages behind its big buttons (New releases, Charts) as a shelf each,
+/// YouTube Music's Explore as Fonola shows it: the pages behind its big buttons (New releases, Charts) as a shelf each,
 /// then its own shelves. A page that couldn't be read keeps its button.
 @MainActor struct Explore {
     private static let page = PageStore.Key.browse("FEmusic_explore", params: nil)

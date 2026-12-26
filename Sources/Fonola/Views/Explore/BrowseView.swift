@@ -1,7 +1,7 @@
 import SwiftUI
 import YTMKit
 
-/// The pages Search's shelves open (New releases, Charts, Moods & genres, one mood or genre), as in the design: a
+/// The pages Explore's shelves open (New releases, Charts, Moods & genres, one mood or genre), as in the design: a
 /// heading, songs as a numbered chart two across, moods and genres as coloured chips, everything else as shelves.
 struct BrowseView: View {
     let browseID: String

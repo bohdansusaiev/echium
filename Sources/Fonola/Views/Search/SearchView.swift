@@ -10,6 +10,7 @@ struct SearchView: View {
     @Environment(Downloads.self) private var downloads
     @Environment(Player.self) private var player
     @Environment(\.pageMargins) private var margins
+    @Environment(\.foundBySearch) private var foundBySearch
     @State private var top: ShelfItem?
     @State private var pages = SearchPages()
     @State private var moreFailed = false
@@ -253,7 +254,10 @@ struct SearchView: View {
             LazyVStack(alignment: .leading, spacing: 4) {
                 ForEach(tracks, id: \.videoID) { track in
                     VStack(spacing: 4) {   // one view with its line: a lazy stack wants rows of one height
-                        Button { TrackActions.play(tracks, from: track, on: player) } label: {
+                        Button {
+                            foundBySearch?.add(.item(.track(track)))
+                            TrackActions.play(tracks, from: track, on: player)
+                        } label: {
                             TrackRow(track: track)
                         }
                         .buttonStyle(.plain)

@@ -26,7 +26,7 @@ struct ArtistView: View {
     var body: some View {
         SteadyScrollView {
             if let artist {
-                // Not lazy: a page of a few shelves, as Search's.
+                // Not lazy: a page of a few shelves, as Explore's.
                 VStack(alignment: .leading, spacing: 28) {
                     if artist.isChannel {
                         ChannelHero(artist: artist, browseID: browseID)

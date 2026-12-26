@@ -53,7 +53,7 @@ struct E2ETests {
         }
     }
 
-    private static let pages = ["home", "search", "playlists", "albums", "artists", "songs", "liked", "history", "downloads",
+    private static let pages = ["home", "explore", "playlists", "albums", "artists", "songs", "liked", "history", "downloads",
                                 "VLPL1", "MPREb_1", "UC1"]
 
     @Test func everyPageOpensWithoutAStall() async throws {
@@ -158,7 +158,7 @@ struct E2ETests {
             case .signedOut: #expect(problem.contains("session ended"))
             case .offline: #expect(problem.contains("connection"))
             }
-            _ = try await fonola.stalls(opening: ["home", "search", "playlists", "VLPL1", "UC1"], rounds: 1)
+            _ = try await fonola.stalls(opening: ["home", "explore", "playlists", "VLPL1", "UC1"], rounds: 1)
             try await fonola.call("play", ["videoID": "BSTsnWoslP4"])
             let state = try await fonola.wait(for: "it says why it isn't playing") { $0.player.lastError != nil }
             #expect(!state.player.isPlaying)

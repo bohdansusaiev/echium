@@ -41,14 +41,10 @@ struct AccountButton: View {
             Text(verbatim: account.info?.name ?? "")
                 .lineLimit(1)
                 .foregroundStyle(appearsActive ? AnyShapeStyle(TextOnGlass()) : AnyShapeStyle(.secondary))
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.secondary)
         }
         .padding(.leading, 6)
         .padding(.trailing, 10)
-        .frame(maxWidth: .infinity, minHeight: 38)
+        .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
         .contentShape(.rect)
     }
 

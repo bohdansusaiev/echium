@@ -86,7 +86,9 @@ final class AppDatabase {
         CREATE TABLE episode (account TEXT NOT NULL, id TEXT NOT NULL, item TEXT NOT NULL, seconds REAL NOT NULL,
                               duration REAL NOT NULL, played INTEGER NOT NULL, heard_at REAL NOT NULL,
                               PRIMARY KEY (account, id));
-        """
+        """,
+        // What was opened from a search, beside the words searched for: null for those.
+        "ALTER TABLE recent_search ADD COLUMN item TEXT;"
     ]
 
     private func migrate() throws {

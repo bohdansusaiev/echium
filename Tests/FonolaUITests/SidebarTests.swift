@@ -23,22 +23,77 @@ extension WindowTests {
         }
     }
 
-    /// Search's row opens its page with the cursor in the field; a search from there shows its results under the same
-    /// field, and the row goes back to the start.
-    @Test func searchHasAPageOfItsOwn() async throws {
+    /// ⌘F opens Home with the cursor in its field; what a search from there finds shows under the same field, and
+    /// Home's row, or the field's ⓧ, goes back to Home itself. Back goes to what was found.
+    @Test func searchIsOnHome() async throws {
         try await TestWindow.with(Self.small) { fonola in
-            try await fonola.open("albums")
-            try await fonola.press("Search")
-            #expect(try await fonola.elements.all.contains { $0.role == "TextField" })
-            _ = try await fonola.pageElements.control("Chill")   // a mood
+            try await fonola.open("explore")
+            try await fonola.pressFind()
             #expect(fonola.window.firstResponder is NSText, "ready to type")
-            try await fonola.ask(["query": "queen"])
-            _ = try await fonola.pageElements.control("Queen, Artist")
-            _ = try await fonola.elements.control("Clear Search")
-            try await fonola.press("Search")
-            #expect(try await !fonola.pageElements.all.contains { $0.label.hasPrefix("Queen, Artist") })
+            _ = try await fonola.pageElements.control("Energize")   // Home's, still there
+            for leave in ["Home", "Clear Search"] {
+                try await fonola.ask(["query": "queen"])
+                _ = try await fonola.pageElements.control("Queen, Artist")
+                #expect(fonola.searchField?.stringValue == "queen")
+                try await fonola.press(leave)
+                #expect(try await !fonola.pageElements.all.contains { $0.label.hasPrefix("Queen, Artist") }, "\(leave)")
+                _ = try await fonola.pageElements.control("Energize")
+                #expect(fonola.searchField?.stringValue.isEmpty == true)
+            }
             try await fonola.goBack()
-            #expect(try await fonola.title == "Albums")
+            _ = try await fonola.pageElements.control("Queen, Artist")
+        }
+    }
+
+    /// The recent searches hang under the empty field while the cursor's in it: what was opened from a search is among
+    /// them. ↑, ↓, Return and Escape go through them; each can go.
+    @Test func recentSearchesHangUnderTheField() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            let list = { try await fonola.elements.all.contains { $0.label == "Clear All" } }
+            try await fonola.open("home")
+            fonola.account.searches.add("daft punk")
+            try await fonola.settle()
+            #expect(try await !list(), "Home opens without the cursor in the field")
+            try await fonola.ask(["query": "queen"])
+            try await fonola.pageElements.control("Queen, Artist").press()
+            try await fonola.settle()
+            #expect(fonola.account.searches.all.map(\.name) == ["Queen", "daft punk"])
+            try await fonola.pressFind()
+            #expect(try await list())
+
+            let field = try #require(fonola.searchField)
+            @MainActor func press(_ key: Selector) async throws {
+                (field.currentEditor() as? NSTextView)?.doCommand(by: key)
+                try await fonola.settle()
+            }
+            try await press(#selector(NSResponder.moveDown(_:)))
+            try await press(#selector(NSResponder.moveDown(_:)))
+            try await press(#selector(NSResponder.insertNewline(_:)))
+            #expect(field.stringValue == "daft punk", "searched for again")
+            #expect(try await !list())
+            try await fonola.press("Clear Search")
+            #expect(try await list(), "the field's empty again")
+            try await fonola.press("Remove Queen")
+            #expect(fonola.account.searches.all.map(\.name) == ["daft punk"])
+            try await press(#selector(NSResponder.cancelOperation(_:)))
+            #expect(try await !list())
+            #expect(field.currentEditor() == nil, "Escape leaves the field")
+            try await fonola.pressFind()
+            try await fonola.press("Clear All")
+            #expect(fonola.account.searches.all.isEmpty)
+            #expect(try await !list())
+        }
+    }
+
+    /// ⌘F on Liked Songs looks there, until Home is left.
+    @Test func searchLooksWhereItWasPressed() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            try await fonola.open("liked")
+            try await fonola.pressFind()
+            #expect(fonola.searchField?.placeholderString == "Search Liked Songs")
+            try await fonola.press("Albums")
+            try await fonola.press("Home")
+            #expect(fonola.searchField?.placeholderString == "Songs, albums, artists")
         }
     }
 

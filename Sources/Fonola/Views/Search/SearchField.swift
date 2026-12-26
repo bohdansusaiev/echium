@@ -1,7 +1,7 @@
 import SwiftUI
 import YTMKit
 
-/// The Search page's field: an AppKit text field, for AppKit's own suggestions menu under it
+/// Home's search field: an AppKit text field, for AppKit's own suggestions menu under it
 /// (`NSTextSuggestionsDelegate`). Recent searches, local matches and YouTube Music hits
 /// with their pictures; for a pasted YouTube link, what it is and what it
 /// offers. ↑↓ choose; Return runs the row chosen or, with none, searches for what's typed (plays or
@@ -13,6 +13,8 @@ struct SearchField: NSViewRepresentable {
     let focusRequest: Int
     /// Changed to empty the field, the cursor in it (its ⓧ).
     let clearRequest: Int
+    /// Changed to take the cursor out of it.
+    let leaveRequest: Int
     var searchContext = SearchContext()
     var subscribed = Set<String>()
     var localHits: @MainActor (String) async -> [MusicHit] = { _ in [] }
@@ -24,11 +26,16 @@ struct SearchField: NSViewRepresentable {
     let link: (LinkTarget, LinkAction) -> Void
     /// The account's recent searches, for the menu's Recent.
     let recent: RecentSearches
+    /// Whether the cursor is in the field.
+    let cursor: (Bool) -> Void
+    /// A key pressed in it (↑, ↓, Return, Escape): true when the list of recent searches took it.
+    let key: (Selector) -> Bool
 
     func makeCoordinator() -> SearchSuggester { SearchSuggester() }
 
     func makeNSView(context: Context) -> NSTextField {
-        let field = NSTextField(string: text)
+        let field = CursorField(string: text)
+        field.cursor = { [weak coordinator = context.coordinator] in coordinator?.parent?.cursor($0) }
         field.isBezeled = false
         field.drawsBackground = false
         field.focusRingType = .none
@@ -43,14 +50,20 @@ struct SearchField: NSViewRepresentable {
         field.cell?.sendsActionOnEndEditing = false
         context.coordinator.focusRequest = focusRequest
         context.coordinator.clearRequest = clearRequest
+        context.coordinator.leaveRequest = leaveRequest
+        context.coordinator.lastText = text
         return field
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
         context.coordinator.parent = self
         if field.placeholderString != searchContext.placeholder { field.placeholderString = searchContext.placeholder }
-        // While it's being edited the field has the last word: it shows a highlighted row's text.
-        if field.currentEditor() == nil, field.stringValue != text { field.stringValue = text }
+        // While it's being edited the field has the last word, as it shows a highlighted row's text, unless the words
+        // were changed elsewhere: a recent search chosen, or Home's row.
+        if field.stringValue != text, field.currentEditor() == nil || context.coordinator.lastText != text {
+            field.stringValue = text
+        }
+        context.coordinator.lastText = text
         if context.coordinator.focusRequest != focusRequest {
             context.coordinator.focusRequest = focusRequest
             if let window = field.window {
@@ -64,9 +77,33 @@ struct SearchField: NSViewRepresentable {
             context.coordinator.clear(field)
             field.window?.makeFirstResponder(field)
         }
+        if context.coordinator.leaveRequest != leaveRequest {
+            context.coordinator.leaveRequest = leaveRequest
+            if field.currentEditor() != nil { field.window?.makeFirstResponder(nil) }
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView field: NSTextField, context: Context) -> CGSize? {
         CGSize(width: proposal.width ?? 100, height: field.intrinsicContentSize.height)
+    }
+}
+
+/// Says when the cursor comes and goes: AppKit's own notifications wait for something to be typed.
+private final class CursorField: NSTextField {
+    var cursor: (Bool) -> Void = { _ in }
+
+    override func becomeFirstResponder() -> Bool {
+        defer { tell() }
+        return super.becomeFirstResponder()
+    }
+
+    override func textDidEndEditing(_ note: Notification) {
+        super.textDidEndEditing(note)
+        tell()
+    }
+
+    /// A moment later: SwiftUI may be updating its views now, and after Return the cursor is back in the field.
+    private func tell() {
+        Task { cursor(currentEditor() != nil) }
     }
 }

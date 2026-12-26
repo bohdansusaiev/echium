@@ -14,9 +14,13 @@ import YTMKit
     var parent: SearchField?
     var focusRequest = 0
     var clearRequest = 0
+    var leaveRequest = 0
     private var lookup: Task<Void, Never>?
     /// The last link looked up, for Return with no row chosen.
     private var lastLink: (text: String, target: LinkTarget)?
+
+    /// The words the field was last given or gave.
+    var lastText = ""
 
     func controlTextDidChange(_ note: Notification) {
         if let field = note.object as? NSTextField { parent?.text = field.stringValue }
@@ -54,7 +58,7 @@ import YTMKit
         if let link = YouTubeLink(typed) { return suggest(link, typed: typed, respond: respond) }
         let recent = parent?.recent.matching(typed) ?? []
         let context = parent?.searchContext ?? SearchContext()
-        // Nothing typed: the page under the field has the recent searches already.
+        // Nothing typed: the recent searches are in a list of their own (RecentSearchesList).
         guard !typed.isEmpty else { return respond(Self.response(context: context, recent: [], local: [])) }
         lookup = Task {
             let online = Self.allowsOnline(context)
@@ -102,6 +106,7 @@ import YTMKit
             field.stringValue = query
             search(query)
         case .hit(let hit):
+            parent?.recent.add(.item(hit))
             parent?.open(hit)
         case .link(let target, let action):
             follow(target, action, in: field)
@@ -122,6 +127,7 @@ import YTMKit
 
     /// Escape with text in the field empties it, as in any macOS search field; with none, it goes on as usual.
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        if parent?.key(selector) == true { return true }
         guard selector == #selector(NSResponder.cancelOperation(_:)), let field = control as? NSTextField,
               !field.stringValue.isEmpty else { return false }
         clear(field)
@@ -234,7 +240,7 @@ import YTMKit
     }
 
     /// "Artist", "Album • Marsh • 2023", "Song • Marshmello".
-    private static func kind(of hit: ShelfItem) -> String {
+    static func kind(of hit: ShelfItem) -> String {
         switch hit {
         case .artist: String(localized: "Artist")
         case .track(let track):

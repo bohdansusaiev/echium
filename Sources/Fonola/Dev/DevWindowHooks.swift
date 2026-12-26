@@ -26,7 +26,7 @@ struct DevWindowHooks: ViewModifier {
 
     private static let pages: [String: SidebarItem] = [
         "home": .home, "playlists": .playlists, "allSongs": .allSongs, "songs": .allSongs,
-        "liked": .liked, "search": .search, "history": .history, "downloads": .downloads,
+        "liked": .liked, "explore": .explore, "history": .history, "downloads": .downloads,
         "albums": .albums, "artists": .artists, "podcasts": .podcasts,
     ]
 

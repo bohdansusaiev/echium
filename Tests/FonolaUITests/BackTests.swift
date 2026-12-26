@@ -6,7 +6,7 @@ import Testing
 /// Pages been to before: there at once, and where they were left.
 extension WindowTests {
     nonisolated private static let pagesLeft: [String] = {
-        let pages = ["liked", "albums", "MPREb_1", "UC1", "search"]
+        let pages = ["liked", "albums", "MPREb_1", "UC1", "explore"]
         // Home's lazy stack guesses the heights it hasn't shown before macOS 27.
         if #available(macOS 27, *) { return pages + ["home"] }
         return pages

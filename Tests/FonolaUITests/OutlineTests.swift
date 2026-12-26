@@ -54,8 +54,7 @@ extension WindowTests {
         }
     }
 
-    /// Search has one of its own, `outlineOfSearch`.
-    @Test(arguments: libraryPages + otherPages.filter { $0 != "search" }) func outline(page: String) async throws {
+    @Test(arguments: libraryPages + otherPages) func outline(page: String) async throws {
         try await TestWindow.with(Self.small) { fonola in
             try await fonola.open(page)
             expectOutline(page, try await fonola.pageElements)
@@ -82,8 +81,6 @@ extension WindowTests {
 
     @Test func outlineOfSearch() async throws {
         try await TestWindow.with(Self.small) { fonola in
-            try await fonola.press("Search")
-            expectOutline("search-start", try await fonola.pageElements)
             try await fonola.ask(["query": "queen"])
             expectOutline("search", try await fonola.pageElements)
         }

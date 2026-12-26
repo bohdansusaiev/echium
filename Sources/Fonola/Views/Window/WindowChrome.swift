@@ -5,8 +5,8 @@ import YTMKit
 /// minimise and zoom buttons, and the pages.
 struct Sidebar: View {
     @Binding var selection: SidebarItem
-    /// Search's row: its page, with nothing searched for yet.
-    let openSearch: () -> Void
+    /// Home's row: its page, with nothing searched for.
+    let openHome: () -> Void
     let cover: Namespace.ID
     @Binding var showsUpNext: Bool
     /// Full screen: what's in it moves down for the window's buttons, its glass staying at the top. Nil while it
@@ -17,7 +17,7 @@ struct Sidebar: View {
     @Environment(Account.self) private var account
     @AppStorage("playerStyle") private var style = PlayerStyle.standard
     @AppStorage("sidebarShowsPlaylists") private var showsPlaylists = true
-    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
+    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries.standard
     @Environment(Downloads.self) private var downloads
     @Environment(Player.self) private var player
     @Environment(\.signIn) private var signIn
@@ -42,8 +42,8 @@ struct Sidebar: View {
                 // the headings among them SwiftUI guessed the height, and changed its guess every frame: the end of
                 // the list kept moving away, at 50% CPU.
                 VStack(alignment: .leading, spacing: 2) {
-                    row(.search, Text("Search"), "magnifyingglass", action: openSearch)
-                    row(.home, Text("Home"), "house")
+                    row(.home, Text("Home"), "house", action: openHome)
+                    row(.explore, Text("Explore"), SidebarIcon.compass)
                     if account.isSignedIn || account.isSigningBackIn {
                         library(hidden.shown(of: SidebarEntry.library))
                         if hidden[shows: .allPlaylists] || hidden[shows: .playlists] {
@@ -137,7 +137,7 @@ struct Sidebar: View {
     /// `takesSongs`: songs are being dragged over it, as Finder's sidebar shows a folder about to take files.
     private func row(_ item: SidebarItem, _ title: Text, _ icon: String, takesSongs: Bool = false,
                      action: (() -> Void)? = nil) -> some View {
-        let selected = selection == item
+        let selected = selection.sharedPage == item
         let metrics = SidebarRowMetrics(rowSize)
         return Button { if let action { action() } else { selection = item } } label: {
             HStack(spacing: 10) {
@@ -154,6 +154,7 @@ struct Sidebar: View {
             .contentShape(.rect)
         }
         .buttonStyle(RowButtonStyle(isSelected: selected))
+        .modifier(FocusedByKeyboardAlone())
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -253,7 +254,7 @@ struct TopBar: View {
     let goBack: (() -> Void)?
     let showsSidebar: Bool
     let showSidebar: () -> Void
-    /// Search's field is on this line and has its own.
+    /// Home's search field is on this line and has its own.
     let movesWindow: Bool
     @Environment(\.showsNowPlaying) private var showsNowPlaying
 

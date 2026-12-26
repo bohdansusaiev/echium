@@ -9,6 +9,8 @@ extension WindowTests {
     @Test func theSidebarGoesEverywhereAndBackComesBack() async throws {
         func title(_ row: String) -> String { row.replacing("All ", with: "") }
         try await TestWindow.with(Self.small) { fonola in
+            UserDefaults.standard.set("", forKey: "hiddenSidebarItems")   // every row
+            try await fonola.settle()
             let pages = ["All Playlists", "Songs", "Liked Songs", "Albums", "Artists", "Podcasts", "History", "Downloads"]
             for page in pages {
                 try await fonola.press(page)
@@ -51,12 +53,12 @@ extension WindowTests {
         }
     }
 
-    /// Search starts with what's new: a shelf from each of the pages behind Explore's big buttons.
-    @Test func searchStartsWithWhatsNew() async throws {
+    /// Explore is what's new: a shelf from each of the pages behind Explore's big buttons.
+    @Test func exploreIsWhatsNew() async throws {
         try await TestWindow.with(Self.small) { fonola in
-            try await fonola.press("Search")
+            try await fonola.press("Explore")
             let headings = try await fonola.pageElements.all.filter { $0.role == "Heading" }.map(\.label)
-            #expect(headings.prefix(3) == ["New releases", "Charts", "Moods & genres"], "\(headings)")
+            #expect(headings.prefix(4) == ["Explore", "New releases", "Charts", "Moods & genres"], "\(headings)")
             try await fonola.pageElements.control("See all").press()   // New releases'
             try await fonola.settle()
             #expect(try await !fonola.pageElements.all.contains { $0.label == "Charts" }, "their own page")

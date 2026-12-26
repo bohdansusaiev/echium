@@ -1,8 +1,8 @@
 StaticText = Sign in to see your library
 Heading "Albums"
 CheckBox "Saved to library" = 1
-Button "Search"
 Button "Home"
+Button "Explore"
 StaticText = Your library
 StaticText = Sign in to see your playlists, likes and history.
 Button "Sign In…"

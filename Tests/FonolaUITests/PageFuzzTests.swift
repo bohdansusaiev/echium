@@ -6,7 +6,7 @@ import Testing
 /// Random libraries, window sizes and moves through the real window. Each rule here is one that a freeze broke.
 extension WindowTests {
     nonisolated static let libraryPages = ["playlists", "albums", "artists", "songs", "liked"]
-    nonisolated static let otherPages = ["home", "search", "history", "downloads", "VLPL1", "MPREb_1", "UC1"]
+    nonisolated static let otherPages = ["home", "explore", "history", "downloads", "VLPL1", "MPREb_1", "UC1"]
     nonisolated static let podcastPages = ["podcasts", "MPSP0"]
     nonisolated static let everyPage: [String] = libraryPages + otherPages + podcastPages + ["search"]
 

@@ -105,6 +105,7 @@ struct PageLink<Label: View>: View {
     @ViewBuilder let label: Label
     @Environment(\.page) private var page
     @Environment(\.showsNowPlaying) private var showsNowPlaying
+    @Environment(\.foundBySearch) private var foundBySearch
 
     var body: some View {
         Button(action: open) { label }
@@ -115,14 +116,10 @@ struct PageLink<Label: View>: View {
 
     private func open() {
         guard let target = item.page else { return }
+        foundBySearch?.add(.item(item))
         showsNowPlaying?.wrappedValue = false
         page?.wrappedValue = target
     }
-}
-
-extension EnvironmentValues {
-    /// The album, playlist or artist a page plays from, for Recently played; nil where songs play on their own.
-    @Entry var playOrigin: ShelfItem?
 }
 
 /// Plays `tracks` from `start`, and puts the song menu on right-click; `start` drags, onto a playlist.
@@ -345,7 +342,7 @@ struct ShelfView: View {
     var startsRadio = false
     /// Videos as 16:9 cards, fewer across (an artist's Live performances, a channel's Latest episodes).
     var wide = false
-    /// The page See all opens instead of unfolding the shelf (Search's New releases).
+    /// The page See all opens instead of unfolding the shelf (Explore's New releases).
     var opens: SidebarItem?
     @Environment(Player.self) private var player
     @Environment(\.playOrigin) private var origin

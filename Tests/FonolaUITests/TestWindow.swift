@@ -108,7 +108,16 @@ import Testing
         (window.contentView as? NSHostingView<AnyView>)?.sceneBridgingOptions = .all
     }
 
-    /// The Search page's field.
+    /// ⌘F.
+    func pressFind() async throws {
+        let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+                                   windowNumber: window.windowNumber, context: nil, characters: "f",
+                                   charactersIgnoringModifiers: "f", isARepeat: false, keyCode: 3)
+        #expect(window.performKeyEquivalent(with: try #require(key)), "⌘F does something")
+        try await settle()
+    }
+
+    /// Home's search field.
     var searchField: NSTextField? {
         func field(in view: NSView) -> NSTextField? {
             if let field = view as? NSTextField, field.isEditable { return field }

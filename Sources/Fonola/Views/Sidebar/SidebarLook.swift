@@ -68,12 +68,45 @@ struct SidebarIcon: View {
 
     var body: some View {
         let metrics = SidebarRowMetrics(rowSize)
-        Image(systemName: name)
-            .font(.system(size: metrics.icon))
+        symbol(metrics)
             .foregroundStyle(isOnAccent ? AnyShapeStyle(OnAccent()) : appearsActive ? AnyShapeStyle(.tint)
                              : AnyShapeStyle(.tertiary))
             .frame(width: metrics.iconWidth)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func symbol(_ metrics: SidebarRowMetrics) -> some View {
+        if name == Self.compass {
+            Compass().fill(style: FillStyle(eoFill: true))
+                .frame(width: metrics.icon * 1.17, height: metrics.icon * 1.17)
+        } else {
+            Image(systemName: name).font(.system(size: metrics.icon))
+        }
+    }
+
+    /// Explore's. Drawn here: SF Symbols' compass may only stand for Safari.
+    static let compass = "compass"
+}
+
+/// A ring and its needle, on a 20-point grid; to be filled even-odd.
+private struct Compass: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path(ellipseIn: CGRect(x: 1.6, y: 1.6, width: 16.8, height: 16.8))
+            .strokedPath(StrokeStyle(lineWidth: 1.5))
+        path.addLines([CGPoint(x: 14.2, y: 5.8), CGPoint(x: 11.8, y: 11.8), CGPoint(x: 5.8, y: 14.2),
+                       CGPoint(x: 8.2, y: 8.2)])
+        path.closeSubpath()
+        path.addEllipse(in: CGRect(x: 8.9, y: 8.9, width: 2.2, height: 2.2))
+        return path.applying(
+            CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width / 20, y: rect.height / 20))
+    }
+}
+
+/// The keyboard reaches a row only with keyboard navigation on (System Settings › Keyboard). Without it macOS still
+/// left the focus on one when a page went, with a ring around it, and Space pressed the row instead of Play.
+struct FocusedByKeyboardAlone: ViewModifier {
+    func body(content: Content) -> some View {
+        if NSApp?.isFullKeyboardAccessEnabled == true { content } else { content.focusable(false) }
     }
 }
 

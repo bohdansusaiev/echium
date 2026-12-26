@@ -6,12 +6,16 @@ import YTMKit
 struct SearchTopResult: View {
     let top: ShelfItem?
     @Environment(Player.self) private var player
+    @Environment(\.foundBySearch) private var foundBySearch
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Top result").font(.title.bold())
             if let top, let track = top.track {
-                Button { TrackActions.play([track], from: track, on: player) } label: {
+                Button {
+                    foundBySearch?.add(.item(top))
+                    TrackActions.play([track], from: track, on: player)
+                } label: {
                     CardView(item: top, size: 180)
                 }
                 .buttonStyle(.plain)

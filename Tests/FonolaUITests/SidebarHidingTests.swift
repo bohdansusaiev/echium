@@ -17,9 +17,10 @@ extension WindowTests {
             .filter { ["Button", "Heading"].contains($0.role) }.map(\.label)
     }
 
-    /// What's hidden goes, and a section's heading with the last thing in it; Search and Home always stay.
+    /// What's hidden goes, and a section's heading with the last thing in it; Home and Explore always stay.
     @Test func hiddenEntriesLeaveTheSidebar() async throws {
         try await TestWindow.with(Self.small) { fonola in
+            hide([])
             try await fonola.open("songs")
             let everything = try await sidebar(fonola)
             hide([.podcasts, .albums], and: "audiobooks")
@@ -28,17 +29,27 @@ extension WindowTests {
             hide(SidebarEntry.library)
             try await fonola.settle()
             let withoutLibrary = try await sidebar(fonola)
-            #expect(Array(withoutLibrary.prefix(3)) == ["Search", "Home", "Playlists"])
+            #expect(Array(withoutLibrary.prefix(3)) == ["Home", "Explore", "Playlists"])
             hide([.playlists])
             try await fonola.settle()
             let withoutPlaylists = try await sidebar(fonola)
             #expect(withoutPlaylists.contains("All Playlists") && !withoutPlaylists.contains("Playlist 1"))
             hide(SidebarEntry.allCases)
             try await fonola.settle()
-            #expect(try await sidebar(fonola) == ["Search", "Home"])
+            #expect(try await sidebar(fonola) == ["Home", "Explore"])
             hide([])
             try await fonola.settle()
             #expect(try await sidebar(fonola) == everything)
+        }
+    }
+
+    /// Until it's changed: the most used first, and what's used least left out.
+    @Test func theLibraryStartsShort() async throws {
+        try await TestWindow.with(Self.small) { fonola in
+            let start = ["Home", "Explore", "Library", "Liked Songs", "Songs", "Albums", "Artists", "Downloads"]
+            #expect(try await Array(sidebar(fonola).prefix(8)) == start)
+            let rows = try await sidebar(fonola)
+            #expect(!rows.contains("History") && !rows.contains("Podcasts"))
         }
     }
 
@@ -74,12 +85,12 @@ extension WindowTests {
     @Test func aRightClickHidesARow() async throws {
         try await TestWindow.with(Self.small) { fonola in
             let hidden = { UserDefaults.standard.string(forKey: HiddenSidebarEntries.key) }
-            let menu = try #require(try await fonola.menu(on: "Podcasts"))
+            let menu = try #require(try await fonola.menu(on: "Albums"))
             #expect(menu.items.map(\.title) == ["Hide from Sidebar", "", "Sidebar Settings…"])
             menu.performActionForItem(at: 0)
             try await fonola.settle()
-            #expect(hidden() == "podcasts")
-            #expect(try await !sidebar(fonola).contains("Podcasts"))
+            #expect(hidden() == "history,podcasts,albums")
+            #expect(try await !sidebar(fonola).contains("Albums"))
             #expect(try await fonola.menu(on: "Home")?.items.map(\.title) == ["Sidebar Settings…"])
             #expect(try await fonola.menu(on: "Playlist 1")?.items.contains { $0.title == "Sidebar Settings…" } == false)
         }
@@ -90,7 +101,7 @@ extension WindowTests {
         try await TestWindow.with(Self.small, signedIn: false) { fonola in
             #expect(try await !sidebar(fonola).contains("Downloads"))
             try await fonola.hasDownloaded(["Kept Song"])
-            #expect(try await Array(sidebar(fonola).prefix(4)) == ["Search", "Home", "Library", "Downloads"])
+            #expect(try await Array(sidebar(fonola).prefix(4)) == ["Home", "Explore", "Library", "Downloads"])
             try await fonola.press("Downloads")
             #expect(try await fonola.title == "Downloads")
             #expect(try await fonola.pageElements.all.contains { $0.label.contains("Kept Song") || $0.value == "Kept Song" })
@@ -101,7 +112,7 @@ extension WindowTests {
         }
     }
 
-    /// Settings › Appearance › Sidebar: a checkbox for each, on until it's hidden.
+    /// Settings › Appearance › Sidebar: a checkbox for each.
     @Test func theSettingsHideAndBringBack() async throws {
         try await TestWindow.with(Self.small) { fonola in
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 620, height: 900), styleMask: [.titled],
@@ -115,12 +126,15 @@ extension WindowTests {
                 let all = Element(object: window.contentView!).all
                 return try #require(all.first { $0.role == "CheckBox" && $0.label == name }, "\(all.map(\.label))")
             }
-            #expect(try await checkbox("Podcasts").value == "1")
-            try await checkbox("Podcasts").press()
-            #expect(try await !sidebar(fonola).contains("Podcasts"))
-            #expect(try await checkbox("Podcasts").value == "0")
-            try await checkbox("Podcasts").press()
-            #expect(try await sidebar(fonola).contains("Podcasts"))
+            for (name, isOn) in [("Albums", true), ("Podcasts", false)] {   // Podcasts are hidden to begin with
+                #expect(try await checkbox(name).value == (isOn ? "1" : "0"))
+                #expect(try await sidebar(fonola).contains(name) == isOn)
+                try await checkbox(name).press()
+                #expect(try await sidebar(fonola).contains(name) != isOn)
+                #expect(try await checkbox(name).value == (isOn ? "0" : "1"))
+                try await checkbox(name).press()
+                #expect(try await sidebar(fonola).contains(name) == isOn)
+            }
         }
     }
 }

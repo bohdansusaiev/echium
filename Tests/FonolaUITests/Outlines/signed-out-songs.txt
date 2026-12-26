@@ -7,8 +7,8 @@ Button "Shuffle"
 MenuButton
 StaticText = Group
 PopUpButton "Group" = None
-Button "Search"
 Button "Home"
+Button "Explore"
 StaticText = Your library
 StaticText = Sign in to see your playlists, likes and history.
 Button "Sign In…"

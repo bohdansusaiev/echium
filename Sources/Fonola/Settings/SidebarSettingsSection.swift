@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Settings › Appearance › Sidebar: what it lists, each with a checkbox, as in Finder's settings.
 struct SidebarSettingsSection: View {
-    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
+    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries.standard
 
     /// Down the columns, in the sidebar's order.
     private static let columns: [[SidebarEntry]] = [
-        [.songs, .liked, .albums, .artists], [.podcasts, .history, .downloads], [.allPlaylists, .playlists],
+        [.liked, .songs, .albums, .artists], [.downloads, .history, .podcasts], [.allPlaylists, .playlists],
     ]
 
     var body: some View {
@@ -14,7 +14,7 @@ struct SidebarSettingsSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Show in the sidebar")
-                    Text("Search and Home are always there. Hiding something removes nothing from your library.")
+                    Text("Home and Explore are always there. Hiding something removes nothing from your library.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

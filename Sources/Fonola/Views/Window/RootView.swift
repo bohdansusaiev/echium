@@ -6,11 +6,14 @@ enum SidebarItem: Hashable, Codable {
     case collection(String)
     /// An artist (`UC…`).
     case artist(String)
-    /// A page Search's shelves open: New releases, Charts, Moods & genres, one mood or genre.
+    /// Explore, or a page its shelves open: New releases, Charts, Moods & genres, one mood or genre.
     case browse(String, params: String?)
 
     /// Whoever a song is by: an artist or a channel, or the podcast (`MPSP…`) an episode is from.
     static func by(_ id: String) -> SidebarItem { id.hasPrefix("MPSP") ? .collection(id) : .artist(id) }
+
+    /// What a search found shows on Home, under the same field.
+    var sharedPage: SidebarItem { self == .search ? .home : self }
 }
 
 extension EnvironmentValues {
@@ -119,6 +122,8 @@ struct RootView: View {
     @State private var submittedQuery = ""
     @State private var searchContext = SearchContext()
     @State private var searchFocusRequest = 0
+    /// ⌘F on another page: Home opens with the cursor in its field.
+    @State private var opensToSearch = false
     @AppStorage("playerStyle") private var style = PlayerStyle.standard
     @AppStorage("sidebarWidth") private var savedSidebarWidth = Double(RootView.minSidebarWidth)
     @AppStorage("upNextPanelWidth") private var savedUpNextWidth = 0.0
@@ -136,7 +141,7 @@ struct RootView: View {
                     .contentMargins(.top, startsUnderBack ? WindowChrome.barHeight - WindowChrome.stripHeight : 0,
                                     for: .scrollContent)
                     .environment(\.pagePlace, places.place(of: placeID(selection)))
-                    .id(selection)
+                    .id(selection.sharedPage)
                     .transition(.rise(reduceMotion: reduceMotion))
                     // Its scroll view runs on under the sidebar and Up Next to the window's edges, its content
                     // where it was (pageMargins): the blur macOS draws under the top bar spans a scroll view.
@@ -165,8 +170,8 @@ struct RootView: View {
                     // when the deployment target is macOS 15, and focus stays where macOS put it.
                     .task(id: pageIdentity) {
                         await Task.yield()
-                        // Search, with nothing searched for yet: ready to type.
-                        if selection == .search, submittedQuery.isEmpty {
+                        if opensToSearch {
+                            opensToSearch = false
                             searchFocusRequest += 1
                         } else {
                             pageHasFocus = true
@@ -211,7 +216,7 @@ struct RootView: View {
             .topBar(spacing: WindowChrome.panelGap) {
                 TopBar(goBack: showsBack ? { travel(from: &back, to: &forward) } : nil,
                        showsSidebar: showsSidebar, showSidebar: { showsSidebar = true },
-                       movesWindow: selection != .search || !showsSidebar)
+                       movesWindow: selection.sharedPage != .home || !showsSidebar)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsBack)
                     // Full screen: below the menu bar; with the window's buttons over the page, on a sheet of blur.
                     .background(alignment: .bottom) {
@@ -228,7 +233,7 @@ struct RootView: View {
                     .background(alignment: .top) { if !showsSidebar { TopBarBackdrop(reveal: reveal) } }
             }
             if showsSidebar {
-                Sidebar(selection: $selection, openSearch: startSearch, cover: cover, showsUpNext: $showsUpNext,
+                Sidebar(selection: $selection, openHome: openHome, cover: cover, showsUpNext: $showsUpNext,
                         reveal: WindowChrome.sidebarFloats ? nil : reveal)
                     .frame(width: effectiveSidebarWidth)
                     .overlay(alignment: .trailing) {
@@ -291,7 +296,7 @@ struct RootView: View {
             if !shows { pageHasFocus = true }   // back to the page, not the toolbar's first button
         }
         .onChange(of: selection) { old, new in
-            if old == .search && new != .search { query = "" }
+            defer { leaveSearch(from: old, to: new) }
             if traveling {
                 traveling = false
             } else {
@@ -363,14 +368,17 @@ private extension RootView {
     }
 
     /// Which page shows, and what builds it anew in place (`page`'s ids).
-    var pageIdentity: [AnyHashable] { [selection, account.homeOwner] }
+    var pageIdentity: [AnyHashable] { [selection.sharedPage, account.homeOwner] }
 
     @ViewBuilder var page: some View {
         switch selection {
-        case .home:
-            // Signing in or out, or another account, reloads Home, as does Restricted Mode.
-            let owner = account.homeOwner
-            HomeView(owner: owner, feed: account.library.homeFeed(of: owner)).id(owner)
+        case .home, .search:
+            HomePage(owner: account.homeOwner, query: $query,
+                     submitted: selection == .search && !submittedQuery.isEmpty ? submittedQuery : nil,
+                     context: $searchContext, focusRequest: searchFocusRequest, search: search,
+                     close: { selection = .home }, leaveField: { pageHasFocus = true })
+        case .explore:
+            ExploreView(pages: account.pages)
         case .playlists:
             PlaylistsView()
         case .allSongs:
@@ -387,9 +395,6 @@ private extension RootView {
             HistoryView()
         case .downloads:
             DownloadsView()
-        case .search:
-            SearchPage(query: $query, submitted: $submittedQuery, context: $searchContext,
-                       focusRequest: searchFocusRequest, search: search)
         case .collection(let id):
             CollectionView(browseID: id, kept: account.pages.page(.collection(id)), era: account.pages.era)
         case .artist(let id):
@@ -403,6 +408,7 @@ private extension RootView {
     /// A page opened from another, not one of the sidebar's own: Back is over it.
     private var isOpenedFromAnother: Bool {
         switch selection {
+        case .explore: false
         case .collection, .artist, .browse: true
         default: false
         }
@@ -421,26 +427,32 @@ private extension RootView {
                    goBack: { travel(from: &back, to: &forward) }, goForward: { travel(from: &forward, to: &back) })
     }
 
-    /// Search's row: its first page, whatever was searched for before.
-    func startSearch() {
+    /// Home's row: Home itself, whatever was searched for.
+    func openHome() {
         query = ""
-        submittedQuery = ""
-        openSearch(in: SearchContext())
+        selection = .home
     }
 
-    /// ⌘F: the Search page, looking where the page it's pressed on is from (Liked Songs, Albums). On the page
-    /// already, the cursor goes back in the field.
+    /// ⌘F: Home's field, looking where the page it's pressed on is from (Liked Songs, Albums). On Home already, the
+    /// cursor goes in the field.
     func openSearch(in context: SearchContext) {
-        guard selection != .search else { return searchFocusRequest += 1 }
+        guard selection.sharedPage != .home else { return searchFocusRequest += 1 }
         query = ""
-        submittedQuery = ""
         searchContext = context
-        selection = .search
+        opensToSearch = true
+        selection = .home
+    }
+
+    /// Away from what was searched for, the next search starts afresh.
+    func leaveSearch(from old: SidebarItem, to new: SidebarItem) {
+        guard old.sharedPage == .home, new != .search else { return }
+        query = ""
+        searchContext = SearchContext()
     }
 
     func search() {
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if selection != .search { searchContext = SearchContext(for: selection) }
+        if selection.sharedPage != .home { searchContext = SearchContext(for: selection) }
         submittedQuery = query
         selection = .search
     }

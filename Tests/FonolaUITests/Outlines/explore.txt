@@ -1,3 +1,4 @@
+Heading "Explore"
 Heading "New releases"
 Button "See all"
 Button "New Album 1, Album • Artist 1"

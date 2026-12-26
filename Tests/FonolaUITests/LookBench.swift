@@ -1,3 +1,4 @@
+import YTMKit
 import AppKit
 import SwiftUI
 import Testing
@@ -71,24 +72,40 @@ extension WindowTests {
                         var item = QueueItem(videoID: "song1", title: "Don't Be so Serious", artist: "Low Roar")
                         (item.artworkURL, item.duration) = (URL(string: "https://lh3.googleusercontent.com/any"), 373)
                         fonola.player.restore(SavedQueue(items: [item], index: 0, position: 120, source: "Chill Mix"))
-                        for word in ["rain", "queen", "slow mornings"] { fonola.account.searches.add(word) }
+                        for word in ["rain", "slow mornings"] { fonola.account.searches.add(word) }
+                        let any = URL(string: "https://lh3.googleusercontent.com/any")!
+                        let cover = [Thumbnail(url: any, width: 120, height: 120)]
+                        fonola.account.searches.add(.item(.artist(ArtistCard(
+                            browseID: "UC1", name: "Low Roar", subtitle: "Artist", thumbnails: cover))))
+                        fonola.account.searches.add(.item(.album(AlbumCard(
+                            browseID: "MPREb_1", title: "Once in a Long, Long While…", subtitle: "Album • Low Roar",
+                            artists: [], thumbnails: cover, isExplicit: false))))
                         @MainActor func shot(_ name: String) async throws {
                             try await fonola.settle(); try await Task.sleep(for: .milliseconds(500))
+                            if ProcessInfo.processInfo.environment["DARK_SCREEN"] != nil {   // the display's off
+                                let view = w.contentView!.superview!
+                                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                                view.cacheDisplay(in: view.bounds, to: rep)
+                                return try rep.representation(using: .png, properties: [:])!
+                                    .write(to: URL(filePath: "\(dir)/\(style)-\(name).png"))
+                            }
                             let image = cap(.null, 8, UInt32(w.windowNumber), 1)!.takeRetainedValue()
                             try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
                                 .write(to: URL(filePath: "\(dir)/\(style)-\(name).png"))
                         }
                         for (mode, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                             w.appearance = NSAppearance(named: look)
-                            try await fonola.open("search"); try await shot("\(mode)-search")
+                            try await fonola.open("explore"); try await shot("\(mode)-explore")
+                            try await fonola.pressFind(); try await shot("\(mode)-recent")
                             try await fonola.ask(["query": "queen"]); try await shot("\(mode)-results")
                             try await fonola.open("MPREb_1"); try await shot("\(mode)-album")
                             guard mode == "dark" else { continue }
+                            fonola.window.makeFirstResponder(nil)
                             try await fonola.open("home"); try await shot("\(mode)-home")
                             try await fonola.open("liked"); try await shot("\(mode)-liked")
                             try await fonola.ask(["upNext": true, "page": "UC1"]); try await shot("\(mode)-artist-next")
                             try await fonola.ask(["upNext": false, "sidebar": false]); try await shot("\(mode)-nosidebar")
-                            try await fonola.open("search"); try await shot("\(mode)-nosidebar-search")
+                            try await fonola.open("explore"); try await shot("\(mode)-nosidebar-explore")
                             try await fonola.ask(["sidebar": true])
                         }
                     }

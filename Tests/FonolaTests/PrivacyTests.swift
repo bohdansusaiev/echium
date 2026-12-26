@@ -22,13 +22,13 @@ import YTMKit
         let song = ShelfItem.track(Track(videoID: "a", title: "A", artists: [], album: nil, duration: nil, thumbnails: [],
                                          isExplicit: false))
         for account in ["mine", "other"] {
-            try database.addSearch("queen", for: account, keeping: 5)
+            try database.addSearch(.words("queen"), for: account, keeping: 5)
             try database.addRecentlyPlayed(song, for: account, keeping: 5)
         }
         try database.forgetRecents(of: ["mine"])
         #expect(try database.searches(for: "mine", limit: 5).isEmpty)
         #expect(try database.recentlyPlayed(for: "mine", limit: 5).isEmpty)
-        #expect(try database.searches(for: "other", limit: 5) == ["queen"])
+        #expect(try database.searches(for: "other", limit: 5) == [.words("queen")])
         #expect(try database.recentlyPlayed(for: "other", limit: 5).count == 1)
     }
 
@@ -51,8 +51,8 @@ import YTMKit
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appending(path: "echium.sqlite"), broken = Data(repeating: 7, count: 9000)
         try broken.write(to: file)
-        try AppDatabase.open(file).addSearch("queen", for: "", keeping: 5)
-        #expect(try AppDatabase.open(file).searches(for: "", limit: 5) == ["queen"], "the next launch has it")
+        try AppDatabase.open(file).addSearch(.words("queen"), for: "", keeping: 5)
+        #expect(try AppDatabase.open(file).searches(for: "", limit: 5) == [.words("queen")], "the next launch has it")
         #expect(try Data(contentsOf: folder.appending(path: "echium.sqlite.damaged")) == broken)
     }
 

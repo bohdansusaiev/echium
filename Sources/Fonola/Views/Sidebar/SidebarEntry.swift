@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// What can be hidden from the sidebar (Settings › Appearance › Sidebar, or a right-click on it): all but Search and
-/// Home. Only its row goes: whatever else leads to its page still does, and search still finds what's in it.
+/// What can be hidden from the sidebar (Settings › Appearance › Sidebar, or a right-click on it): all but Home and
+/// Explore. Only its row goes: whatever else leads to its page still does, and search still finds what's in it.
 /// The raw values are saved, so they never change.
 enum SidebarEntry: String, CaseIterable, Identifiable {
     case songs, liked, albums, artists, podcasts, history, downloads, allPlaylists
     /// The playlists themselves, one row each.
     case playlists
 
-    static let library: [Self] = [.songs, .liked, .albums, .artists, .podcasts, .history, .downloads]
+    /// The most used first.
+    static let library: [Self] = [.liked, .songs, .albums, .artists, .downloads, .history, .podcasts]
 
     var id: Self { self }
 
@@ -63,6 +64,9 @@ extension SidebarEntry {
 struct HiddenSidebarEntries: RawRepresentable, Equatable {
     static let key = "hiddenSidebarItems"
 
+    /// Until the person picks for themselves: what's used least is out of the way.
+    static let standard = HiddenSidebarEntries(rawValue: "history,podcasts")
+
     private var names: [String]
 
     init(rawValue: String = "") {
@@ -85,7 +89,7 @@ struct HiddenSidebarEntries: RawRepresentable, Equatable {
 /// A sidebar row's right-click menu, or the menu of the sidebar itself: how to hide things, and get them back.
 struct SidebarEntryMenu: View {
     var entry: SidebarEntry?
-    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries()
+    @AppStorage(HiddenSidebarEntries.key) private var hidden = HiddenSidebarEntries.standard
     @AppStorage("settingsTab") private var settingsTab = SettingsView.Pane.general
     @Environment(\.openSettings) private var openSettings
 

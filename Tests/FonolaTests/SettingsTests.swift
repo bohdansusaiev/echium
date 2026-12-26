@@ -8,7 +8,7 @@ struct SettingsTests {
     /// Open on › Where I left off: every page, associated values and all, comes back as it was left.
     @Test func lastPageRoundTrips() {
         let defaults = MemoryDefaults()
-        let pages: [SidebarItem] = [.playlists, .liked, .collection("VLPL123"), .artist("UC123"),
+        let pages: [SidebarItem] = [.explore, .playlists, .liked, .collection("VLPL123"), .artist("UC123"),
                                     .browse("FEmusic_moods_and_genres_category", params: "ggMPOg1"), .browse("FEx", params: nil)]
         defaults.set(LaunchPage.lastPage.rawValue, forKey: LaunchPage.key)
         for page in pages {

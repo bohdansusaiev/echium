@@ -66,11 +66,11 @@ extension AppDatabase {
         try run("DELETE FROM recently_played WHERE account = ? AND id = ?", [.text(account), .text(id)])
     }
 
-    private func json(_ value: some Encodable) throws -> Value {
+    func json(_ value: some Encodable) throws -> Value {
         .text(String(bytes: try JSONEncoder().encode(value), encoding: .utf8) ?? "")
     }
 
-    private func decode<T: Decodable>(_ type: T.Type, _ value: Value) throws -> T {
+    func decode<T: Decodable>(_ type: T.Type, _ value: Value) throws -> T {
         try JSONDecoder().decode(type, from: Data((value.text ?? "").utf8))
     }
 }

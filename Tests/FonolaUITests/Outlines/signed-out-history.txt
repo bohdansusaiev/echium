@@ -1,7 +1,7 @@
 StaticText = Sign in to see your history
 Heading "History"
-Button "Search"
 Button "Home"
+Button "Explore"
 StaticText = Your library
 StaticText = Sign in to see your playlists, likes and history.
 Button "Sign In…"
