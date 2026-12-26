@@ -2,7 +2,6 @@ import SwiftUI
 
 /// How far down a page is scrolled, kept with its visit. Not observed: scrolling updates nothing.
 @MainActor final class PagePlace {
-    static var trace: [String] = []
     var offset: CGFloat = 0
     /// Where the page was when it was left, until it's back there to stay, scrolled by hand, or two seconds are up.
     private(set) var goal: CGFloat?
@@ -25,7 +24,6 @@ import SwiftUI
     /// The page is at `offset` now, `inset` of it under the bar, and may have grown; where to scroll it, if it isn't
     /// back yet and that may help.
     func moved(to offset: CGFloat, inset: CGFloat, grew: Bool) -> CGFloat? {
-        Self.trace.append("\(offset) of \(goal ?? -1) under \(inset) grew \(grew) left \(corrections ?? -1)")
         guard let goal, Date.now < until else { return leave(at: offset) }
         let miss = offset - goal
         if abs(miss) <= 1 {
@@ -37,8 +35,8 @@ import SwiftUI
         guard let left = corrections else {   // not there yet: tried again as more of the page comes
             return grew && miss < 0 ? target : nil
         }
-        if inset == 0, offset == 0 { return nil }   // macOS 26 says so for a moment, before the page is laid out
-        guard left > 0, abs(miss) <= inset + 1 else { return leave(at: offset) }
+        if offset == 0 { return nil }   // macOS 26 says so for a moment, before the page is laid out and once more after
+        guard left > 0, abs(miss) <= 2 * inset + 1 else { return leave(at: offset) }
         corrections = left - 1
         target -= miss
         return target

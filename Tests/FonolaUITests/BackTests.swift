@@ -26,10 +26,9 @@ extension WindowTests {
             #expect(left > top + 10, "it scrolls")
             try await fonola.open("downloads")
             let asked = FakeYouTube.asked.count { $0.hasPrefix("browse") }
-            PagePlace.trace = []
             try await fonola.goBack()
             let back = try #require(fonola.page).contentView.bounds.minY
-            #expect(abs(back - left) < 2, "left at \(left), back at \(back): \(PagePlace.trace.joined(separator: " | "))")
+            #expect(abs(back - left) < 2, "left at \(left), back at \(back)")
             if page != "liked", page != "albums" {   // these two read their lists again on each visit
                 #expect(FakeYouTube.asked.count { $0.hasPrefix("browse") } == asked, "nothing to wait for")
             }
