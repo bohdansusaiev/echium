@@ -20,6 +20,19 @@ import Testing
         #expect(abs(place.offset - page.left) <= 1)
     }
 
+    /// As macOS 26.7 says it: there, at the top for a moment, then as much too far as the bar is high.
+    @Test func aMomentAtTheTopIsntScrollingAway() {
+        let place = PagePlace()
+        _ = place.moved(to: 122.8, inset: 58, grew: false)
+        place.comeBack()
+        #expect(place.moved(to: 123, inset: 58, grew: false) == nil)
+        #expect(place.moved(to: 0, inset: 58, grew: false) == nil)
+        let asked = place.moved(to: 181, inset: 58, grew: false) ?? 0
+        #expect(abs(asked - 64.6) < 0.01, "put right")
+        #expect(place.moved(to: 122.8, inset: 58, grew: false) == nil)
+        #expect(abs(place.offset - 122.8) <= 1)
+    }
+
     /// A page still coming in is shorter than where it was left: it's tried again as it grows.
     @Test func aPageThatGrowsIsTriedAgain() {
         let place = PagePlace()

@@ -35,8 +35,8 @@ import SwiftUI
         guard let left = corrections else {   // not there yet: tried again as more of the page comes
             return grew && miss < 0 ? target : nil
         }
-        if inset == 0, offset == 0 { return nil }   // macOS 26 says so for a moment, before the page is laid out
-        guard left > 0, abs(miss) <= inset + 1 else { return leave(at: offset) }
+        if offset == 0 { return nil }   // macOS 26 says so for a moment, before the page is laid out and once more after
+        guard left > 0, abs(miss) <= 2 * inset + 1 else { return leave(at: offset) }
         corrections = left - 1
         target -= miss
         return target
